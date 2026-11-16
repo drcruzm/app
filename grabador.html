@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Grabación de Clases</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f4; --border:#d5dbe1;
+    --ink:#1a222b; --ink-soft:#48525e; --ink-faint:#6b7885;
+    --accent:#b3231b; --accent-ink:#ffffff; --accent-soft:#fbeae8;
+    --ok:#1f7a3d; --ok-soft:#e6f4ea;
+    --warn:#8a5b00; --warn-soft:#fdf1d7;
+    --teal:#0f6e6a; --teal-soft:#e0f0ef;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14181c; --surface:#1d232a; --surface-2:#262e37; --border:#39424d;
+      --ink:#edf1f5; --ink-soft:#c3ccd5; --ink-faint:#9aa7b3;
+      --accent:#e0574d; --accent-ink:#ffffff; --accent-soft:#3a2422;
+      --ok:#5cc97e; --ok-soft:#1e3527;
+      --warn:#e3b45a; --warn-soft:#3a2f17;
+      --teal:#4fb8b2; --teal-soft:#16302e;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size:16px; line-height:1.5;
+  }
+  button, [role="button"], select, input, textarea{ font:inherit; }
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+  main{ max-width:1120px; margin:0 auto; padding:16px 16px 48px; }
+  h1{ font-size:1.55rem; line-height:1.25; margin:4px 0 6px; letter-spacing:-.01em; }
+  h2{ font-size:1.12rem; margin:0 0 8px; }
+  h3{ font-size:1rem; margin:0 0 6px; }
+  p{ margin:0 0 10px; }
+  .lede{ color:var(--ink-soft); max-width:65ch; }
+  .card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px; margin:14px 0;
+  }
+  /* ---------- comparison table ---------- */
+  table.cmp{ border-collapse:collapse; width:100%; font-size:.94rem; }
+  table.cmp th, table.cmp td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.cmp thead th{ background:var(--surface-2); font-weight:600; }
+  table.cmp tbody th{ font-weight:600; color:var(--ink-soft); white-space:nowrap; }
+  @media (max-width:640px){
+    table.cmp, table.cmp tbody, table.cmp tr, table.cmp th, table.cmp td{ display:block; }
+    table.cmp thead{ display:none; }
+    table.cmp tr{ border:1px solid var(--border); border-radius:8px; margin-bottom:10px; padding:4px 2px; }
+    table.cmp tbody th{ border-bottom:none; padding-bottom:2px; }
+    table.cmp td{ border-bottom:none; padding-top:2px; padding-bottom:6px; }
+    table.cmp td::before{
+      content:attr(data-th); display:block; font-size:.76rem; font-weight:700;
+      letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:2px;
+    }
+  }
+  table.cmp td strong{ color:var(--ink); }
+  /* ---------- recorder ---------- */
+  .rec-layout{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media (min-width:860px){ .rec-layout{ grid-template-columns:1.7fr 1fr; } }
+  .stage{
+    background:#0b0e11; border-radius:8px; aspect-ratio:16/9; display:flex;
+    align-items:center; justify-content:center; overflow:hidden; position:relative;
+  }
+  .stage video{ width:100%; height:100%; object-fit:contain; display:block; }
+  .stage .stage-empty{ color:#aeb9c4; text-align:center; padding:20px; font-size:.95rem; max-width:36ch; }
+  .stage .stage-empty svg{ display:block; margin:0 auto 10px; opacity:.7; }
+  .rec-status{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0 4px; }
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; font-size:.9rem; font-weight:600;
+    padding:5px 12px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border);
+  }
+  .pill .dot{ width:10px; height:10px; border-radius:50%; background:var(--ink-faint); flex:none; }
+  .pill.rec{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .pill.rec .dot{ background:var(--accent); animation:blink 1.1s steps(2,start) infinite; }
+  .pill.paused{ background:var(--warn-soft); border-color:var(--warn); color:var(--warn); }
+  .pill.paused .dot{ background:var(--warn); }
+  @keyframes blink{ to{ visibility:hidden; } }
+  @media (prefers-reduced-motion: reduce){ .pill.rec .dot{ animation:none; } }
+  .clock{ font-variant-numeric:tabular-nums; font-size:1.35rem; font-weight:700; letter-spacing:.02em; }
+  .meter{ display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--ink-soft); }
+  .meter-track{ width:110px; height:10px; border-radius:5px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; }
+  .meter-fill{ height:100%; width:0%; background:var(--ok); transition:width .08s linear; }
+  .controls{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  button{
+    border:1px solid var(--border); background:var(--surface); color:var(--ink);
+    border-radius:8px; padding:8px 16px; cursor:pointer; font-weight:600;
+    display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  button:hover:not(:disabled){ border-color:var(--ink-faint); }
+  button:disabled{ opacity:.45; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible{
+    outline:2px solid var(--teal); outline-offset:2px;
+  }
+  .btn-rec{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-size:1.02rem; padding:10px 22px; }
+  .btn-rec:hover:not(:disabled){ border-color:var(--accent); filter:brightness(1.08); }
+  .btn-primary{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .btn-primary:hover:not(:disabled){ border-color:var(--teal); filter:brightness(1.08); }
+  .btn-small{ padding:4px 10px; font-size:.88rem; font-weight:600; }
+  .options label{ display:flex; align-items:center; gap:10px; padding:9px 0; cursor:pointer; min-height:2.75rem; }
+  .options label span{ flex:1; }
+  .options small{ display:block; color:var(--ink-faint); font-weight:400; }
+  input[type="checkbox"]{ width:20px; height:20px; flex:none; accent-color:var(--teal); }
+  fieldset{ border:1px solid var(--border); border-radius:8px; margin:12px 0; padding:10px 14px 4px; }
+  legend{ font-weight:600; padding:0 6px; font-size:.95rem; }
+  input[type="text"], textarea, select{
+    width:100%; border:1px solid var(--border); border-radius:8px; padding:8px 10px;
+    background:var(--surface); color:var(--ink);
+  }
+  textarea{ resize:vertical; }
+  .hint{ font-size:.88rem; color:var(--ink-faint); }
+  .notice{
+    border-radius:8px; padding:12px 14px; margin:12px 0; font-size:.94rem;
+  }
+  .notice-warn{ background:var(--warn-soft); border:1px solid var(--warn); }
+  .notice-ok{ background:var(--ok-soft); border:1px solid var(--ok); }
+  .notice[hidden]{ display:none; }
+  /* ---------- markers & transcript ---------- */
+  .cols{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media (min-width:860px){ .cols{ grid-template-columns:1fr 1.6fr; } }
+  .marker-list, .step-list{ list-style:none; margin:0; padding:0; }
+  .marker-item{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border);
+    border-radius:8px; margin-bottom:8px; background:var(--surface);
+  }
+  .marker-item .t{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--teal); flex:none; min-width:52px; }
+  .marker-item .lbl{ flex:1; }
+  .step-item{ border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; background:var(--surface); }
+  .step-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+  .step-num{
+    background:var(--teal); color:#fff; font-weight:700; border-radius:50%;
+    width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; font-size:.92rem; flex:none;
+  }
+  .step-time{ font-variant-numeric:tabular-nums; color:var(--ink-faint); font-size:.88rem; }
+  .step-head button{ margin-left:auto; }
+  .step-item textarea{ min-height:64px; }
+  .interim{ color:var(--ink-faint); font-style:italic; min-height:1.4em; font-size:.95rem; }
+  .empty-note{ color:var(--ink-faint); font-size:.94rem; border:1px dashed var(--border); border-radius:8px; padding:14px; text-align:center; }
+  .toolbar{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .export-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .export-row .grow{ flex:1 1 220px; }
+  ul.tight{ margin:0; padding-left:20px; }
+  ul.tight li{ margin-bottom:6px; }
+  .sub-note{ font-size:.9rem; color:var(--ink-soft); }
+  .recording-item{ border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; background:var(--surface); }
+  .recording-item video{ width:100%; border-radius:8px; background:#0b0e11; display:block; }
+  .recording-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .recording-head strong{ font-size:1rem; }
+  .badge-seg{ background:var(--teal-soft); color:var(--teal); border:1px solid var(--teal); font-size:.8rem; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .clock-wrap{ display:flex; flex-direction:column; line-height:1.2; }
+  .total-line{ font-size:.85rem; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  input[type="radio"]{ width:20px; height:20px; flex:none; accent-color:var(--teal); }
+  /* ---------- region crop ---------- */
+  .crop-panel{ margin-top:12px; border:1px solid var(--teal); border-radius:8px; padding:12px; background:var(--teal-soft); }
+  .crop-panel h3{ color:var(--ink); }
+  .crop-wrap{ position:relative; background:#0b0e11; border-radius:6px; overflow:hidden; touch-action:none; cursor:crosshair; }
+  .crop-wrap video{ width:100%; display:block; }
+  .crop-rect{ position:absolute; border:2px dashed #ffffff; box-shadow:0 0 0 9999px rgba(0,0,0,.55); display:none; pointer-events:none; }
+  .crop-size{
+    position:absolute; pointer-events:none; background:rgba(0,0,0,.78); color:#fff;
+    font-size:.8rem; font-weight:700; padding:2px 8px; border-radius:4px; white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .crop-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .crop-source-hidden{ position:absolute !important; width:2px !important; height:2px !important; opacity:0; pointer-events:none; }
+  /* ---------- abrir en pestaña completa ---------- */
+  .fulltab-cta{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+    border:1px solid var(--teal); background:var(--teal-soft);
+    border-radius:8px; padding:12px 14px; margin:12px 0; font-size:.94rem;
+  }
+  .fulltab-cta .fulltab-text{ flex:1 1 320px; }
+  .fulltab-cta .fulltab-text ol{ margin:8px 0 4px; padding-left:20px; }
+  .fulltab-cta .fulltab-text ol li{ margin-bottom:3px; }
+  .fulltab-actions{ display:flex; flex-direction:column; gap:8px; flex:1 1 260px; }
+  .fulltab-actions .hint{ margin:0; min-height:1.3em; }
+  a.btn-open-full, button.btn-open-full{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--teal); border:1px solid var(--teal); color:#fff;
+    font-weight:700; text-decoration:none; border-radius:8px;
+    padding:10px 18px; min-height:2.75rem; text-align:center;
+  }
+  a.btn-open-full:hover, button.btn-open-full:hover{ filter:brightness(1.08); }
+  a.btn-open-full:focus-visible, button.btn-open-full:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  a.btn-open-plain{ font-weight:600; color:var(--teal); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grabación de Clases</h1>
+  <p class="lede">Tu grabadora de clases y tutoriales, pensada desde Camtasia y Bluedot: graba la pantalla junto con tu voz (o el audio del tutorial), marca los momentos clave mientras grabas y al terminar arma el <strong>resumen paso a paso</strong> con la transcripción de lo que capta el micrófono. Para clases largas, se <strong>divide sola cada 30 minutos</strong> en partes descargables (parte-1, parte-2…) sin cortar la grabación ni el resumen. La grabación se queda en esta pestaña hasta que tú la descargas; solo la transcripción usa el servicio de voz en línea de tu navegador.</p>
+
+  <!-- ===================== Análisis ===================== -->
+  <section class="card" aria-labelledby="h-analisis">
+    <h2 id="h-analisis">Lo que tomé de cada programa</h2>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead>
+          <tr><th scope="col">Aspecto</th><th scope="col">Camtasia</th><th scope="col">Bluedot</th><th scope="col">Tu versión</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Para qué sirve</th>
+            <td data-th="Camtasia">Graba pantalla y edita video de forma profesional, pensado para tutoriales.</td>
+            <td data-th="Bluedot">Graba reuniones y clases en línea y las convierte en notas con IA.</td>
+            <td data-th="Tu versión"><strong>Graba pantalla y voz para tus clases y tutoriales</strong>, sin instalar nada.</td>
+          </tr>
+          <tr>
+            <th scope="row">Grabación</th>
+            <td data-th="Camtasia">Pantalla, cámara y micrófono, con editor de video completo después.</td>
+            <td data-th="Bluedot">Se une a la videollamada y graba desde la nube.</td>
+            <td data-th="Tu versión"><strong>Pantalla + micrófono en el navegador</strong>, con vista previa en vivo, pausa y reanudación.</td>
+          </tr>
+          <tr>
+            <th scope="row">Resumen del audio</th>
+            <td data-th="Camtasia">No transcribe ni resume: el texto se agrega a mano.</td>
+            <td data-th="Bluedot">Transcribe y genera resúmenes automáticos con IA, en la nube y de paga.</td>
+            <td data-th="Tu versión"><strong>Transcribe en vivo (español) lo que capta el micrófono</strong> —tu voz, o el audio de un tutorial si suena por las bocinas— y al detener arma el resumen paso a paso, editable. El sonido del tutorial compartido queda en la grabación, pero no se transcribe solo.</td>
+          </tr>
+          <tr>
+            <th scope="row">Costo y privacidad</th>
+            <td data-th="Camtasia">Licencia de paga, programa instalado en el equipo.</td>
+            <td data-th="Bluedot">Suscripción mensual; el audio viaja a sus servidores.</td>
+            <td data-th="Tu versión"><strong>Gratis:</strong> la grabación de video y audio queda en esta pestaña hasta que tú la descargas. La transcripción en vivo usa el servicio de voz de tu navegador (Google o Microsoft), igual que en Bluedot, pero sin cuenta ni suscripción.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub-note" style="margin-top:10px;">La diferencia clave: Camtasia es un editor de video y Bluedot un asistente de reuniones con IA en la nube. Tu versión junta lo que usas de ambos —grabar pantalla y voz, y quedarte con el paso a paso de lo dicho— sin cuentas ni suscripciones.</p>
+  </section>
+
+  <!-- ===================== Servidor estático ===================== -->
+  <section class="card" aria-labelledby="h-servidor">
+    <h2 id="h-servidor">Si la subes a un servidor web estático: sí funciona, pero solo con HTTPS</h2>
+    <p><strong>Respuesta corta: sí, funcionarán la grabación y la transcripción de voz</strong> si la subes a un servidor estático, porque esta app no necesita servidor propio: todo ocurre en el navegador. No hace falta backend, base de datos ni cuenta.</p>
+    <ul class="tight">
+      <li><strong>HTTPS obligatorio (el candado):</strong> el servidor debe entregar la página como <strong>https://</strong>. Con solo http:// (salvo en <em>localhost</em>) el navegador bloquea compartir pantalla, el micrófono y la voz. Servicios estáticos gratuitos que ya dan HTTPS sirven: GitHub Pages, Netlify, Vercel, Cloudflare Pages o el hosting de la universidad si entrega https.</li>
+      <li><strong>Qué subir:</strong> solo este archivo, como <strong>index.html</strong> en la raíz del sitio. Es un único HTML sin archivos externos, así que no hay nada más que configurar. El servidor solo debe servirlo como página web (tipo <em>text/html</em>), sin cabeceras que bloqueen pantalla o micrófono.</li>
+      <li><strong>Cómo abrirla ahí:</strong> abre esa dirección https en una <strong>pestaña completa de Edge o Chrome de escritorio</strong>, no dentro de Muse, de WhatsApp ni de un marco incrustado sin permisos. Al abrirla así, arriba verás el aviso verde de confirmación.</li>
+      <li><strong>Internet y permisos:</strong> la transcripción usa el servicio de voz en línea del navegador (Google o Microsoft), así que necesita internet y que aceptes el permiso de micrófono. La grabación en sí se queda en la pestaña hasta que la descargas.</li>
+      <li><strong>Lo que no equivale a un servidor HTTPS:</strong> el archivo descargado abierto como <strong>file://</strong>. Ahí la grabación sí funciona, pero la transcripción no, porque el servicio de voz exige una dirección https. Por eso en el archivo suelto sale «El navegador bloqueó la transcripción de voz». Tampoco sirve un enlace https que vuelve a mostrar la app dentro de la vista de Muse.</li>
+    </ul>
+    <p class="sub-note">En resumen: servidor estático + HTTPS + Edge/Chrome en pestaña completa = grabación y transcripción. Archivo local (file://) o HTTP sin candado = transcripción bloqueada.</p>
+  </section>
+
+  <!-- ===================== Grabadora ===================== -->
+  <section class="card" aria-labelledby="h-grabadora">
+    <h2 id="h-grabadora">Grabadora</h2>
+
+    <div class="fulltab-cta" id="fullTabPanel">
+      <div class="fulltab-text">
+        <strong>Primero pulsa Grabar aquí mismo.</strong>
+        Si el navegador abre el selector de pantalla, ya puedes grabar en esta pestaña y este aviso no aplica para ti: el enlace compartido también se muestra dentro de un marco, así que «estar en una pestaña» no garantiza estar fuera de Muse.
+        Solo si al pulsar Grabar <strong>no se abre ningún selector</strong>, es que esta vista está bloqueando compartir la pantalla y el micrófono. En ese caso, en la computadora:
+        <ol>
+          <li>Pulsa <strong>«Descargar página suelta (.html)»</strong>: se baja esta misma grabadora como un archivo único.</li>
+          <li><strong>Abre ese archivo con Edge o Chrome</strong> (doble clic, o arrastrarlo a una ventana del navegador). Esa copia ya no vive dentro de Muse ni de su enlace.</li>
+          <li>Ahí pulsa <strong>Grabar</strong>: se abre el selector de pantalla. Ojo: como archivo local (file://) esa copia <strong>graba pero no transcribe</strong>; si necesitas la transcripción, sube ese mismo archivo a un servidor estático con HTTPS (ver la sección de arriba) y ábrelo desde esa dirección.</li>
+        </ol>
+        También puedes copiar el enlace y pegarlo en la barra de direcciones de Edge o Chrome, pero si esa pestaña te trae de vuelta a esta misma vista y Grabar sigue sin abrir el selector, usa el archivo descargado: es la salida que no depende del enlace.
+      </div>
+      <div class="fulltab-actions">
+        <button type="button" class="btn-open-full" id="btnDownloadPage">Descargar página suelta (.html)</button>
+        <button type="button" class="btn-open-full" id="btnCopyLink">Copiar enlace para Edge/Chrome</button>
+        <a class="btn-open-plain" href="https://muse.ai/s/grabacion-de-clases-xoxx6t6hx0xyxprxg/wllfaBOKclaIt0IvSArGJ8ywXFcvCZMV4d_f3SI_lQ0" target="_blank" rel="noopener noreferrer">Abrir enlace en pestaña nueva (solo sirve si se abre en el navegador, no en la app de Muse)</a>
+        <p class="hint" id="copyLinkMsg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="notice notice-warn" id="contextWarn" hidden role="alert"></div>
+    <div class="notice notice-warn" id="embedWarn" hidden role="alert"></div>
+    <div class="notice notice-ok" id="topOk" hidden role="status"><strong>Ya estás en una página independiente con HTTPS.</strong> Esta pestaña no está dentro de Muse, así que ya puedes pulsar <strong>Grabar</strong> y, con micrófono e internet, también funcionará la <strong>transcripción en vivo</strong>: el navegador te pedirá elegir la pantalla, la ventana o la pestaña que quieres compartir y aceptar el micrófono.</div>
+
+    <div class="rec-layout">
+      <div>
+        <div class="stage" id="stage">
+          <div class="stage-empty" id="stageEmpty">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 21h4M12 17.5V21"/></svg>
+            Aquí verás la pantalla que estás compartiendo mientras grabas.
+          </div>
+          <video id="preview" autoplay muted playsinline hidden></video>
+        </div>
+
+        <div class="crop-panel" id="cropPanel" hidden>
+          <h3>Elige la región sobre esta vista previa</h3>
+          <p class="sub-note">Ojo: esto <strong>no</strong> es el selector del navegador. El navegador no permite recortar en su selector, así que la app ya capturó la pantalla completa y la muestra aquí como vista previa. <strong>Arrastra un rectángulo sobre la zona que quieres grabar</strong>: el exterior se oscurece, verás el tamaño en píxeles, y la grabación registrará <strong>solo esa zona</strong>.</p>
+          <div class="crop-wrap" id="cropWrap">
+            <video id="cropVideo" autoplay muted playsinline></video>
+            <div class="crop-rect" id="cropRect"></div>
+            <span class="crop-size" id="cropSize" hidden></span>
+          </div>
+          <p class="hint" id="cropHint" style="margin-top:8px;">Arrastra sobre la imagen para marcar la región. Puedes volver a arrastrar para corregirla.</p>
+          <div class="crop-actions">
+            <button type="button" class="btn-primary" id="btnCropConfirm" disabled>Confirmar región y grabar</button>
+            <button type="button" id="btnCropCancel">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="rec-status">
+          <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Listo para grabar</span></span>
+          <span class="clock-wrap">
+            <span class="clock" id="clock" aria-label="Tiempo del segmento actual">00:00</span>
+            <span class="total-line">Segmento <span id="segmentLabel">1</span> · Total: <span id="clockTotal">00:00</span></span>
+          </span>
+          <span class="meter" id="meterWrap" hidden>Micrófono
+            <span class="meter-track"><span class="meter-fill" id="meterFill"></span></span>
+          </span>
+        </div>
+        <div class="notice notice-ok" id="segmentNotice" hidden role="status" aria-live="polite"></div>
+
+        <div class="controls">
+          <button type="button" class="btn-rec" id="btnStart">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="currentColor"/></svg>
+            Grabar
+          </button>
+          <button type="button" id="btnPause" disabled>Pausar</button>
+          <button type="button" id="btnStop" disabled>Detener</button>
+          <button type="button" id="btnMarker" disabled>+ Marcar momento</button>
+        </div>
+        <div class="notice notice-warn" id="startWarn" hidden role="alert"></div>
+        <p class="hint" style="margin-top:10px;">Durante la grabación puedes seguir usando esta pestaña con normalidad. Si el navegador te pregunta qué compartir, elige la ventana de SIMIO, de Diseño por Computadora o la pantalla completa. Con el modo <strong>Región</strong>, comparte primero la pantalla completa: la región se elige después, sobre la vista previa que aparece aquí en la app, no en el selector del navegador.</p>
+      </div>
+
+      <div>
+        <fieldset>
+          <legend>Modo de captura</legend>
+          <div class="options">
+            <label>
+              <input type="radio" name="capMode" id="modeFull" value="full" checked />
+              <span>Pantalla completa<small>En el selector del navegador elige tu pantalla; se graba entera.</small></span>
+            </label>
+            <label>
+              <input type="radio" name="capMode" id="modeWindow" value="window" />
+              <span>Ventana<small>En el selector del navegador elige la ventana de SIMIO o de Diseño por Computadora; se graba solo esa ventana.</small></span>
+            </label>
+            <label>
+              <input type="radio" name="capMode" id="modeRegion" value="region" />
+              <span>Región<small>El navegador no permite elegir la región en su selector. Por eso primero se captura la pantalla completa como vista previa <strong>aquí en la app</strong>, arrastras un rectángulo sobre esa vista previa y la grabación registra solo esa zona recortada.</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Fuentes</legend>
+          <div class="options">
+            <label>
+              <input type="checkbox" id="optMic" checked />
+              <span>Micrófono (tu voz)<small>Es lo que escucha la transcripción: tu voz, o el audio de un tutorial si suena por las bocinas cerca del micrófono.</small></span>
+            </label>
+            <label>
+              <input type="checkbox" id="optSysAudio" checked />
+              <span>Audio de la pantalla compartida<small>El sonido del tutorial o video que reproduzcas. Al compartir, marca «Compartir audio» en el selector del navegador.</small></span>
+            </label>
+            <label>
+              <input type="checkbox" id="optSpeech" checked />
+              <span>Transcripción en vivo y resumen paso a paso<small>Usa el reconocimiento de voz en línea del navegador, en español; tu voz se procesa en los servidores de Google o Microsoft para transcribirla. En Edge y Chrome funciona mejor. <strong>Requiere que esta página se abra por https://</strong> (servidor estático con HTTPS o el enlace https en pestaña completa): en el archivo local (file://) el navegador la bloquea, aunque la grabación sí funcione.</small></span>
+            </label>
+            <label>
+              <input type="checkbox" id="optSplit" checked />
+              <span>División automática cada 30 minutos<small>Al llegar a 30 min, cierra ese segmento y empieza el siguiente sin que tengas que detener ni volver a pulsar Grabar. Cada parte queda guardada abajo con su propio botón de descarga.</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label for="classTitle" style="font-weight:600; display:block; margin:4px 0 6px;">Título de la clase o tutorial</label>
+        <input type="text" id="classTitle" placeholder="Ej.: SIMIO — Modelo de lotes, parte 1" autocomplete="off" />
+        <p class="hint" style="margin-top:6px;">Se usa como nombre de los archivos que descargues.</p>
+
+        <div class="notice notice-warn" id="speechWarn" hidden>
+          <strong>Este navegador no ofrece transcripción de voz.</strong> La grabación de pantalla y audio sí funciona, pero el resumen paso a paso se armará solo con tus marcadores; podrás escribir cada paso a mano en el editor de abajo. Para transcripción automática abre esta página en <strong>Edge</strong> o <strong>Chrome</strong>.
+        </div>
+        <div class="notice notice-warn" id="speechEnvWarn" hidden role="alert"></div>
+        <div class="notice notice-warn" id="recWarn" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Resultado ===================== -->
+  <section class="card" id="resultCard" hidden aria-labelledby="h-resultado">
+    <h2 id="h-resultado">Grabaciones de la sesión</h2>
+    <p class="sub-note" id="resultMeta" style="margin-top:4px;"></p>
+    <div id="segmentsList"></div>
+    <div class="toolbar">
+      <button type="button" id="btnNewRec">Nueva grabación</button>
+    </div>
+  </section>
+
+  <!-- ===================== Marcadores y resumen ===================== -->
+  <div class="cols">
+    <section class="card" aria-labelledby="h-marcadores" style="margin-top:0;">
+      <h2 id="h-marcadores">Marcadores</h2>
+      <p class="sub-note">Los momentos que marques con <strong>+ Marcar momento</strong> (o con la tecla <strong>M</strong>) quedan aquí con su tiempo. Al generar el resumen, cada marcador abre un paso nuevo.</p>
+      <ul class="marker-list" id="markerList"></ul>
+      <p class="empty-note" id="markerEmpty">Todavía no hay marcadores. Empieza a grabar y marca cada cambio de tema o de paso.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-resumen" style="margin-top:0;">
+      <h2 id="h-resumen">Resumen paso a paso</h2>
+      <p class="sub-note">Aquí aparece en vivo la transcripción de lo que capta el micrófono: tu voz, o el audio de un tutorial si suena por las bocinas. Al detener, se reparte en pasos según tus marcadores y puedes editar el título y el texto de cada paso antes de exportarlo.</p>
+      <p class="interim" id="interimLine" aria-live="polite"></p>
+      <div id="liveSteps"></div>
+      <ol class="step-list" id="stepList"></ol>
+      <p class="empty-note" id="stepEmpty">El resumen aparecerá aquí. Graba hablando con el micrófono activado y la transcripción en vivo encendida.</p>
+
+      <h3 style="margin-top:18px;">Exportar el resumen</h3>
+      <div class="export-row">
+        <span class="grow">
+          <label class="sr-only" for="fileBase">Nombre base de los archivos</label>
+          <input type="text" id="fileBase" value="clase" autocomplete="off" />
+        </span>
+        <button type="button" class="btn-primary" id="btnExportMd">Descargar .md</button>
+        <button type="button" id="btnCopySummary">Copiar resumen</button>
+      </div>
+      <p class="hint" style="margin-top:6px;">El resumen se exporta en formato Markdown (.md): título, fecha de la clase, pasos numerados con sus tiempos y la transcripción completa.</p>
+      <p class="hint" id="copyMsg" role="status" style="min-height:1.3em; margin-top:6px;"></p>
+    </section>
+  </div>
+
+  <!-- ===================== Guía rápida ===================== -->
+  <section class="card" aria-labelledby="h-guia">
+    <h2 id="h-guia">Guía rápida</h2>
+    <ul class="tight">
+      <li><strong>Para una clase en vivo:</strong> activa el micrófono, comparte la pantalla o la ventana de tu presentación y habla como siempre; la transcripción se va escribiendo sola.</li>
+      <li><strong>Para un tutorial con audio propio</strong> (un video que se reproduce en otra pestaña): comparte esa pestaña y marca «Compartir audio» en el selector; el sonido quedará dentro de la grabación. Si además quieres su resumen paso a paso, reprodúcelo por las bocinas con el micrófono activo para que la transcripción lo capte, o narra tú los pasos mientras lo grabas.</li>
+      <li><strong>Marca cada paso:</strong> pulsa <strong>+ Marcar momento</strong> o la tecla <strong>M</strong> cada vez que cambies de tema; esos cortes son los que dividen el resumen en pasos.</li>
+      <li><strong>Clases largas:</strong> con la división automática activada, cada 30 minutos se cierra un segmento y empieza el siguiente solo, sin detener la clase. Verás el aviso «Segmento 1 completado, grabando segmento 2» y cada parte aparecerá en <strong>Grabaciones de la sesión</strong> con su descarga de video y de solo audio (…-parte-1, …-parte-2).</li>
+      <li><strong>Al terminar:</strong> pulsa Detener, revisa y edita los pasos, descarga cada parte y exporta el resumen en Markdown (.md) para subirlo a Brightspace junto con la clase. La transcripción y el resumen no se cortan entre segmentos: siguen como una sola clase.</li>
+      <li><strong>Para grabar solo una zona (Región):</strong> elige el modo <strong>Región</strong> antes de grabar y pulsa Grabar. En el selector del navegador comparte la pantalla completa (el navegador no deja recortar ahí). La app te mostrará esa pantalla como vista previa: <strong>arrastra un rectángulo sobre la vista previa</strong> —el exterior se oscurece y verás el tamaño en píxeles—, pulsa <strong>Confirmar región y grabar</strong> y la grabación registrará solo esa zona, con tu voz, el audio, los marcadores y la división cada 30 minutos igual que siempre.</li>
+      <li><strong>Aviso de pantalla compartida:</strong> al pulsar Grabar, el navegador abre su selector para que elijas pantalla, ventana o pestaña; si se abre, puedes grabar en esa misma pestaña aunque la página se vea dentro de un marco. Solo si no se abre nada, la vista está bloqueando la grabación (pasa dentro de la aplicación de Muse). Pegar el enlace en otra pestaña puede no bastar, porque el enlace compartido vuelve a mostrarse en un marco: en ese caso pulsa <strong>«Descargar página suelta (.html)»</strong> arriba, en la Grabadora, <strong>abre ese archivo con Edge o Chrome</strong> en la computadora y graba desde esa copia, sabiendo que esa copia graba pero <strong>no transcribe</strong>.</li>
+      <li><strong>Archivo local (file://) = sin transcripción:</strong> si abres el .html descargado y sale «La transcripción de voz fue bloqueada… estás en un archivo local (file://)», no es una falla de la grabación: el servicio de voz del navegador exige https. La grabación sigue y el resumen se arma con tus marcadores; para transcribir, abre la página desde una dirección https.</li>
+      <li><strong>En un servidor estático con HTTPS sí va completo:</strong> sube este archivo como index.html a GitHub Pages, Netlify, Vercel, Cloudflare Pages o el hosting https de la universidad, abre esa dirección en una pestaña completa de Edge o Chrome, acepta el micrófono y graba como siempre: pantalla, voz, transcripción, marcadores y división cada 30 minutos funcionan igual, sin backend.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function fmtTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h > 0 ? pad(h) + ":" : "") + pad(m) + ":" + pad(s);
+  }
+  function slugify(text){
+    var s = (text || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return s || "clase";
+  }
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+  }
+
+  /* ---------- elements ---------- */
+  var preview = $("preview"), stageEmpty = $("stageEmpty");
+  var statusPill = $("statusPill"), statusText = $("statusText"), clockEl = $("clock");
+  var meterWrap = $("meterWrap"), meterFill = $("meterFill");
+  var btnStart = $("btnStart"), btnPause = $("btnPause"), btnStop = $("btnStop"), btnMarker = $("btnMarker");
+  var optMic = $("optMic"), optSysAudio = $("optSysAudio"), optSpeech = $("optSpeech"), optSplit = $("optSplit");
+  var classTitle = $("classTitle"), fileBase = $("fileBase");
+  var recWarn = $("recWarn"), speechWarn = $("speechWarn");
+  var markerList = $("markerList"), markerEmpty = $("markerEmpty");
+  var interimLine = $("interimLine"), liveSteps = $("liveSteps"), stepList = $("stepList"), stepEmpty = $("stepEmpty");
+  var resultCard = $("resultCard"), resultMeta = $("resultMeta"), segmentsList = $("segmentsList");
+  var clockTotalEl = $("clockTotal"), segmentLabelEl = $("segmentLabel"), segmentNotice = $("segmentNotice");
+  var copyMsg = $("copyMsg");
+  var embedWarn = $("embedWarn");
+  var contextWarn = $("contextWarn"), speechEnvWarn = $("speechEnvWarn");
+  var topOk = $("topOk"), fullTabPanel = $("fullTabPanel");
+  var startWarn = $("startWarn"), copyLinkMsg = $("copyLinkMsg");
+  var cropPanel = $("cropPanel"), cropWrap = $("cropWrap"), cropVideo = $("cropVideo");
+  var cropRect = $("cropRect"), cropSize = $("cropSize"), cropHint = $("cropHint");
+  var btnCropConfirm = $("btnCropConfirm"), btnCropCancel = $("btnCropCancel");
+
+  /* ---------- state ---------- */
+  var state = "idle"; // idle | recording | paused | done
+  var displayStream = null, micStream = null, mixedStream = null;
+  var recorder = null, chunks = [], mimeUsed = "";
+  var audioCtx = null, analyser = null, meterRAF = null;
+  var startStamp = 0, accumulated = 0, timerInt = null;
+  var markers = [];       // {t: seconds, label: string}
+  var segments = [];      // {t: seconds, text: string} final transcript segments
+  var steps = [];         // built on stop: {title, time, body}
+  var resultBlob = null, audioBlob = null;
+  var speech = null, speechWanted = false, liveText = "";
+  var SEGMENT_DURATION = 30 * 60; // 30 minutos en segundos
+  var segmentRecordings = []; // {num, blob, duration, mime, url}
+  var segmentNumber = 1;
+  var segmentBaseTotal = 0; // tiempo total al inicio del segmento actual
+  var isSplitting = false;
+  var segmentNoticeTimer = null;
+  var totalDurationFinal = 0;
+  var recordingDate = null;
+  /* ---------- region crop state ---------- */
+  var selectingRegion = false;
+  var regionResolve = null, regionReject = null;
+  var cropStream = null, cropCanvas = null, cropCtx = null, cropRAF = null;
+  var selDisplay = null; // {x,y,w,h} en píxeles de la vista previa mostrada
+  var selDrag = null;    // {x0,y0} mientras se arrastra
+
+  function getCaptureMode(){
+    var el = document.querySelector('input[name="capMode"]:checked');
+    return el ? el.value : "full";
+  }
+
+  function elapsed(){
+    if (state === "recording" && startStamp) return accumulated + (performance.now() - startStamp) / 1000;
+    return accumulated;
+  }
+  function segmentElapsed(){
+    var s = elapsed() - segmentBaseTotal;
+    return s < 0 ? 0 : s;
+  }
+  function showSegmentNotice(msg, sticky){
+    if (!segmentNotice) return;
+    segmentNotice.textContent = msg;
+    segmentNotice.hidden = false;
+    if (segmentNoticeTimer){ clearTimeout(segmentNoticeTimer); segmentNoticeTimer = null; }
+    if (!sticky){
+      segmentNoticeTimer = setTimeout(function(){ segmentNotice.hidden = true; }, 12000);
+    }
+  }
+  function hideSegmentNotice(){
+    if (segmentNotice) segmentNotice.hidden = true;
+    if (segmentNoticeTimer){ clearTimeout(segmentNoticeTimer); segmentNoticeTimer = null; }
+  }
+  function setStatus(mode, text){
+    statusPill.className = "pill" + (mode ? " " + mode : "");
+    statusText.textContent = text;
+  }
+  function showWarn(msg){
+    if (!msg){ recWarn.hidden = true; recWarn.textContent = ""; return; }
+    recWarn.textContent = msg; recWarn.hidden = false;
+  }
+
+  /* ---------- entorno: vista incrustada de Muse ----------
+     Dentro del marco (iframe) de Muse, el navegador bloquea compartir
+     pantalla y micrófono por su política de permisos, aunque el usuario
+     acepte: el selector ni siquiera se abre y Grabar "no hace nada".
+     Se detecta con la Permissions Policy del documento para avisar ANTES
+     de pulsar Grabar y no confundir el bloqueo con una cancelación. */
+  function policyAllows(feature){
+    try{
+      if (document.permissionsPolicy && document.permissionsPolicy.allowsFeature)
+        return document.permissionsPolicy.allowsFeature(feature);
+      if (document.featurePolicy && document.featurePolicy.allowsFeature)
+        return document.featurePolicy.allowsFeature(feature);
+    }catch(e){}
+    return null; /* el navegador no lo expone: no se puede saber */
+  }
+  function inEmbeddedView(){
+    try{ return window.self !== window.top; }catch(e){ return true; }
+  }
+  function displayCaptureBlocked(){
+    return policyAllows("display-capture") === false;
+  }
+  /* ---------- contexto de la página: file://, http:// o https:// ----------
+     La grabación (getDisplayMedia) y la voz no tienen las mismas reglas:
+     - El archivo local (file://) SÍ deja grabar la pantalla en Edge/Chrome,
+       pero el reconocimiento de voz en línea exige un origen web seguro
+       (https://) y ahí devuelve not-allowed / service-not-allowed / network.
+       Ese es el «El navegador bloqueó la transcripción de voz» del archivo
+       descargado: no es que la app esté rota, es el origen file://.
+     - Un servidor estático con HTTPS cumple todo: contexto seguro, origen
+       web y pestaña completa, así que grabación y transcripción funcionan
+       sin ningún backend.
+     - HTTP sin candado (que no sea localhost) no es contexto seguro:
+       ahí el navegador bloquea pantalla, micrófono y voz. */
+  function isFilePage(){
+    try{ return window.location && window.location.protocol === "file:"; }catch(e){ return false; }
+  }
+  function isLocalhostPage(){
+    try{
+      var h = window.location.hostname || "";
+      return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1";
+    }catch(e){ return false; }
+  }
+  function isSecurePage(){
+    return window.isSecureContext === true || isLocalhostPage();
+  }
+  /* Motivo seguro (determinista) por el que la transcripción NO puede
+     funcionar en este contexto, o "" si nada lo impide de antemano.
+     Solo file://, la falta de contexto seguro y la ausencia de la API
+     son seguros antes de grabar; estar en un marco no lo es. */
+  function deterministicSpeechBlock(){
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition))
+      return "Este navegador no ofrece reconocimiento de voz: usa Edge o Chrome de escritorio para transcribir.";
+    if (isFilePage())
+      return "Estás en un archivo local (file://): el servicio de voz en línea del navegador exige una página web segura (https://), así que aquí bloquea la transcripción aunque la grabación sí funcione. Para transcribir, sube este archivo a un servidor estático con HTTPS (como index.html) o abre el enlace https en una pestaña completa de Edge o Chrome.";
+    if (!isSecurePage())
+      return "Esta página no se abrió en un contexto seguro (hace falta https://, o localhost): sin eso el navegador bloquea el micrófono y la transcripción de voz. Súbela a un servidor estático con HTTPS y ábrela desde esa dirección.";
+    return "";
+  }
+  var FULL_TAB_URL = "https://muse.ai/s/grabacion-de-clases-xoxx6t6hx0xyxprxg/wllfaBOKclaIt0IvSArGJ8ywXFcvCZMV4d_f3SI_lQ0";
+  var EMBED_MSG = "En esta vista el navegador bloqueó compartir la pantalla y el micrófono: por eso Grabar no abrió el selector. Pegar el enlace en otra pestaña puede no bastar, porque el enlace compartido vuelve a mostrarse dentro de un marco. Salidas, en la computadora: para grabar y transcribir, abre la página desde una dirección https:// en una pestaña completa de Edge o Chrome (el enlace https, o este archivo subido a un servidor estático con HTTPS). La página suelta descargada (.html) también graba fuera de Muse, pero como archivo local (file://) no transcribe.";
+  function copyFullLink(){
+    function done(){ if (copyLinkMsg) copyLinkMsg.textContent = "Enlace copiado. Ahora abre Edge o Chrome en la computadora, pégalo en la barra de direcciones y entra: no lo abras desde Muse ni desde WhatsApp."; }
+    function fail(){ if (copyLinkMsg) copyLinkMsg.textContent = "El navegador bloqueó copiar el enlace. Mantén pulsado (o haz clic derecho) en «Abrir enlace en pestaña nueva», copia su dirección y pégala en la barra de direcciones de Edge o Chrome."; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(FULL_TAB_URL).then(done, function(){
+        fallbackCopy(FULL_TAB_URL) ? done() : fail();
+      });
+    } else {
+      fallbackCopy(FULL_TAB_URL) ? done() : fail();
+    }
+  }
+  /* Salida real del ciclo: la app es un solo archivo HTML sin recursos
+     externos, así que se puede descargar tal cual y abrirse como documento
+     independiente (fuera de Muse y fuera del marco del enlace compartido).
+     Se serializa una copia limpia, sin los avisos ni botones inyectados en
+     esta sesión, para que el archivo abra como la página original. */
+  function downloadStandalonePage(){
+    try{
+      var clone = document.documentElement.cloneNode(true);
+      var ew = clone.querySelector("#embedWarn");
+      if (ew){ ew.innerHTML = ""; ew.setAttribute("hidden", ""); }
+      var cw = clone.querySelector("#contextWarn");
+      if (cw){ cw.innerHTML = ""; cw.setAttribute("hidden", ""); }
+      var sew = clone.querySelector("#speechEnvWarn");
+      if (sew){ sew.innerHTML = ""; sew.setAttribute("hidden", ""); }
+      var rw = clone.querySelector("#recWarn");
+      if (rw){ rw.innerHTML = ""; rw.setAttribute("hidden", ""); }
+      var to = clone.querySelector("#topOk");
+      if (to) to.setAttribute("hidden", "");
+      var sw = clone.querySelector("#startWarn");
+      if (sw){ sw.textContent = ""; sw.setAttribute("hidden", ""); }
+      var panel = clone.querySelector("#fullTabPanel");
+      if (panel) panel.removeAttribute("style");
+      clone.querySelectorAll(".js-open-outside").forEach(function(n){
+        var p = n.parentNode; if (p) p.removeChild(n);
+      });
+      var html = "<!doctype html>\n" + clone.outerHTML;
+      downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "grabacion-de-clases.html");
+      if (copyLinkMsg) copyLinkMsg.textContent = "Página descargada como «grabacion-de-clases.html». Ábrela con Edge o Chrome en la computadora y pulsa Grabar ahí: esa copia ya no está dentro de Muse y sí graba, pero como archivo local (file://) no transcribe; para transcripción, súbela a un servidor estático con HTTPS.";
+    }catch(e){
+      if (copyLinkMsg) copyLinkMsg.textContent = "El navegador bloqueó la descarga de la página. Copia el enlace con el otro botón y pégalo en la barra de direcciones de Edge o Chrome.";
+    }
+  }
+  function ensureOpenLink(container){
+    if (!container || container.querySelector(".js-open-outside")) return;
+    var wrap = document.createElement("div");
+    wrap.style.marginTop = "10px";
+    wrap.style.display = "flex";
+    wrap.style.flexWrap = "wrap";
+    wrap.style.gap = "8px";
+    var b0 = document.createElement("button");
+    b0.type = "button";
+    b0.className = "btn-open-full js-open-outside";
+    b0.textContent = "Descargar página suelta (.html)";
+    b0.addEventListener("click", downloadStandalonePage);
+    wrap.appendChild(b0);
+    var b1 = document.createElement("button");
+    b1.type = "button";
+    b1.className = "btn-open-full js-open-outside";
+    b1.textContent = "Copiar enlace para Edge/Chrome";
+    b1.addEventListener("click", copyFullLink);
+    var a2 = document.createElement("a");
+    a2.className = "btn-open-plain";
+    a2.href = FULL_TAB_URL;
+    a2.target = "_blank";
+    a2.rel = "noopener noreferrer";
+    a2.textContent = "Abrir enlace en pestaña nueva";
+    a2.style.alignSelf = "center";
+    wrap.appendChild(b1);
+    wrap.appendChild(a2);
+    container.appendChild(wrap);
+  }
+  /* Aviso inmediato junto a los controles cuando se pulsa Grabar estando
+     todavía dentro de Muse: antes el aviso salía en otra zona de la página
+     y parecía que el botón no hacía nada. */
+  function showBlockedFeedback(){
+    if (startWarn){
+      startWarn.textContent = EMBED_MSG;
+      startWarn.hidden = false;
+    }
+    if (embedWarn){
+      if (!embedWarn.textContent) checkEnvironment();
+      ensureOpenLink(embedWarn);
+      embedWarn.hidden = false;
+    }
+    /* El aviso queda junto a los controles, donde se pulsó Grabar: antes se
+       desplazaba hasta el panel superior y parecía que el botón «mandaba»
+       a otra parte en vez de explicar el bloqueo ahí mismo. */
+    var target = startWarn || embedWarn || fullTabPanel;
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function checkEnvironment(){
+    /* Avisos de contexto (file:// / sin HTTPS) ANTES de grabar: son la
+       causa exacta del «bloqueó la transcripción» y no deben esperar a
+       que falle la voz a mitad de la clase. Van en su propio aviso para
+       que convivan con el de vista incrustada. */
+    if (contextWarn){
+      contextWarn.innerHTML = "";
+      if (isFilePage()){
+        var sc = document.createElement("strong");
+        sc.textContent = "Archivo local (file://): grabas, pero sin transcripción. ";
+        contextWarn.appendChild(sc);
+        contextWarn.appendChild(document.createTextNode("Abriste la página suelta descargada. Aquí la grabación de pantalla y tu voz en el video sí funcionan, pero el navegador bloquea la transcripción en vivo porque el servicio de voz exige una dirección web segura (https://). La app lo detecta ahora y te avisa antes de grabar, con este motivo exacto. Para tener transcripción: sube este mismo archivo como index.html a un servidor estático con HTTPS (GitHub Pages, Netlify, Vercel, Cloudflare Pages o el hosting https de la universidad) y ábrelo desde esa dirección en Edge o Chrome, o abre el enlace https en una pestaña completa."));
+        contextWarn.hidden = false;
+        if (speechEnvWarn){
+          speechEnvWarn.textContent = "En este archivo local la transcripción en vivo no funcionará (file://). Si grabas aquí, el resumen se armará solo con tus marcadores.";
+          speechEnvWarn.hidden = false;
+        }
+        if (fullTabPanel) fullTabPanel.style.display = "none";
+        if (topOk) topOk.hidden = true;
+      } else if (!isSecurePage()){
+        var si = document.createElement("strong");
+        si.textContent = "Sin HTTPS no hay grabación ni transcripción. ";
+        contextWarn.appendChild(si);
+        contextWarn.appendChild(document.createTextNode("Esta página no se abrió en un contexto seguro: el navegador bloquea compartir pantalla, el micrófono y la voz en http:// (salvo localhost). Súbela a un servidor estático que entregue https:// y ábrela desde esa dirección."));
+        contextWarn.hidden = false;
+        if (topOk) topOk.hidden = true;
+      } else {
+        contextWarn.hidden = true;
+        if (speechEnvWarn){ speechEnvWarn.hidden = true; speechEnvWarn.textContent = ""; }
+      }
+    }
+    if (!embedWarn) return;
+    var captureMissing = !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder;
+    if (captureMissing){
+      embedWarn.innerHTML = "";
+      var s1 = document.createElement("strong"); s1.textContent = "Este navegador no puede grabar la pantalla. ";
+      embedWarn.appendChild(s1);
+      embedWarn.appendChild(document.createTextNode("Abre esta app en Edge o Chrome de escritorio para grabar tus clases: copia el enlace con el botón de arriba y pégalo en la barra de direcciones de ese navegador."));
+      ensureOpenLink(embedWarn);
+      embedWarn.hidden = false;
+      return;
+    }
+    if (displayCaptureBlocked()){
+      embedWarn.innerHTML = "";
+      var s2 = document.createElement("strong"); s2.textContent = "La grabación está bloqueada en esta vista. ";
+      embedWarn.appendChild(s2);
+      embedWarn.appendChild(document.createTextNode(EMBED_MSG));
+      ensureOpenLink(embedWarn);
+      embedWarn.hidden = false;
+      return;
+    }
+    if (inEmbeddedView()){
+      /* Estar en un marco NO prueba el bloqueo: el enlace compartido de Muse
+         también se sirve dentro de un marco, y si ese marco delega el permiso
+         el selector sí se abre. Solo la Permissions Policy en «false» es un
+         bloqueo seguro (rama anterior). Aquí se avisa en tono de prueba y
+         Grabar queda habilitado: intentará abrir el selector de verdad. */
+      embedWarn.innerHTML = "";
+      var s4 = document.createElement("strong"); s4.textContent = "Estás en una vista incrustada (la app de Muse o el marco del enlace compartido). ";
+      embedWarn.appendChild(s4);
+      embedWarn.appendChild(document.createTextNode("Pulsa Grabar: si se abre el selector de pantalla, puedes grabar aquí mismo. Solo si no se abre nada, esta vista está bloqueando la grabación; en ese caso descarga la página suelta (.html) con el botón de abajo y ábrela con Edge o Chrome en la computadora."));
+      ensureOpenLink(embedWarn);
+      embedWarn.hidden = false;
+      return;
+    }
+    /* Ya es un documento independiente (fuera del marco de Muse): se confirma
+       en verde y se oculta el panel de salida, para que se vea de inmediato
+       que esta pestaña sí puede grabar. En file:// o sin HTTPS no se muestra
+       el verde: el aviso de contexto de arriba ya explicó el límite exacto
+       (graba sin transcribir, o no graba sin HTTPS). */
+    if (isFilePage() || !isSecurePage()){
+      if (topOk) topOk.hidden = true;
+      return;
+    }
+    if (topOk) topOk.hidden = false;
+    if (fullTabPanel) fullTabPanel.style.display = "none";
+  }
+
+  /* ---------- clock ---------- */
+  function tick(){
+    clockEl.textContent = fmtTime(segmentElapsed());
+    if (clockTotalEl) clockTotalEl.textContent = fmtTime(elapsed());
+    if (segmentLabelEl) segmentLabelEl.textContent = segmentNumber;
+    if (state === "recording" && optSplit && optSplit.checked && !isSplitting && segmentElapsed() >= SEGMENT_DURATION){
+      splitSegment();
+    }
+  }
+  function startClock(){ tick(); timerInt = setInterval(tick, 250); }
+  function stopClock(){ if (timerInt){ clearInterval(timerInt); timerInt = null; } tick(); }
+
+  /* ---------- mic meter ---------- */
+  function startMeter(sourceNode){
+    try{
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+      sourceNode.connect(analyser);
+      var data = new Uint8Array(analyser.frequencyBinCount);
+      meterWrap.hidden = false;
+      (function loop(){
+        analyser.getByteTimeDomainData(data);
+        var sum = 0; for (var i = 0; i < data.length; i++){ var v = (data[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / data.length);
+        meterFill.style.width = Math.min(100, Math.round(rms * 260)) + "%";
+        meterRAF = requestAnimationFrame(loop);
+      })();
+    }catch(e){ /* meter is decorative */ }
+  }
+  function stopMeter(){
+    if (meterRAF) cancelAnimationFrame(meterRAF);
+    meterRAF = null; meterWrap.hidden = true; meterFill.style.width = "0%";
+  }
+
+  /* ---------- speech recognition ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  if (!SR){ speechWarn.hidden = false; optSpeech.checked = false; optSpeech.disabled = true; }
+
+  var speechNetworkErrors = 0;
+  function startSpeech(){
+    if (!SR || !optSpeech.checked || !optMic.checked) return;
+    /* Motivo determinista (file:// / sin HTTPS / sin API): no se intenta
+       arrancar la voz solo para que el navegador la bloquee a mitad de
+       camino con un mensaje genérico. Se avisa antes, con la causa, y la
+       grabación continúa sin transcripción. En HTTPS no hay motivo y la
+       voz arranca normal: así funciona en un servidor estático. */
+    var blockReason = deterministicSpeechBlock();
+    if (blockReason){
+      speechWanted = false;
+      showWarn("La transcripción de voz no se activó. Motivo: " + blockReason + " La grabación sigue sin problema; el resumen se armará con tus marcadores y podrás escribir los pasos a mano.");
+      return;
+    }
+    try{
+      speech = new SR();
+      speech.lang = "es-MX";
+      speech.continuous = true;
+      speech.interimResults = true;
+      speech.onresult = function(ev){
+        speechNetworkErrors = 0;
+        var interim = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++){
+          var res = ev.results[i];
+          if (res.isFinal){
+            var txt = (res[0].transcript || "").trim();
+            if (txt){
+              segments.push({ t: elapsed(), text: txt });
+              liveText += (liveText ? " " : "") + txt;
+              renderLive();
+            }
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        interimLine.textContent = interim ? "Escuchando: «" + interim.trim() + "»" : "";
+      };
+      speech.onerror = function(ev){
+        var code = (ev && ev.error) || "desconocido";
+        /* Cortes normales al hablar: no son una falla y onend reintenta. */
+        if (code === "no-speech" || code === "aborted") return;
+        if (code === "not-allowed" || code === "service-not-allowed"){
+          speechWanted = false;
+          var reason = deterministicSpeechBlock();
+          showWarn("La transcripción de voz fue bloqueada (" + code + "). " + (reason ? "Motivo: " + reason + " " : "Revisa que aceptaste el permiso de micrófono y que esta página se abrió por https:// en una pestaña completa de Edge o Chrome, no dentro de Muse. ") + "La grabación sigue sin problema; el resumen se armará con tus marcadores y podrás escribir los pasos a mano.");
+          return;
+        }
+        if (code === "network"){
+          speechNetworkErrors++;
+          if (isFilePage()){
+            speechWanted = false;
+            showWarn("La transcripción de voz falló (network) porque estás en un archivo local (file://): el servicio de voz en línea exige https://. Para transcribir, sube este archivo a un servidor estático con HTTPS o abre el enlace https en pestaña completa. La grabación sigue sin problema.");
+          } else if (speechNetworkErrors >= 3){
+            speechWanted = false;
+            showWarn("La transcripción de voz se detuvo por errores de red (network) repetidos: ese servicio es en línea (Google o Microsoft), así que revisa la conexión a internet. La grabación sigue sin problema; el resumen se armará con tus marcadores.");
+          }
+          /* Con 1-2 errores de red se deja que onend reintente solo. */
+          return;
+        }
+        if (code === "audio-capture"){
+          speechWanted = false;
+          showWarn("La transcripción de voz no pudo captar el micrófono (audio-capture): revisa que haya un micrófono conectado y permitido. La grabación sigue; el resumen se armará con tus marcadores.");
+          return;
+        }
+        showWarn("La transcripción de voz se detuvo (" + code + "). La grabación sigue sin problema; el resumen se armará con tus marcadores y podrás escribir los pasos a mano.");
+      };
+      speech.onend = function(){
+        if (speechWanted && (state === "recording")){
+          try{ speech.start(); }catch(e){}
+        }
+      };
+      speechWanted = true;
+      speech.start();
+    }catch(e){ speech = null; }
+  }
+  function stopSpeech(){
+    speechWanted = false;
+    if (speech){ try{ speech.stop(); }catch(e){} speech = null; }
+    interimLine.textContent = "";
+  }
+
+  /* ---------- markers ---------- */
+  function renderMarkers(){
+    markerList.innerHTML = "";
+    markerEmpty.style.display = markers.length ? "none" : "";
+    markers.forEach(function(mk, idx){
+      var li = document.createElement("li");
+      li.className = "marker-item";
+      var t = document.createElement("span"); t.className = "t"; t.textContent = fmtTime(mk.t);
+      var input = document.createElement("input");
+      input.type = "text"; input.className = "lbl"; input.value = mk.label;
+      input.setAttribute("aria-label", "Texto del marcador " + (idx + 1));
+      input.addEventListener("input", function(){ mk.label = input.value; });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn-small"; del.textContent = "Quitar";
+      del.addEventListener("click", function(){ markers.splice(idx, 1); renderMarkers(); });
+      li.appendChild(t); li.appendChild(input); li.appendChild(del);
+      markerList.appendChild(li);
+    });
+  }
+  function addMarker(){
+    if (state !== "recording" && state !== "paused") return;
+    markers.push({ t: elapsed(), label: "Paso " + (markers.length + 1) });
+    renderMarkers();
+  }
+  btnMarker.addEventListener("click", addMarker);
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "m" && ev.key !== "M") return;
+    var tag = (ev.target && ev.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state === "recording" || state === "paused"){ ev.preventDefault(); addMarker(); }
+  });
+
+  /* ---------- live transcript preview ---------- */
+  function renderLive(){
+    if (state === "done") return;
+    if (!liveText && !segments.length){ liveSteps.innerHTML = ""; return; }
+    var div = document.createElement("div");
+    div.className = "step-item";
+    div.innerHTML = "";
+    var head = document.createElement("div"); head.className = "step-head";
+    var badge = document.createElement("span"); badge.className = "step-num"; badge.textContent = "…";
+    var lbl = document.createElement("strong"); lbl.textContent = "Transcripción en vivo";
+    head.appendChild(badge); head.appendChild(lbl);
+    var p = document.createElement("p"); p.style.margin = "0"; p.textContent = liveText;
+    div.appendChild(head); div.appendChild(p);
+    liveSteps.innerHTML = ""; liveSteps.appendChild(div);
+    stepEmpty.style.display = "none";
+  }
+
+  /* ---------- steps (built on stop) ---------- */
+  function buildSteps(){
+    steps = [];
+    var cuts = markers.map(function(mk){ return mk.t; });
+    var bounds = [0].concat(cuts);
+    // assign segments to steps by timestamp
+    var buckets = bounds.map(function(){ return []; });
+    segments.forEach(function(seg){
+      var idx = 0;
+      for (var i = 0; i < bounds.length; i++){ if (seg.t >= bounds[i] - 0.01) idx = i; }
+      buckets[idx].push(seg.text);
+    });
+    bounds.forEach(function(b, i){
+      var mk = i === 0 ? null : markers[i - 1];
+      var title = mk && mk.label ? mk.label : ("Paso " + (i + 1));
+      var body = buckets[i].join(" ").trim();
+      if (i === 0 && !body && markers.length === 0 && segments.length === 0) return;
+      steps.push({ title: title, time: b, body: body });
+    });
+    if (!steps.length && markers.length){
+      markers.forEach(function(mk, i){ steps.push({ title: mk.label || ("Paso " + (i + 1)), time: mk.t, body: "" }); });
+    }
+    renderSteps();
+  }
+  function renderSteps(){
+    liveSteps.innerHTML = "";
+    stepList.innerHTML = "";
+    stepEmpty.style.display = steps.length ? "none" : "";
+    steps.forEach(function(st, idx){
+      var li = document.createElement("li");
+      li.className = "step-item";
+      var head = document.createElement("div"); head.className = "step-head";
+      var num = document.createElement("span"); num.className = "step-num"; num.textContent = idx + 1;
+      var titleInput = document.createElement("input");
+      titleInput.type = "text"; titleInput.value = st.title; titleInput.style.flex = "1 1 160px";
+      titleInput.setAttribute("aria-label", "Título del paso " + (idx + 1));
+      titleInput.addEventListener("input", function(){ st.title = titleInput.value; });
+      var time = document.createElement("span"); time.className = "step-time"; time.textContent = fmtTime(st.time);
+      var addBtn = document.createElement("button");
+      addBtn.type = "button"; addBtn.className = "btn-small"; addBtn.textContent = "+ Paso";
+      addBtn.addEventListener("click", function(){
+        steps.splice(idx + 1, 0, { title: "Paso " + (steps.length + 1), time: st.time, body: "" });
+        renderSteps();
+      });
+      var delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "btn-small"; delBtn.textContent = "Quitar";
+      delBtn.addEventListener("click", function(){ steps.splice(idx, 1); renderSteps(); });
+      head.appendChild(num); head.appendChild(titleInput); head.appendChild(time); head.appendChild(addBtn); head.appendChild(delBtn);
+      var ta = document.createElement("textarea");
+      ta.value = st.body; ta.placeholder = "Escribe aquí lo que se hace en este paso…";
+      ta.setAttribute("aria-label", "Texto del paso " + (idx + 1));
+      ta.addEventListener("input", function(){ st.body = ta.value; });
+      li.appendChild(head); li.appendChild(ta);
+      stepList.appendChild(li);
+    });
+  }
+
+  /* ---------- region selection (on the in-app preview, not the browser picker) ---------- */
+  function cropWrapPos(ev){
+    var r = cropWrap.getBoundingClientRect();
+    return {
+      x: Math.min(Math.max(ev.clientX - r.left, 0), r.width),
+      y: Math.min(Math.max(ev.clientY - r.top, 0), r.height),
+      w: r.width, h: r.height
+    };
+  }
+  function paintSelection(){
+    if (!selDisplay){ cropRect.style.display = "none"; cropSize.hidden = true; btnCropConfirm.disabled = true; return; }
+    cropRect.style.display = "block";
+    cropRect.style.left = selDisplay.x + "px";
+    cropRect.style.top = selDisplay.y + "px";
+    cropRect.style.width = selDisplay.w + "px";
+    cropRect.style.height = selDisplay.h + "px";
+    var r = cropWrap.getBoundingClientRect();
+    var sx = cropVideo.videoWidth ? cropVideo.videoWidth / r.width : 1;
+    var sy = cropVideo.videoHeight ? cropVideo.videoHeight / r.height : sx;
+    var iw = Math.round(selDisplay.w * sx), ih = Math.round(selDisplay.h * sy);
+    cropSize.textContent = iw + " × " + ih + " px";
+    cropSize.hidden = false;
+    cropSize.style.left = Math.max(0, Math.min(selDisplay.x, r.width - 110)) + "px";
+    cropSize.style.top = (selDisplay.y > 26 ? selDisplay.y - 26 : selDisplay.y + selDisplay.h + 4) + "px";
+    var ok = selDisplay.w >= 24 && selDisplay.h >= 24;
+    btnCropConfirm.disabled = !ok;
+    cropHint.textContent = ok
+      ? "Región marcada: " + iw + " × " + ih + " píxeles. Pulsa «Confirmar región y grabar», o vuelve a arrastrar para corregirla."
+      : "La región es muy pequeña: arrastra un rectángulo más grande.";
+  }
+  cropWrap.addEventListener("pointerdown", function(ev){
+    if (!selectingRegion) return;
+    ev.preventDefault();
+    var p = cropWrapPos(ev);
+    selDrag = { x0: p.x, y0: p.y };
+    selDisplay = { x: p.x, y: p.y, w: 0, h: 0 };
+    try{ cropWrap.setPointerCapture(ev.pointerId); }catch(e){}
+    paintSelection();
+  });
+  cropWrap.addEventListener("pointermove", function(ev){
+    if (!selectingRegion || !selDrag) return;
+    var p = cropWrapPos(ev);
+    selDisplay = {
+      x: Math.min(selDrag.x0, p.x), y: Math.min(selDrag.y0, p.y),
+      w: Math.abs(p.x - selDrag.x0), h: Math.abs(p.y - selDrag.y0)
+    };
+    paintSelection();
+  });
+  function endDrag(ev){
+    if (!selDrag) return;
+    selDrag = null;
+    if (selDisplay && (selDisplay.w < 24 || selDisplay.h < 24)) selDisplay = null;
+    paintSelection();
+  }
+  cropWrap.addEventListener("pointerup", endDrag);
+  cropWrap.addEventListener("pointercancel", endDrag);
+
+  function waitForRegion(){
+    return new Promise(function(resolve, reject){
+      regionResolve = resolve; regionReject = reject;
+      selectingRegion = true;
+      selDisplay = null; selDrag = null;
+      if (cropVideo.parentNode !== cropWrap) cropWrap.insertBefore(cropVideo, cropRect);
+      cropVideo.classList.remove("crop-source-hidden");
+      cropPanel.hidden = false;
+      cropVideo.srcObject = displayStream;
+      var played = cropVideo.play(); if (played && played.catch) played.catch(function(){});
+      paintSelection();
+      setStatus("paused", "Elige la región sobre la vista previa");
+      btnStart.disabled = true;
+      cropPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+  function startCropStream(){
+    var dispW = cropVideo.clientWidth || cropWrap.clientWidth;
+    var dispH = cropVideo.clientHeight || cropWrap.clientHeight;
+    var vw = cropVideo.videoWidth, vh = cropVideo.videoHeight;
+    if (!vw || !vh || !selDisplay) return false;
+    var kx = vw / dispW, ky = vh / dispH;
+    var sx = Math.max(0, Math.floor(selDisplay.x * kx));
+    var sy = Math.max(0, Math.floor(selDisplay.y * ky));
+    var sw = Math.min(vw - sx, Math.round(selDisplay.w * kx));
+    var sh = Math.min(vh - sy, Math.round(selDisplay.h * ky));
+    if (sw < 16 || sh < 16) return false;
+    cropCanvas = document.createElement("canvas");
+    cropCanvas.width = sw; cropCanvas.height = sh;
+    cropCtx = cropCanvas.getContext("2d");
+    // Keep the source video playing but off-screen while we draw the crop from it.
+    document.body.appendChild(cropVideo);
+    cropVideo.classList.add("crop-source-hidden");
+    cropPanel.hidden = true;
+    (function draw(){
+      try{ cropCtx.drawImage(cropVideo, sx, sy, sw, sh, 0, 0, sw, sh); }catch(e){}
+      cropRAF = requestAnimationFrame(draw);
+    })();
+    cropStream = cropCanvas.captureStream(30);
+    return true;
+  }
+  function stopCrop(){
+    if (cropRAF) cancelAnimationFrame(cropRAF);
+    cropRAF = null;
+    if (cropStream){ cropStream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); cropStream = null; }
+    cropCanvas = null; cropCtx = null;
+    selectingRegion = false; selDisplay = null; selDrag = null;
+    try{ cropVideo.pause(); }catch(e){}
+    cropVideo.srcObject = null;
+    if (cropVideo.parentNode !== cropWrap) cropWrap.insertBefore(cropVideo, cropRect);
+    cropVideo.classList.remove("crop-source-hidden");
+    cropPanel.hidden = true;
+    paintSelection();
+  }
+  btnCropConfirm.addEventListener("click", function(){
+    if (!selectingRegion || !regionResolve) return;
+    if (!startCropStream()){
+      cropHint.textContent = "No se pudo preparar el recorte. Arrastra de nuevo un rectángulo sobre la vista previa.";
+      return;
+    }
+    selectingRegion = false;
+    var res = regionResolve; regionResolve = null; regionReject = null;
+    res();
+  });
+  btnCropCancel.addEventListener("click", function(){
+    if (!regionReject) return;
+    var rej = regionReject; regionResolve = null; regionReject = null;
+    var err = new Error("RegionCancelled"); err.name = "RegionCancelled";
+    rej(err);
+  });
+
+  /* ---------- recording ---------- */
+  function pickMime(){
+    if (!window.MediaRecorder) return "";
+    var candidates = [
+      "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus",
+      "video/webm", "video/mp4"
+    ];
+    for (var i = 0; i < candidates.length; i++){
+      try{ if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }catch(e){}
+    }
+    return "";
+  }
+
+  function createSegmentRecorder(){
+    chunks = [];
+    recorder = mimeUsed ? new MediaRecorder(mixedStream, { mimeType: mimeUsed })
+                         : new MediaRecorder(mixedStream);
+    recorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+    recorder.onstop = onRecorderStop;
+    return recorder;
+  }
+  function splitSegment(){
+    if (!recorder || isSplitting) return;
+    if (recorder.state === "inactive") return;
+    isSplitting = true;
+    try{ recorder.stop(); }catch(e){ isSplitting = false; }
+  }
+  function renderSegmentRecordings(){
+    if (!segmentsList) return;
+    segmentsList.innerHTML = "";
+    if (!segmentRecordings.length){ return; }
+    resultCard.hidden = false;
+    var totalDur = segmentRecordings.reduce(function(a,s){ return a + (s.duration||0); }, 0);
+    var liveExtra = (state === "recording" || state === "paused") ? segmentElapsed() : 0;
+    var displayTotal = (state === "done" && totalDurationFinal) ? totalDurationFinal : (totalDur + liveExtra);
+    // After done, totalDur already includes final segment, so use totalDurationFinal if set
+    if (state === "done" && totalDurationFinal) displayTotal = totalDurationFinal;
+    resultMeta.textContent = segmentRecordings.length + (segmentRecordings.length === 1 ? " segmento guardado" : " segmentos guardados") + " · Duración total: " + fmtTime(displayTotal) + ". Cada parte vive solo en esta pestaña: descárgala antes de cerrarla.";
+    segmentRecordings.forEach(function(seg){
+      if (!seg.url) seg.url = URL.createObjectURL(seg.blob);
+      var wrap = document.createElement("div"); wrap.className = "recording-item";
+      var head = document.createElement("div"); head.className = "recording-head";
+      var badge = document.createElement("span"); badge.className = "badge-seg"; badge.textContent = "Segmento " + seg.num;
+      var strong = document.createElement("strong"); strong.textContent = currentBase() + "-parte-" + seg.num;
+      var meta = document.createElement("span"); meta.className = "sub-note";
+      var sizeMB = (seg.blob.size / (1024*1024)).toFixed(1);
+      meta.textContent = "Duración " + fmtTime(seg.duration) + " · " + sizeMB + " MB · " + (seg.mime.indexOf("mp4")>=0 ? "MP4" : "WebM");
+      head.appendChild(badge); head.appendChild(strong); head.appendChild(meta);
+      var vid = document.createElement("video"); vid.controls = true; vid.playsInline = true; vid.src = seg.url; vid.style.marginBottom = "10px";
+      var toolbar = document.createElement("div"); toolbar.className = "toolbar"; toolbar.style.marginTop = "0";
+      var btnV = document.createElement("button"); btnV.type = "button"; btnV.className = "btn-primary"; btnV.textContent = "Descargar video parte-" + seg.num;
+      btnV.addEventListener("click", (function(s){ return function(){ var ext = (s.mime.indexOf("mp4")>=0) ? "mp4" : "webm"; downloadBlob(s.blob, currentBase() + "-parte-" + s.num + "." + ext); }; })(seg));
+      var btnA = document.createElement("button"); btnA.type = "button"; btnA.textContent = "Descargar solo audio parte-" + seg.num;
+      btnA.addEventListener("click", (function(s){ return function(){ var ext = (s.mime.indexOf("mp4")>=0) ? "m4a" : "webm"; downloadBlob(s.blob, currentBase() + "-parte-" + s.num + "-audio." + ext); }; })(seg));
+      toolbar.appendChild(btnV); toolbar.appendChild(btnA);
+      wrap.appendChild(head); wrap.appendChild(vid); wrap.appendChild(toolbar);
+      segmentsList.appendChild(wrap);
+    });
+  }
+
+  function cleanupStreams(){
+    stopCrop();
+    [displayStream, micStream].forEach(function(s){
+      if (s) s.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} });
+    });
+    displayStream = null; micStream = null; mixedStream = null;
+    if (audioCtx){ try{ audioCtx.close(); }catch(e){} audioCtx = null; }
+    stopMeter();
+  }
+
+  function setControls(){
+    btnStart.disabled = (state === "recording" || state === "paused" || selectingRegion);
+    btnPause.disabled = !(state === "recording" || state === "paused");
+    btnStop.disabled = !(state === "recording" || state === "paused");
+    btnMarker.disabled = !(state === "recording" || state === "paused");
+    btnPause.textContent = state === "paused" ? "Reanudar" : "Pausar";
+  }
+
+  function requestDisplay(){
+    var mode = getCaptureMode();
+    var video = { frameRate: 30 };
+    // Hint only: the browser picker still decides. Region ignores it — the crop
+    // is chosen afterwards on the in-app preview.
+    if (mode === "window") video.displaySurface = "window";
+    else if (mode === "full") video.displaySurface = "monitor";
+    var opts = { video: video, audio: !!optSysAudio.checked };
+    return navigator.mediaDevices.getDisplayMedia(opts).catch(function(err){
+      if (err && (err.name === "OverconstrainedError" || err.name === "TypeError")){
+        return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: !!optSysAudio.checked });
+      }
+      throw err;
+    });
+  }
+
+  btnStart.addEventListener("click", function(){
+    showWarn("");
+    if (startWarn){ startWarn.hidden = true; startWarn.textContent = ""; }
+    /* Aviso ANTES de grabar si la transcripción es imposible en este
+       contexto (file:// / sin HTTPS): queda visible junto a los controles
+       y la grabación no se bloquea por ello, solo va sin transcripción. */
+    var earlySpeechBlock = (optSpeech.checked && optMic.checked) ? deterministicSpeechBlock() : "";
+    if (earlySpeechBlock){
+      if (startWarn){
+        startWarn.textContent = "Aviso antes de grabar: en este contexto no habrá transcripción en vivo. Motivo: " + earlySpeechBlock + " Puedes grabar igual: el video y tu voz quedan en la grabación y el resumen se armará con tus marcadores.";
+        startWarn.hidden = false;
+      }
+      showWarn("Sin transcripción en este contexto. Motivo: " + earlySpeechBlock);
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder){
+      /* En la app de Muse y en navegadores de teléfono getDisplayMedia ni
+         siquiera existe: sin este aviso el botón parecía no hacer nada. */
+      if (inEmbeddedView()){
+        showBlockedFeedback();
+      } else {
+        showWarn("Este navegador no permite grabar la pantalla (en el teléfono no se puede compartir pantalla desde el navegador). Abre esta página en Edge o Chrome de escritorio, en la computadora, para grabar.");
+        if (startWarn){
+          startWarn.textContent = "Este navegador no permite grabar la pantalla. Hazlo desde Edge o Chrome de escritorio, en la computadora.";
+          startWarn.hidden = false;
+        }
+      }
+      return;
+    }
+    if (displayCaptureBlocked()){
+      /* Único bloqueo previo seguro: la Permissions Policy del documento
+         dice «false» para display-capture. Estar en un marco ya no bloquea
+         por sí solo: el enlace compartido vive en un marco y puede delegar
+         el permiso, así que en ese caso se intenta abrir el selector de
+         verdad y solo si el navegador lo rechaza se muestra el aviso. */
+      showBlockedFeedback();
+      return;
+    }
+    var mode = getCaptureMode();
+    requestDisplay().then(function(ds){
+      displayStream = ds;
+      var beforeMic = (mode === "region") ? waitForRegion() : Promise.resolve();
+      return beforeMic.then(function(){
+        return optMic.checked
+          ? navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+              .catch(function(){ return null; })
+          : Promise.resolve(null);
+      });
+    }).then(function(ms){
+      micStream = ms;
+      if (optMic.checked && !micStream){
+        showWarn("No se pudo abrir el micrófono (permiso denegado o no hay micrófono). La grabación continúa sin tu voz y sin transcripción.");
+      }
+      // mix audio: mic + system audio
+      var audioTracks = [];
+      var sysTracks = displayStream.getAudioTracks();
+      var hasMic = !!(micStream && micStream.getAudioTracks().length);
+      var hasSys = sysTracks.length > 0;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended" && audioCtx.resume){
+        var rp = audioCtx.resume(); if (rp && rp.catch) rp.catch(function(){});
+      }
+      var dest = audioCtx.createMediaStreamDestination();
+      if (hasMic){
+        var micSrc = audioCtx.createMediaStreamSource(micStream);
+        micSrc.connect(dest);
+        startMeter(micSrc);
+      }
+      if (hasSys){
+        var sysSrc = audioCtx.createMediaStreamSource(new MediaStream(sysTracks));
+        sysSrc.connect(dest);
+      }
+      if (hasMic || hasSys) audioTracks = dest.stream.getAudioTracks();
+      if (optSysAudio.checked && !hasSys){
+        showWarn("La pantalla compartida no trajo audio. Si querías el sonido del tutorial, vuelve a grabar y marca «Compartir audio» en el selector del navegador (solo aparece al compartir una pestaña o la pantalla completa). Tu voz sí se está grabando si el micrófono está activo.");
+      }
+      var videoTracks = cropStream ? cropStream.getVideoTracks() : displayStream.getVideoTracks();
+      var tracks = videoTracks.concat(audioTracks);
+      mixedStream = new MediaStream(tracks);
+
+      preview.srcObject = cropStream ? mixedStream : displayStream;
+      preview.hidden = false; stageEmpty.style.display = "none";
+
+      mimeUsed = pickMime();
+      createSegmentRecorder();
+      displayStream.getVideoTracks()[0].addEventListener("ended", function(){
+        if (state === "recording" || state === "paused") finishRecording();
+      });
+
+      markers = []; segments = []; steps = []; liveText = "";
+      segmentRecordings.forEach(function(s){ if (s.url) URL.revokeObjectURL(s.url); });
+      segmentRecordings = []; segmentNumber = 1; segmentBaseTotal = 0; isSplitting = false; totalDurationFinal = 0;
+      hideSegmentNotice();
+      renderMarkers(); stepList.innerHTML = ""; liveSteps.innerHTML = "";
+      stepEmpty.style.display = "";
+      if (segmentsList) segmentsList.innerHTML = "";
+      resultCard.hidden = true; resultBlob = null; audioBlob = null;
+
+      accumulated = 0; startStamp = performance.now();
+      recordingDate = new Date();
+      state = "recording";
+      setStatus("rec", "Grabando — Segmento 1");
+      setControls(); startClock();
+      recorder.start(1000);
+      startSpeech();
+      syncFileBase();
+    }).catch(function(err){
+      cleanupStreams();
+      setStatus("", "Listo para grabar");
+      setControls();
+      if (err && err.name === "RegionCancelled"){
+        showWarn("Cancelaste la elección de región, así que no se grabó nada. Cuando quieras, pulsa Grabar de nuevo: comparte la pantalla completa y arrastra el rectángulo sobre la vista previa de la app.");
+      } else if (err && (err.name === "NotAllowedError" || err.name === "AbortError")){
+        /* Si el selector sí se abrió y la persona lo canceló (o cerró el
+           permiso), se dice eso, aunque la página viva en un marco: el aviso
+           de bloqueo solo va cuando el selector nunca pudo abrirse. */
+        showWarn("Se canceló el selector de pantalla, así que no se grabó nada. Pulsa Grabar de nuevo y elige la pantalla, ventana o pestaña que quieres compartir. Si el selector ni siquiera aparece, esta vista está bloqueando la grabación: descarga la página suelta (.html) de arriba y ábrela con Edge o Chrome.");
+      } else if (displayCaptureBlocked() || inEmbeddedView() || (err && (err.name === "SecurityError" || err.name === "InvalidStateError"))){
+        showBlockedFeedback();
+      } else {
+        showWarn("No se pudo iniciar la grabación (" + (err && err.name ? err.name : "error desconocido") + "). Revisa los permisos de pantalla y micrófono del navegador.");
+      }
+    });
+  });
+
+  btnPause.addEventListener("click", function(){
+    if (!recorder) return;
+    if (state === "recording" && recorder.state === "recording"){
+      recorder.pause();
+      accumulated = elapsed(); startStamp = 0;
+      state = "paused"; stopClock();
+      setStatus("paused", "En pausa");
+      stopSpeech();
+    } else if (state === "paused" && recorder.state === "paused"){
+      recorder.resume();
+      startStamp = performance.now();
+      state = "recording"; startClock();
+      setStatus("rec", "Grabando — Segmento " + segmentNumber);
+      speechWanted = !!SR && optSpeech.checked && optMic.checked;
+      startSpeech();
+    }
+    setControls();
+  });
+
+  function finishRecording(){
+    if (!recorder) return;
+    // If a split is in flight, wait a tick so we don't lose the in-flight segment
+    if (isSplitting) return;
+    stopSpeech();
+    if (state === "recording"){ accumulated = elapsed(); startStamp = 0; }
+    stopClock();
+    if (recorder.state !== "inactive"){ try{ recorder.stop(); }catch(e){ onRecorderStop(); } }
+    else onRecorderStop();
+  }
+  btnStop.addEventListener("click", finishRecording);
+
+  function onRecorderStop(){
+    if (state === "done" && !isSplitting) return;
+    var type = mimeUsed || "video/webm";
+    var segDur = segmentElapsed();
+    // When splitting, segDur should be ~SEGMENT_DURATION; clamp small drift for display but keep real elapsed for base
+    var completedBlob = new Blob(chunks, { type: type });
+    if (completedBlob.size){
+      segmentRecordings.push({ num: segmentNumber, blob: completedBlob, duration: segDur, mime: type, url: null });
+      // keep legacy vars pointing to last segment for any external use
+      resultBlob = completedBlob; audioBlob = completedBlob;
+    }
+    if (isSplitting){
+      var completedNum = segmentNumber;
+      // Advance segment bookkeeping BEFORE starting next recorder; total keeps running
+      segmentBaseTotal = elapsed();
+      segmentNumber++;
+      isSplitting = false;
+      renderSegmentRecordings();
+      showSegmentNotice("Segmento " + completedNum + " completado, grabando segmento " + segmentNumber);
+      setStatus("rec", "Grabando — Segmento " + segmentNumber);
+      // Start next segment on the SAME streams — transcription, markers and timer keep running untouched
+      if (mixedStream && (state === "recording")){
+        createSegmentRecorder();
+        try{ recorder.start(1000); }catch(e){}
+      } else if (mixedStream && state === "paused"){
+        createSegmentRecorder();
+        try{ recorder.start(1000); recorder.pause(); }catch(e){}
+      }
+      return;
+    }
+    // Final stop
+    totalDurationFinal = accumulated || elapsed();
+    state = "done";
+    renderSegmentRecordings();
+    // If for some reason no segment was stored (empty), keep meta informative
+    if (!segmentRecordings.length){
+      resultCard.hidden = false;
+      resultMeta.textContent = "Duración " + fmtTime(totalDurationFinal) + ". No se guardó video en esta sesión.";
+    }
+    preview.srcObject = null; preview.hidden = true; stageEmpty.style.display = "";
+    setStatus("", "Grabación lista — " + segmentRecordings.length + (segmentRecordings.length === 1 ? " segmento" : " segmentos"));
+    setControls();
+    cleanupStreams();
+    buildSteps();
+    // Update clock display to show total as segment = last segment, total = total
+    if (clockTotalEl) clockTotalEl.textContent = fmtTime(totalDurationFinal);
+    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("btnNewRec").addEventListener("click", function(){
+    segmentRecordings.forEach(function(s){ if (s.url) URL.revokeObjectURL(s.url); });
+    segmentRecordings = []; segmentNumber = 1; segmentBaseTotal = 0; isSplitting = false; totalDurationFinal = 0; recordingDate = null;
+    hideSegmentNotice();
+    if (segmentsList) segmentsList.innerHTML = "";
+    resultCard.hidden = true;
+    resultBlob = null; audioBlob = null;
+    markers = []; segments = []; steps = []; liveText = "";
+    accumulated = 0; clockEl.textContent = "00:00";
+    if (clockTotalEl) clockTotalEl.textContent = "00:00";
+    if (segmentLabelEl) segmentLabelEl.textContent = "1";
+    renderMarkers(); renderSteps();
+    setStatus("", "Listo para grabar");
+    setControls();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------- downloads ---------- */
+  function currentBase(){
+    var v = (fileBase.value || "").trim();
+    return v ? slugify(v) : "clase";
+  }
+  function syncFileBase(){
+    var t = (classTitle.value || "").trim();
+    if (t) fileBase.value = slugify(t);
+  }
+  classTitle.addEventListener("input", syncFileBase);
+  // Las descargas de video/audio ahora son por segmento, en la lista de Grabaciones de la sesión (parte-1, parte-2…).
+
+  /* ---------- export summary (Markdown) ---------- */
+  function fmtDate(d){
+    try{
+      return d.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })
+        + ", " + d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    }catch(e){
+      return d.toISOString().slice(0, 10);
+    }
+  }
+  function summaryMarkdown(){
+    var title = (classTitle.value || "").trim() || "Clase grabada";
+    var totalForSummary = totalDurationFinal || accumulated || elapsed();
+    var date = recordingDate || new Date();
+    var lines = [];
+    lines.push("# " + title);
+    lines.push("");
+    lines.push("- **Clase:** " + title);
+    lines.push("- **Fecha:** " + fmtDate(date));
+    lines.push("- **Duración total:** " + fmtTime(totalForSummary));
+    if (segmentRecordings.length > 1 || segmentNumber > 1){
+      var segCount = Math.max(segmentRecordings.length, segmentNumber - (state === "done" ? 0 : 1));
+      lines.push("- **Segmentos:** " + segCount + " parte(s) de hasta 30 minutos");
+      segmentRecordings.forEach(function(s){
+        lines.push("  - `" + currentBase() + "-parte-" + s.num + "` (" + fmtTime(s.duration) + ")");
+      });
+    } else if (segmentRecordings.length === 1){
+      lines.push("- **Archivo:** `" + currentBase() + "-parte-1` (" + fmtTime(segmentRecordings[0].duration) + ")");
+    }
+    lines.push("");
+    lines.push("## Resumen paso a paso");
+    lines.push("");
+    if (!steps.length){
+      lines.push("_Sin pasos todavía: graba con el micrófono y la transcripción activados, o agrega pasos con el botón + Paso._");
+      lines.push("");
+    }
+    steps.forEach(function(st, i){
+      lines.push("### " + (i + 1) + ". " + (st.title || ("Paso " + (i + 1))) + " — `[" + fmtTime(st.time) + "]`");
+      lines.push("");
+      lines.push(st.body ? st.body : "_Sin texto: escribe aquí lo que se hace en este paso._");
+      lines.push("");
+    });
+    if (markers.length){
+      lines.push("## Marcadores");
+      lines.push("");
+      markers.forEach(function(mk){ lines.push("- **" + fmtTime(mk.t) + "** — " + (mk.label || "")); });
+      lines.push("");
+    }
+    lines.push("## Transcripción completa");
+    lines.push("");
+    var hasTranscript = segments.some(function(s){ return (s.text || "").trim(); });
+    if (hasTranscript){
+      segments.forEach(function(s){
+        var txt = (s.text || "").trim();
+        if (!txt) return;
+        lines.push("**[" + fmtTime(s.t) + "]** " + txt);
+        lines.push("");
+      });
+    } else {
+      lines.push("_Sin transcripción: no se captó texto con el micrófono en esta grabación._");
+      lines.push("");
+    }
+    return lines.join("\n");
+  }
+  $("btnExportMd").addEventListener("click", function(){
+    var blob = new Blob([summaryMarkdown()], { type: "text/markdown;charset=utf-8" });
+    downloadBlob(blob, currentBase() + "-resumen.md");
+  });
+  $("btnCopySummary").addEventListener("click", function(){
+    var text = summaryMarkdown();
+    function done(){ copyMsg.textContent = "Resumen en Markdown copiado al portapapeles."; }
+    function fail(){ copyMsg.textContent = "El navegador bloqueó copiar. Descarga el .md, que trae el mismo contenido en Markdown."; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){
+        fallbackCopy(text) ? done() : fail();
+      });
+    } else {
+      fallbackCopy(text) ? done() : fail();
+    }
+  });
+  function fallbackCopy(text){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- init ---------- */
+  var btnCopyLink = $("btnCopyLink");
+  if (btnCopyLink) btnCopyLink.addEventListener("click", copyFullLink);
+  var btnDownloadPage = $("btnDownloadPage");
+  if (btnDownloadPage) btnDownloadPage.addEventListener("click", downloadStandalonePage);
+  checkEnvironment();
+  renderMarkers();
+  setControls();
+})();
+</script>
+</body>
+</html>
