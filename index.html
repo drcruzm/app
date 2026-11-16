@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Captura de Pantalla — Mi editor tipo Snagit</title>
+<style>
+  :root{
+    --bg:#f4f2ec; --panel:#fffdf8; --panel2:#ece8dd; --ink:#1d1a14; --ink2:#5c564a;
+    --line:#d8d2c2; --accent:#b3541e; --accent-ink:#fff; --accent-soft:#f3ddcb;
+    --ok:#2e7d4f; --warn:#a33b2e; --canvas-bg:#3a382f; --chip:#e7e1d2;
+    --shadow:0 10px 30px rgba(29,26,20,.14);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171512; --panel:#22201b; --panel2:#2b2921; --ink:#f0ead9; --ink2:#b3ab97;
+      --line:#3d392f; --accent:#e07b39; --accent-ink:#1d130a; --accent-soft:#4a3220;
+      --ok:#5cb87f; --warn:#e08a7a; --canvas-bg:#0e0d0b; --chip:#333024;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:15px; line-height:1.45;
+  }
+  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font:inherit; cursor:pointer}
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 16px 48px}
+
+  header.intro{padding:6px 0 10px}
+  header.intro h1{font-size:clamp(24px,3.4vw,34px);margin:0;font-weight:700;letter-spacing:-.01em}
+
+  /* ---------- Capture bar ---------- */
+  .capturebar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:8px;padding:8px 14px;display:inline-flex;align-items:center;gap:8px;
+    font-weight:600;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn svg{width:18px;height:18px;flex:none}
+  .capturebar .hint{align-self:center;color:var(--ink2);font-size:13px;margin-left:auto;max-width:34ch}
+  .capture-status{
+    flex:1 1 100%;display:none;margin:2px 0 0;padding:12px 14px;border-radius:8px;
+    font-size:14.5px;line-height:1.55;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+  }
+  .capture-status.show{display:block}
+  .capture-status:focus{outline:2px solid var(--accent);outline-offset:2px}
+  .capture-status.busy{border-color:var(--accent);background:var(--accent-soft)}
+  .capture-status.err{border-color:var(--warn);background:var(--panel2)}
+  .capture-status.err strong{color:var(--warn)}
+  .capture-status.ok{border-color:var(--ok)}
+  .capture-status.ok strong{color:var(--ok)}
+  .capture-status p{margin:0 0 6px}
+  .capture-status p:last-child{margin-bottom:0}
+  .capture-status .alt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .btn.small{padding:6px 10px;font-size:13.5px;min-height:2rem}
+  .paste-trap{
+    flex:1 1 100%;display:none;margin-top:4px;padding:16px 14px;border-radius:8px;
+    border:2px dashed var(--accent);background:var(--accent-soft);color:var(--ink);
+    font-size:14.5px;line-height:1.55;text-align:center;outline:none;
+  }
+  .paste-trap.show{display:block}
+  .paste-trap:focus{border-style:solid;box-shadow:0 0 0 3px rgba(179,84,30,.25)}
+  .paste-trap strong{display:block;font-size:15.5px;margin-bottom:2px}
+  .drop-note{border:1.5px dashed var(--line);border-radius:8px;padding:8px 12px;color:var(--ink2);font-size:13px;display:flex;align-items:center}
+
+  /* ---------- Editor layout ---------- */
+  .editor{
+    display:grid;grid-template-columns:74px 1fr 264px;gap:12px;align-items:start;
+  }
+  .rail,.side{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px;box-shadow:var(--shadow);
+  }
+  .rail{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .tool{
+    border:1px solid transparent;background:transparent;color:var(--ink);
+    border-radius:8px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:10px;font-weight:600;min-height:3rem;
+  }
+  .tool svg{width:20px;height:20px}
+  .tool:hover{background:var(--panel2)}
+  .tool.active{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+  .rail .sep{height:1px;background:var(--line);margin:4px 2px}
+
+  .stage{
+    background:var(--canvas-bg);border-radius:var(--radius);border:1px solid var(--line);
+    min-height:420px;display:flex;align-items:center;justify-content:center;position:relative;
+    overflow:hidden;padding:14px;
+  }
+  .stage.empty .canvas-holder{display:none}
+  .empty-msg{color:#cfc9b8;text-align:center;max-width:44ch;padding:30px 10px}
+  .empty-msg h2{color:#f2eddd;font-size:20px;margin:0 0 8px}
+  .empty-msg p{margin:0 0 6px;font-size:14px}
+  .canvas-holder{position:relative;max-width:100%}
+  canvas#board{
+    display:block;max-width:100%;height:auto;background:#fff;border-radius:4px;
+    box-shadow:0 6px 24px rgba(0,0,0,.45);touch-action:none;cursor:crosshair;
+  }
+  #textInput{
+    position:absolute;display:none;z-index:5;border:2px dashed var(--accent);border-radius:4px;
+    background:rgba(255,255,255,.92);color:#1d1a14;padding:4px 6px;font-weight:700;min-width:140px;
+  }
+  .crop-hint{
+    display:none;margin:0 0 10px;padding:10px 12px;border-radius:8px;
+    border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);
+    font-size:14px;line-height:1.5;
+  }
+  .crop-hint.show{display:block}
+  .crop-hint strong{color:var(--ink)}
+  .btn.download-top{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.download-top:hover{filter:brightness(1.07);border-color:var(--ok)}
+  @media (prefers-color-scheme: dark){ .btn.download-top{color:#0f1f16} }
+  .stagebar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;
+  }
+  .stagebar .spacer{flex:1}
+  .zoomval{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;min-width:44px;text-align:center}
+
+  .side h3{margin:2px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+  .side section{margin-bottom:18px}
+  .swatches{display:flex;gap:6px;flex-wrap:wrap}
+  .swatch{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);padding:0}
+  .swatch.active{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
+  input[type="color"]{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:3px;margin-top:8px}
+  input[type="range"]{width:100%}
+  .rowlabel{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin:10px 0 2px}
+  .rowlabel output{color:var(--ink);font-weight:700}
+  .stamps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .stamp{
+    border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 4px;
+    font-size:12.5px;font-weight:600;color:var(--ink);
+  }
+  .stamp:hover{border-color:var(--accent)}
+  .filter-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .filter-btn{
+    border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 4px;
+    font-size:12.5px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .filter-btn svg{width:19px;height:19px}
+  .filter-btn:hover{border-color:var(--accent)}
+  .filter-btn:active{background:var(--accent-soft)}
+  .filter-reset{width:100%;margin-top:10px}
+  .filter-note{font-size:12px;color:var(--ink2);margin:8px 0 0}
+  .presets{display:flex;flex-direction:column;gap:6px}
+  .preset{
+    text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:8px;
+    padding:8px 10px;color:var(--ink);
+  }
+  .preset b{display:block;font-size:13.5px}
+  .preset span{font-size:12px;color:var(--ink2)}
+  .preset.active{border-color:var(--accent);background:var(--accent-soft)}
+  .exportbtns{display:flex;flex-direction:column;gap:8px}
+  .msg{font-size:13px;min-height:1.2em;margin-top:8px}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--warn)}
+
+  /* ---------- Filmstrip ---------- */
+  .film{margin-top:16px}
+  .film h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 8px}
+  .film-row{display:flex;gap:10px;flex-wrap:wrap}
+  .thumb{
+    border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;padding:0;
+    width:132px;text-align:left;
+  }
+  .thumb img{width:100%;height:76px;object-fit:cover;display:block}
+  .thumb span{display:block;font-size:11px;padding:4px 6px;color:var(--ink);background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thumb.active{border-color:var(--accent)}
+  .film-empty{color:var(--ink2);font-size:13.5px}
+
+  /* ---------- Analysis ---------- */
+  details.analysis{
+    margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:6px 18px 14px;box-shadow:var(--shadow);
+  }
+  details.analysis summary{cursor:pointer;font-weight:700;font-size:17px;padding:12px 0;min-height:2.25rem}
+  details.analysis h4{margin:16px 0 6px;font-size:15px}
+  details.analysis p,details.analysis li{color:var(--ink2)}
+  details.analysis p strong,details.analysis li strong{color:var(--ink)}
+  .cmp{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  .cmp th,.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .cmp th{color:var(--ink)}
+  .cmp td{color:var(--ink2)}
+  .cmp td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .yes{color:var(--ok);font-weight:700}.no{color:var(--warn);font-weight:700}.mid{color:var(--accent);font-weight:700}
+  footer{margin-top:22px;color:var(--ink2);font-size:13px}
+
+  @media (max-width:900px){
+    .editor{grid-template-columns:1fr}
+    .rail{flex-direction:row;flex-wrap:wrap;order:2}
+    .tool{flex:1 1 60px}
+    .rail .sep{display:none}
+    .side{order:3}
+    .stage{min-height:300px}
+    .capturebar .hint{margin-left:0}
+    .cmp td:first-child{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <h1>Captura de Pantalla</h1>
+  </header>
+
+  <!-- ============ CAPTURE BAR ============ -->
+  <div class="capturebar" role="group" aria-label="Formas de capturar">
+    <button class="btn primary" id="btnCapture">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/></svg>
+      Capturar pantalla o ventana
+    </button>
+    <button class="btn" id="btnPaste" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>
+      Pegar la captura
+    </button>
+    <button class="btn" id="btnDemo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      Probar con un ejemplo
+    </button>
+    <span class="drop-note">También puedes <strong>&nbsp;pegar&nbsp;</strong> una captura con Ctrl/⌘+V o arrastrar el archivo aquí. Cada descarga se numera sola: captura-01, captura-02, captura-03… y lleva la marca de agua «Dr. Víctor Cruz» en la esquina inferior izquierda.</span>
+    <span class="hint">Dentro de Muse: captura con Win+Shift+S (o ⌘+Shift+4 en Mac) y pégala aquí con Ctrl/⌘+V.</span>
+    <div class="capture-status" id="captureStatus" role="status" aria-live="polite" tabindex="-1"></div>
+    <div class="paste-trap" id="pasteTrap" contenteditable="true" role="textbox" aria-label="Zona para pegar la captura" tabindex="0"><strong>Zona de pegado activa — pulsa Ctrl/⌘ + V ahora</strong>Primero haz tu captura con Win + Shift + S (o ⌘ + Shift + 4 en Mac) para copiarla, y luego pégala aquí. La imagen entrará sola en el editor.</div>
+  </div>
+
+  <!-- ============ EDITOR ============ -->
+  <div class="editor">
+    <!-- Tool rail -->
+    <div class="rail" role="toolbar" aria-label="Herramientas de anotación">
+      <button class="tool active" data-tool="arrow" title="Flecha">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L19 5m0 0h-6m6 0v6"/></svg>Flecha</button>
+      <button class="tool" data-tool="step" title="Paso numerado (se numera solo)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5L12 8l2.5 2.5"/></svg>Pasos</button>
+      <button class="tool" data-tool="text" title="Texto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M12 5v14"/></svg>Texto</button>
+      <button class="tool" data-tool="select" title="Mover anotaciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 7-6.5 1.5L9 18 5 3z"/></svg>Mover</button>
+      <button class="tool" data-tool="rect" title="Rectángulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>Marco</button>
+      <button class="tool" data-tool="brace" title="Llave derecha } — agrupa el texto que queda a su izquierda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 C16 3 16 5.5 16 8.5 C16 11 14 12 6 12 C14 12 16 13 16 15.5 C16 18.5 16 21 10 21"/></svg>Llave</button>
+      <button class="tool" data-tool="ellipse" title="Elipse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg>Óvalo</button>
+      <button class="tool" data-tool="pen" title="Trazo libre">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c4-1 2-6 6-9s7 1 10-3c-1 5-4 4-6 8s-6 5-10 4z"/></svg>Lápiz</button>
+      <button class="tool" data-tool="highlight" title="Resaltador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h9M6 16l7.5-9.5L18 11 10.5 20H6v-4z"/></svg>Resaltar</button>
+      <button class="tool" data-tool="blur" title="Difuminar datos sensibles (nombres, calificaciones)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01" stroke-width="3"/></svg>Ocultar</button>
+      <div class="sep"></div>
+      <button class="tool" data-tool="crop" title="Recortar la imagen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v16a2 2 0 0 0 2 2h14M2 6h16a2 2 0 0 1 2 2v14"/></svg>Recortar</button>
+      <button class="tool" id="btnUndo" title="Deshacer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>Deshacer</button>
+      <button class="tool" id="btnRedo" title="Rehacer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg>Rehacer</button>
+    </div>
+
+    <!-- Stage -->
+    <div>
+      <div class="crop-hint" id="cropHint" role="status">
+        <strong>Recortar:</strong> arrastra sobre la imagen para marcar el área que quieres conservar.
+        Verás un <strong>marco punteado</strong>, la zona de fuera <strong>oscurecida</strong> y el tamaño en píxeles.
+        Suelta el ratón o el dedo para aplicar el recorte a esa marca exacta.
+      </div>
+      <div class="stage empty" id="stage">
+        <div class="empty-msg" id="emptyMsg">
+          <h2>Todavía no hay captura</h2>
+          <p>Pulsa <strong>«Capturar pantalla o ventana»</strong> y elige, por ejemplo, tu ventana de SIMIO o de Brightspace.</p>
+          <p>Si estás viendo esta página dentro de la app o en el celular y el selector no aparece, haz la captura con tu equipo y pulsa <strong>«Abrir una imagen»</strong> (junto a «Ajustar», debajo de esta zona). También puedes pegarla con Ctrl/⌘+V o cargar el ejemplo para practicar.</p>
+        </div>
+        <div class="canvas-holder" id="canvasHolder">
+          <canvas id="board" width="960" height="600"></canvas>
+          <input id="textInput" type="text" placeholder="Escribe y pulsa Enter" />
+        </div>
+      </div>
+      <div class="stagebar">
+        <button class="btn" id="btnZoomOut">−</button>
+        <span class="zoomval" id="zoomVal">100%</span>
+        <button class="btn" id="btnZoomIn">+</button>
+        <button class="btn" id="btnZoomFit">Ajustar</button>
+        <label class="btn" for="fileInput" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          Abrir una imagen
+        </label>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+        <button class="btn primary download-top" id="btnDownload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+          <span id="downloadNameLabel">Descargar imagen editada (captura-01.png)</span>
+        </button>
+        <span class="spacer"></span>
+        <button class="btn" id="btnClearMarks">Borrar anotaciones</button>
+        <button class="btn" id="btnNewCapture">Nueva captura</button>
+      </div>
+    </div>
+
+    <!-- Side panel -->
+    <aside class="side">
+      <section>
+        <h3>Color y trazo</h3>
+        <div class="swatches" id="swatches">
+          <button class="swatch active" data-color="#ff00ff" style="background:#ff00ff" aria-label="Magenta"></button>
+          <button class="swatch" data-color="#d92c1f" style="background:#d92c1f" aria-label="Rojo"></button>
+          <button class="swatch" data-color="#e07b39" style="background:#e07b39" aria-label="Naranja"></button>
+          <button class="swatch" data-color="#f2b705" style="background:#f2b705" aria-label="Amarillo"></button>
+          <button class="swatch" data-color="#2e7d4f" style="background:#2e7d4f" aria-label="Verde"></button>
+          <button class="swatch" data-color="#1f5fd9" style="background:#1f5fd9" aria-label="Azul"></button>
+          <button class="swatch" data-color="#1d1a14" style="background:#1d1a14" aria-label="Negro"></button>
+          <button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-label="Blanco"></button>
+        </div>
+        <input type="color" id="customColor" value="#ff00ff" aria-label="Color personalizado" />
+        <div class="rowlabel"><span>Grosor de línea</span><output id="widthOut">9 px</output></div>
+        <input type="range" id="lineWidth" min="1" max="14" value="9" />
+        <div class="rowlabel"><span>Tamaño de texto / pasos</span><output id="fontOut">39 px</output></div>
+        <input type="range" id="fontSize" min="14" max="64" value="39" />
+      </section>
+
+      <section>
+        <h3>Filtros de imagen</h3>
+        <div class="filter-btns">
+          <button class="filter-btn" id="btnFilterSharpen" type="button" title="Acentúa los bordes y el texto de la captura">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L20 4M4 4l6 6M14 14l6 6M20 20l-4-1 1-4"/></svg>
+            Bordes
+          </button>
+          <button class="filter-btn" id="btnFilterContrast" type="button" title="Aumenta el contraste de la imagen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+            Contraste
+          </button>
+          <button class="filter-btn" id="btnFilterBright" type="button" title="Aumenta el brillo de la imagen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            Brillo
+          </button>
+        </div>
+        <div class="rowlabel"><span>Brillo</span><output id="brightnessOut">0</output></div>
+        <input type="range" id="filterBrightness" min="-50" max="50" value="0" aria-label="Brillo" />
+        <div class="rowlabel"><span>Contraste</span><output id="contrastOut">0</output></div>
+        <input type="range" id="filterContrast" min="-50" max="50" value="0" aria-label="Contraste" />
+        <div class="rowlabel"><span>Bordes (nitidez)</span><output id="sharpenOut">0</output></div>
+        <input type="range" id="filterSharpen" min="0" max="100" value="0" aria-label="Nitidez de bordes" />
+        <button class="btn filter-reset" id="btnFilterReset" type="button">Quitar filtros</button>
+        <p class="filter-note">Cada clic en un botón suma un paso. Los filtros se aplican solo a la imagen: tus flechas, textos y pasos quedan intactos encima, y la imagen descargada o copiada ya los lleva.</p>
+      </section>
+
+      <section>
+        <h3>Sellos rápidos para clase</h3>
+        <div class="stamps">
+          <button class="stamp" data-stamp="✔ Correcto">✔ Correcto</button>
+          <button class="stamp" data-stamp="Revisar">Revisar</button>
+          <button class="stamp" data-stamp="Falta esto">Falta esto</button>
+          <button class="stamp" data-stamp="Entrega en Brightspace">Entrega en Brightspace</button>
+          <button class="stamp" data-stamp="Ojo aquí">Ojo aquí</button>
+          <button class="stamp" data-stamp="Así no">Así no</button>
+        </div>
+        <p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Elige un sello y luego haz clic en la imagen para colocarlo.</p>
+      </section>
+
+      <section>
+        <h3>Estilos por asignatura</h3>
+        <div class="presets">
+          <button class="preset" data-preset="simio"><b>Simulación · SIMIO</b><span>Rojo, trazo 5 — para marcar entidades, procesos y resultados por lote.</span></button>
+          <button class="preset" data-preset="bd"><b>Bases de datos</b><span>Azul, trazo 4 — para consultas, tablas y llaves en el diagrama.</span></button>
+          <button class="preset" data-preset="bright"><b>Brightspace · Retroalimentación</b><span>Verde «Correcto» y sellos — para devolver actividades a tus alumnos.</span></button>
+          <button class="preset" data-preset="examen"><b>Revisión de examen</b><span>Naranja, resaltador — para señalar el error sin tapar la respuesta.</span></button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Compartir el resultado</h3>
+        <div class="exportbtns">
+          <button class="btn" id="btnCopy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            Copiar imagen (para pegar en Brightspace, correo o WhatsApp)
+          </button>
+        </div>
+        <p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Toda imagen descargada o copiada lleva la marca de agua «Dr. Víctor Cruz» en la esquina inferior izquierda.</p>
+        <p class="msg" id="exportMsg" aria-live="polite"></p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ============ FILMSTRIP ============ -->
+  <div class="film">
+    <h3>Capturas de esta sesión</h3>
+    <div class="film-row" id="filmRow"><span class="film-empty">Aquí irán apareciendo tus capturas para volver a cualquiera y seguir editándola.</span></div>
+  </div>
+
+  <!-- ============ ANALYSIS ============ -->
+  <details class="analysis">
+    <summary>Análisis de Snagit: qué tomé prestado y qué adapté a ti</summary>
+    <p><strong>Qué es Snagit.</strong> Es el capturador de pantalla de TechSmith (Windows y Mac, de pago, unos 39&nbsp;USD al año por suscripción o licencia perpetua en planes anteriores). Su fortaleza no es capturar —eso lo hace cualquier sistema operativo— sino el <em>flujo posterior</em>: capturar, anotar en segundos con flechas, textos y pasos numerados, y compartir con un clic. También graba vídeo de pantalla, captura con desplazamiento (scrolling capture) páginas largas, extrae texto de la imagen (OCR) y organiza todo en una biblioteca.</p>
+    <h4>Lo que esta versión reproduce</h4>
+    <ul>
+      <li><strong>Captura de ventana o pantalla completa</strong> con el selector del propio navegador (el equivalente al modo «All-in-One» de Snagit).</li>
+      <li><strong>Las herramientas de anotación que más se usan:</strong> flecha, marco, óvalo, lápiz, resaltador, texto y, sobre todo, los <strong>pasos numerados automáticos</strong>, la herramienta firma de Snagit para explicar procedimientos.</li>
+      <li><strong>Difuminado (blur)</strong> para ocultar nombres, matrículas o calificaciones antes de compartir — en Snagit es una herramienta de privacidad; aquí es imprescindible cuando la captura va a un grupo de alumnos.</li>
+      <li><strong>Recorte, deshacer/rehacer y exportación inmediata</strong> a PNG o al portapapeles, listo para pegar en Brightspace.</li>
+    </ul>
+    <h4>Lo que adapté a tus necesidades</h4>
+    <ul>
+      <li><strong>Sellos de retroalimentación</strong> («Correcto», «Revisar», «Entrega en Brightspace») en lugar de la biblioteca genérica de sellos de oficina de Snagit.</li>
+      <li><strong>Estilos por asignatura</strong> (SIMIO, Bases de datos, Brightspace, Exámenes): un clic fija color, grosor y herramienta, como las «temas» de Snagit pero con tus materias.</li>
+      <li><strong>Sin instalación ni licencia:</strong> funciona en cualquier equipo del aula o laboratorio abriendo esta página.</li>
+    </ul>
+    <h4>Comparativa honesta</h4>
+    <table class="cmp">
+      <tr><th>Función</th><th>Snagit</th><th>Esta versión</th></tr>
+      <tr><td>Captura de pantalla/ventana</td><td><span class="yes">Sí</span></td><td><span class="yes">Sí</span> (selector del navegador)</td></tr>
+      <tr><td>Captura con desplazamiento (página larga)</td><td><span class="yes">Sí</span></td><td><span class="no">No</span> — el navegador no lo permite</td></tr>
+      <tr><td>Flechas, marcos, texto, pasos numerados</td><td><span class="yes">Sí</span></td><td><span class="yes">Sí</span></td></tr>
+      <tr><td>Difuminar datos sensibles</td><td><span class="yes">Sí</span></td><td><span class="yes">Sí</span> (pixelado)</td></tr>
+      <tr><td>Grabar vídeo de pantalla</td><td><span class="yes">Sí</span></td><td><span class="no">No</span></td></tr>
+      <tr><td>Extraer texto de la imagen (OCR)</td><td><span class="yes">Sí</span></td><td><span class="no">No</span></td></tr>
+      <tr><td>Biblioteca histórica de capturas</td><td><span class="yes">Sí</span>, permanente</td><td><span class="mid">Parcial</span> — solo durante esta sesión, nada se guarda</td></tr>
+      <tr><td>Precio</td><td>Suscripción anual</td><td><span class="yes">Gratis</span>, sin cuenta ni instalación</td></tr>
+    </table>
+    <p><strong>Conclusión.</strong> Para tu uso real —explicar un procedimiento en SIMIO paso a paso, señalar un error en una consulta SQL o devolver una actividad en Brightspace con marcas claras— esta versión cubre el 90&nbsp;% del flujo de Snagit. Snagit sigue ganando si necesitas grabar vídeo, capturar páginas largas con scroll u OCR frecuente.</p>
+  </details>
+
+  <footer>Las capturas viven solo en la memoria de esta pestaña: al cerrarla se borran. Descarga o copia cada imagen que quieras conservar.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var board = document.getElementById('board');
+  var ctx = board.getContext('2d');
+  var stage = document.getElementById('stage');
+  var holder = document.getElementById('canvasHolder');
+  var textInput = document.getElementById('textInput');
+  var msg = document.getElementById('exportMsg');
+
+  var state = {
+    tool:'arrow', color:'#ff00ff', width:9, font:39,
+    base:null,            // HTMLCanvasElement with the capture, filters applied
+    pristine:null,        // HTMLCanvasElement with the capture BEFORE filters
+    filters:{brightness:0, contrast:0, sharpen:0},
+    marks:[],             // annotation objects
+    undoStack:[], redoStack:[],
+    drawing:null, dragMark:null, dragOffset:null,
+    stepNext:1, pendingStamp:null, zoom:1, fit:true,
+    session:[]            // {name, base, marks, stepNext, thumb}
+  };
+  var sessionSeq = 0, activeSession = -1;
+  var downloadSeq = 0;
+  function formatDownloadName(n){
+    return 'captura-' + (n < 10 ? '0' : '') + n + '.png';
+  }
+  function updateDownloadLabel(){
+    var el = document.getElementById('downloadNameLabel');
+    if(el) el.textContent = 'Descargar imagen editada (' + formatDownloadName(downloadSeq + 1) + ')';
+  }
+
+  /* ---------- helpers ---------- */
+  function snapshot(){
+    return JSON.stringify({marks:state.marks, step:state.stepNext});
+  }
+  function pushUndo(){
+    state.undoStack.push(snapshot());
+    if(state.undoStack.length>60) state.undoStack.shift();
+    state.redoStack.length=0;
+    syncUndoBtns();
+  }
+  function restore(s){
+    var o = JSON.parse(s); state.marks=o.marks; state.stepNext=o.step; redraw(); syncUndoBtns();
+  }
+  function syncUndoBtns(){
+    document.getElementById('btnUndo').disabled = !state.undoStack.length;
+    document.getElementById('btnRedo').disabled = !state.redoStack.length;
+  }
+  function say(text, ok){
+    msg.textContent = text;
+    msg.className = 'msg ' + (ok===false ? 'err' : 'ok');
+  }
+  function setTool(t){
+    state.tool = t;
+    var tools = document.querySelectorAll('.tool[data-tool]');
+    for(var i=0;i<tools.length;i++) tools[i].classList.toggle('active', tools[i].getAttribute('data-tool')===t);
+    if(t!=='text') commitText();
+    board.style.cursor = (t==='select') ? 'move' : 'crosshair';
+    var hint = document.getElementById('cropHint');
+    if(hint) hint.classList.toggle('show', t==='crop');
+    if(t==='crop' && state.base) say('Recortar activo: arrastra sobre la imagen y suelta sobre la marca punteada para recortar.');
+  }
+  function setColor(c){
+    state.color = c;
+    document.getElementById('customColor').value = c;
+    var sw = document.querySelectorAll('.swatch');
+    for(var i=0;i<sw.length;i++) sw[i].classList.toggle('active', sw[i].getAttribute('data-color').toLowerCase()===c.toLowerCase());
+  }
+
+  /* ---------- image filters (brightness / contrast / sharpen) ----------
+     Non-destructive: state.pristine keeps the capture as loaded (or as
+     cropped), and state.base is always recomputed from it with the current
+     filter values. Annotations live in a separate layer (state.marks) drawn
+     over the base, so filters never blur or wash out arrows, text or steps,
+     and "Quitar filtros" restores the image exactly. */
+  function syncFilterUI(){
+    var b = document.getElementById('filterBrightness'),
+        c = document.getElementById('filterContrast'),
+        s = document.getElementById('filterSharpen');
+    if(!b || !c || !s) return;
+    b.value = state.filters.brightness;
+    c.value = state.filters.contrast;
+    s.value = state.filters.sharpen;
+    document.getElementById('brightnessOut').textContent = state.filters.brightness;
+    document.getElementById('contrastOut').textContent = state.filters.contrast;
+    document.getElementById('sharpenOut').textContent = state.filters.sharpen;
+  }
+  function clamp255(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+  function sharpenImageData(imgData, amount){
+    // Unsharp-style 3x3 convolution: centre 1+4a, direct neighbours -a.
+    var w = imgData.width, h = imgData.height;
+    if(w < 3 || h < 3 || amount <= 0) return imgData;
+    var src = new Uint8ClampedArray(imgData.data);
+    var dst = imgData.data;
+    var a = amount, centre = 1 + 4 * a;
+    for(var y = 1; y < h - 1; y++){
+      for(var x = 1; x < w - 1; x++){
+        var i = (y * w + x) * 4;
+        var up = i - w * 4, down = i + w * 4, left = i - 4, right = i + 4;
+        for(var ch = 0; ch < 3; ch++){
+          dst[i + ch] = clamp255(centre * src[i + ch]
+            - a * (src[up + ch] + src[down + ch] + src[left + ch] + src[right + ch]));
+        }
+      }
+    }
+    return imgData;
+  }
+  function applyFilters(){
+    if(!state.pristine) return;
+    var f = state.filters;
+    var out = cloneCanvas(state.pristine);
+    if(f.brightness !== 0 || f.contrast !== 0 || f.sharpen !== 0){
+      var g = out.getContext('2d');
+      var imgData;
+      try { imgData = g.getImageData(0, 0, out.width, out.height); }
+      catch(e){ state.base = out; return; }
+      if(f.brightness !== 0 || f.contrast !== 0){
+        var brightAdd = f.brightness * 2.55;              // -50..50 -> -127..127
+        var cf = 1 + (f.contrast / 100) * 1.6;            // contrast factor around mid-grey
+        var d = imgData.data;
+        for(var i = 0; i < d.length; i += 4){
+          d[i]     = clamp255(((d[i]     / 255 - 0.5) * cf + 0.5) * 255 + brightAdd);
+          d[i + 1] = clamp255(((d[i + 1] / 255 - 0.5) * cf + 0.5) * 255 + brightAdd);
+          d[i + 2] = clamp255(((d[i + 2] / 255 - 0.5) * cf + 0.5) * 255 + brightAdd);
+        }
+      }
+      if(f.sharpen > 0) sharpenImageData(imgData, f.sharpen / 100);
+      g.putImageData(imgData, 0, 0);
+    }
+    state.base = out;
+    if(activeSession >= 0 && state.session[activeSession]){
+      state.session[activeSession].base = state.base;
+    }
+  }
+  var filterTimer = null;
+  function filtersChanged(announce){
+    syncFilterUI();
+    applyFilters();
+    redraw();
+    renderFilmSoon();
+    if(announce){
+      var f = state.filters;
+      if(f.brightness === 0 && f.contrast === 0 && f.sharpen === 0){
+        say('Filtros quitados: la imagen volvió a su estado original.');
+      } else {
+        say('Filtros aplicados — brillo ' + f.brightness + ', contraste ' + f.contrast + ', bordes ' + f.sharpen + '. Se verán en la imagen descargada o copiada.');
+      }
+    }
+  }
+  function scheduleFilters(){
+    syncFilterUI();
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(function(){ filtersChanged(false); }, 120);
+  }
+  function bumpFilter(key, step, min, max){
+    if(!state.base){ say('Primero captura o abre una imagen, y luego aplica los filtros.', false); return; }
+    state.filters[key] = Math.max(min, Math.min(max, state.filters[key] + step));
+    filtersChanged(true);
+  }
+
+  /* ---------- loading images ---------- */
+  function cloneCanvas(src){
+    var c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return c;
+  }
+  function loadBase(canvasEl, name){
+    state.base = canvasEl;
+    state.pristine = cloneCanvas(canvasEl);
+    state.filters = {brightness:0, contrast:0, sharpen:0};
+    syncFilterUI();
+    board.width = canvasEl.width; board.height = canvasEl.height;
+    state.marks = []; state.stepNext = 1;
+    state.undoStack = []; state.redoStack = []; syncUndoBtns();
+    stage.classList.remove('empty');
+    document.getElementById('emptyMsg').style.display='none';
+    holder.style.display='block';
+    addToSession(name);
+    applyZoom(); redraw();
+  }
+  function imageToCanvas(img){
+    var c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img,0,0);
+    return c;
+  }
+  function addToSession(name){
+    sessionSeq++;
+    var entry = {name:name || ('Captura ' + sessionSeq), base:state.base, pristine:state.pristine, filters:{brightness:0, contrast:0, sharpen:0}, marks:state.marks, stepNext:1, thumb:null};
+    state.session.push(entry);
+    activeSession = state.session.length-1;
+    renderFilm();
+  }
+  function saveActive(){
+    if(activeSession>=0 && state.session[activeSession]){
+      var e = state.session[activeSession];
+      e.base = state.base; e.pristine = state.pristine;
+      e.filters = {brightness:state.filters.brightness, contrast:state.filters.contrast, sharpen:state.filters.sharpen};
+      e.marks = state.marks; e.stepNext = state.stepNext;
+    }
+  }
+  function renderFilm(){
+    saveActive();
+    var row = document.getElementById('filmRow');
+    row.innerHTML='';
+    state.session.forEach(function(e, idx){
+      var b = document.createElement('button');
+      b.className = 'thumb' + (idx===activeSession ? ' active' : '');
+      var t = document.createElement('canvas');
+      var scale = Math.min(1, 260 / e.base.width);
+      t.width = Math.max(2, Math.round(e.base.width*scale));
+      t.height = Math.max(2, Math.round(e.base.height*scale));
+      var tc = t.getContext('2d'); tc.drawImage(e.base,0,0,t.width,t.height);
+      tc.save(); tc.scale(scale,scale); drawMarks(tc, e.marks); tc.restore();
+      var img = document.createElement('img');
+      img.src = t.toDataURL('image/png'); img.alt = e.name;
+      var s = document.createElement('span'); s.textContent = e.name;
+      b.appendChild(img); b.appendChild(s);
+      b.addEventListener('click', function(){
+        saveActive(); activeSession = idx;
+        var en = state.session[idx];
+        state.base = en.base; state.pristine = en.pristine || en.base;
+        state.filters = en.filters ? {brightness:en.filters.brightness, contrast:en.filters.contrast, sharpen:en.filters.sharpen} : {brightness:0, contrast:0, sharpen:0};
+        syncFilterUI();
+        board.width = en.base.width; board.height = en.base.height;
+        state.marks = en.marks; state.stepNext = en.stepNext;
+        state.undoStack=[]; state.redoStack=[]; syncUndoBtns();
+        applyZoom(); redraw(); renderFilm();
+      });
+      row.appendChild(b);
+    });
+    if(!state.session.length){
+      row.innerHTML = '<span class="film-empty">Aquí irán apareciendo tus capturas para volver a cualquiera y seguir editándola.</span>';
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function redraw(){
+    if(!state.base) return;
+    ctx.clearRect(0,0,board.width,board.height);
+    ctx.drawImage(state.base,0,0);
+    drawMarks(ctx, state.marks);
+    if(state.drawing){
+      if(state.drawing.type==='crop') drawCropOverlay(ctx, state.drawing);
+      else drawMark(ctx, state.drawing);
+    }
+  }
+  function normalizeRect(m){
+    return { x:Math.min(m.x, m.x+m.w), y:Math.min(m.y, m.y+m.h), w:Math.abs(m.w), h:Math.abs(m.h) };
+  }
+  function drawCropOverlay(c, m){
+    var r = normalizeRect(m);
+    // Scale line/handle sizes to the on-screen size so the mark stays
+    // clearly visible whether the capture is 800px or 3000px wide.
+    var scale = 1;
+    try {
+      var br = board.getBoundingClientRect();
+      if(br.width) scale = board.width / br.width;
+    } catch(e){}
+    if(!isFinite(scale) || scale < 0.6) scale = 1;
+    if(scale > 4) scale = 4;
+    c.save();
+    // 1) Darken everything OUTSIDE the selection — what will be cut away.
+    c.fillStyle = 'rgba(10,8,4,0.58)';
+    var W = board.width, H = board.height;
+    var topH = Math.max(0, r.y), botY = Math.min(H, r.y + r.h);
+    c.fillRect(0, 0, W, topH);
+    c.fillRect(0, botY, W, Math.max(0, H - botY));
+    c.fillRect(0, r.y, Math.max(0, r.x), r.h);
+    c.fillRect(Math.min(W, r.x + r.w), r.y, Math.max(0, W - (r.x + r.w)), r.h);
+    // Rule-of-thirds guides inside the selection.
+    if(r.w > 30 && r.h > 30){
+      c.strokeStyle = 'rgba(255,255,255,0.35)';
+      c.lineWidth = 1 * scale;
+      c.setLineDash([4*scale, 4*scale]);
+      c.beginPath();
+      c.moveTo(r.x + r.w/3, r.y); c.lineTo(r.x + r.w/3, r.y + r.h);
+      c.moveTo(r.x + 2*r.w/3, r.y); c.lineTo(r.x + 2*r.w/3, r.y + r.h);
+      c.moveTo(r.x, r.y + r.h/3); c.lineTo(r.x + r.w, r.y + r.h/3);
+      c.moveTo(r.x, r.y + 2*r.h/3); c.lineTo(r.x + r.w, r.y + 2*r.h/3);
+      c.stroke();
+    }
+    // 2) Dashed border, drawn twice (white + accent) so it reads on any image.
+    c.setLineDash([9*scale, 6*scale]);
+    c.lineWidth = 3.2 * scale;
+    c.strokeStyle = '#ffffff';
+    c.strokeRect(r.x, r.y, r.w, r.h);
+    c.lineDashOffset = 9*scale;
+    c.lineWidth = 2 * scale;
+    c.strokeStyle = '#c2410c';
+    c.strokeRect(r.x, r.y, r.w, r.h);
+    c.setLineDash([]); c.lineDashOffset = 0;
+    // 3) Corner + edge handles.
+    var hs = 7 * scale;
+    var pts = [
+      [r.x, r.y],[r.x + r.w/2, r.y],[r.x + r.w, r.y],
+      [r.x, r.y + r.h/2],[r.x + r.w, r.y + r.h/2],
+      [r.x, r.y + r.h],[r.x + r.w/2, r.y + r.h],[r.x + r.w, r.y + r.h]
+    ];
+    c.fillStyle = '#ffffff';
+    c.strokeStyle = '#c2410c';
+    c.lineWidth = 2 * scale;
+    pts.forEach(function(pt){
+      c.beginPath();
+      c.rect(pt[0]-hs/2, pt[1]-hs/2, hs, hs);
+      c.fill(); c.stroke();
+    });
+    // 4) Size label: exactly what will be kept.
+    if(r.w >= 8 && r.h >= 8){
+      var label = Math.round(r.w) + ' × ' + Math.round(r.h) + ' px — suelta para recortar';
+      var fs = Math.max(13, 14 * scale);
+      c.font = '700 ' + fs + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+      var tw = c.measureText(label).width;
+      var padX = 8 * scale, lh = fs + 12 * scale;
+      var lx = Math.max(0, Math.min(r.x, W - tw - padX*2));
+      var ly = r.y - lh - 6*scale;
+      if(ly < 0) ly = Math.min(H - lh, r.y + 6*scale);
+      c.fillStyle = '#c2410c';
+      c.fillRect(lx, ly, tw + padX*2, lh);
+      c.fillStyle = '#ffffff';
+      c.textBaseline = 'middle';
+      c.fillText(label, lx + padX, ly + lh/2 + 1);
+      c.textBaseline = 'alphabetic';
+    }
+    c.restore();
+  }
+  function drawMarks(c, marks){
+    for(var i=0;i<marks.length;i++) drawMark(c, marks[i]);
+  }
+  function drawMark(c, m){
+    c.save();
+    c.strokeStyle = m.color; c.fillStyle = m.color; c.lineWidth = m.width;
+    c.lineCap='round'; c.lineJoin='round';
+    if(m.type==='rect'){
+      c.strokeRect(m.x, m.y, m.w, m.h);
+    } else if(m.type==='brace'){
+      // Right curly brace } drawn as a single stroked path inside the
+      // dragged box, MIRRORED from a left brace: spine on the RIGHT,
+      // top and bottom hooks curling back to the left, and the pointed
+      // cusp at the middle height pointing LEFT — toward the text the
+      // brace groups, which sits on its left, exactly like the } glyph.
+      // (The first version had spine left / cusp right, which drew a
+      // left brace { instead and looked flipped to the user.)
+      var br2 = normalizeRect(m);
+      var bw2 = Math.max(6, br2.w), bh2 = Math.max(6, br2.h);
+      var spineX = br2.x + bw2 * 0.78;
+      var hookX = br2.x + bw2 * 0.32;
+      var tipX = br2.x + bw2 * 0.02;
+      var midY2 = br2.y + bh2 / 2;
+      c.beginPath();
+      c.moveTo(hookX, br2.y);
+      c.bezierCurveTo(spineX, br2.y, spineX, br2.y + bh2 * 0.18, spineX, br2.y + bh2 * 0.37);
+      c.bezierCurveTo(spineX, br2.y + bh2 * 0.46, br2.x + bw2 * 0.45, midY2, tipX, midY2);
+      c.bezierCurveTo(br2.x + bw2 * 0.45, midY2, spineX, br2.y + bh2 * 0.54, spineX, br2.y + bh2 * 0.63);
+      c.bezierCurveTo(spineX, br2.y + bh2 * 0.82, spineX, br2.y + bh2, hookX, br2.y + bh2);
+      c.stroke();
+    } else if(m.type==='ellipse'){
+      c.beginPath(); c.ellipse(m.x+m.w/2, m.y+m.h/2, Math.abs(m.w/2), Math.abs(m.h/2), 0, 0, Math.PI*2); c.stroke();
+    } else if(m.type==='arrow'){
+      var ang = Math.atan2(m.y2-m.y1, m.x2-m.x1);
+      var hl = Math.max(12, m.width*3.4);
+      c.beginPath(); c.moveTo(m.x1,m.y1); c.lineTo(m.x2,m.y2); c.stroke();
+      c.beginPath();
+      c.moveTo(m.x2, m.y2);
+      c.lineTo(m.x2 - hl*Math.cos(ang-0.42), m.y2 - hl*Math.sin(ang-0.42));
+      c.lineTo(m.x2 - hl*Math.cos(ang+0.42), m.y2 - hl*Math.sin(ang+0.42));
+      c.closePath(); c.fill();
+    } else if(m.type==='pen' || m.type==='highlight'){
+      if(m.type==='highlight'){ c.globalAlpha = 0.38; c.lineWidth = m.width*3.2; }
+      c.beginPath();
+      m.points.forEach(function(p,i){ if(i===0) c.moveTo(p.x,p.y); else c.lineTo(p.x,p.y); });
+      c.stroke();
+    } else if(m.type==='text' || m.type==='stamp'){
+      c.font = '700 ' + m.font + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+      if(m.type==='stamp'){
+        var w = c.measureText(m.text).width + 22, h = m.font + 16;
+        // Subtle shadow under the label so the stamp lifts off busy backgrounds.
+        c.save();
+        c.shadowColor = 'rgba(0,0,0,0.28)';
+        c.shadowBlur = Math.max(2, Math.round(m.font * 0.12));
+        c.shadowOffsetX = 0;
+        c.shadowOffsetY = Math.max(1, Math.round(m.font * 0.06));
+        c.globalAlpha = 0.92; c.fillRect(m.x, m.y, w, h); c.globalAlpha = 1;
+        c.restore();
+        c.font = '700 ' + m.font + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+        c.fillStyle = '#ffffff';
+        c.shadowColor = 'rgba(0,0,0,0.35)';
+        c.shadowBlur = 2;
+        c.shadowOffsetX = 0;
+        c.shadowOffsetY = 1;
+        c.fillText(m.text, m.x+11, m.y + h/2 + m.font*0.36);
+        c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+      } else {
+        // Small dark shadow so flat coloured text (e.g. magenta on blue)
+        // stays readable on any background without looking heavy.
+        c.shadowColor = 'rgba(0,0,0,0.55)';
+        c.shadowBlur = Math.max(2, Math.round(m.font * 0.14));
+        c.shadowOffsetX = Math.max(1, Math.round(m.font * 0.05));
+        c.shadowOffsetY = Math.max(1, Math.round(m.font * 0.06));
+        c.fillText(m.text, m.x, m.y);
+        c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+      }
+    } else if(m.type==='step'){
+      var r = m.font*0.72;
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,0.35)';
+      c.shadowBlur = Math.max(2, Math.round(m.font * 0.14));
+      c.shadowOffsetX = 0;
+      c.shadowOffsetY = Math.max(1, Math.round(m.font * 0.06));
+      c.beginPath(); c.arc(m.x, m.y, r, 0, Math.PI*2); c.fill();
+      c.restore();
+      c.fillStyle = '#ffffff';
+      c.font = '700 ' + m.font + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+      c.textAlign='center'; c.textBaseline='middle';
+      c.shadowColor = 'rgba(0,0,0,0.30)';
+      c.shadowBlur = 2;
+      c.shadowOffsetX = 0;
+      c.shadowOffsetY = 1;
+      c.fillText(String(m.n), m.x, m.y+1);
+      c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+      c.textAlign='left'; c.textBaseline='alphabetic';
+    } else if(m.type==='blur'){
+      pixelate(c, m);
+    }
+    c.restore();
+  }
+  function pixelate(c, m){
+    if(!state.base) return;
+    var x = Math.max(0, Math.min(m.x, m.x+m.w)), y = Math.max(0, Math.min(m.y, m.y+m.h));
+    var w = Math.abs(m.w), h = Math.abs(m.h);
+    if(w<4 || h<4) return;
+    var block = 12;
+    var tw = Math.max(1, Math.round(w/block)), th = Math.max(1, Math.round(h/block));
+    var tmp = document.createElement('canvas'); tmp.width=tw; tmp.height=th;
+    tmp.getContext('2d').drawImage(state.base, x, y, w, h, 0, 0, tw, th);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(tmp, 0, 0, tw, th, x, y, w, h);
+    c.imageSmoothingEnabled = true;
+  }
+
+  /* ---------- pointer handling ---------- */
+  function pos(ev){
+    var r = board.getBoundingClientRect();
+    return { x:(ev.clientX-r.left) * board.width / r.width,
+             y:(ev.clientY-r.top) * board.height / r.height };
+  }
+  // Measure a text/stamp mark with ITS OWN font before asking the canvas
+  // how wide it is. The old markBounds() called ctx.measureText() with
+  // whatever font happened to be set on the context — by default the
+  // canvas default "10px sans-serif", not the mark's bold 26px (or more).
+  // The hit box therefore came out at barely a third of the text's real
+  // width, so with the Mover tool almost every click on a text fell
+  // OUTSIDE its box and nothing moved — while rects, arrows, steps and
+  // freehand marks, whose bounds come from their geometry, moved fine.
+  function markTextWidth(m){
+    var prev = ctx.font;
+    ctx.font = '700 ' + m.font + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+    var w = ctx.measureText(m.text).width;
+    ctx.font = prev;
+    return w;
+  }
+  function markBounds(m){
+    if(m.type==='rect'||m.type==='ellipse'||m.type==='blur'||m.type==='brace')
+      return {x:Math.min(m.x,m.x+m.w), y:Math.min(m.y,m.y+m.h), w:Math.abs(m.w), h:Math.abs(m.h)};
+    if(m.type==='arrow')
+      return {x:Math.min(m.x1,m.x2)-8, y:Math.min(m.y1,m.y2)-8, w:Math.abs(m.x2-m.x1)+16, h:Math.abs(m.y2-m.y1)+16};
+    if(m.type==='pen'||m.type==='highlight'){
+      var xs=m.points.map(function(p){return p.x}), ys=m.points.map(function(p){return p.y});
+      return {x:Math.min.apply(null,xs)-8, y:Math.min.apply(null,ys)-8,
+              w:Math.max.apply(null,xs)-Math.min.apply(null,xs)+16, h:Math.max.apply(null,ys)-Math.min.apply(null,ys)+16};
+    }
+    if(m.type==='step'){ var r=m.font*0.72; return {x:m.x-r, y:m.y-r, w:r*2, h:r*2}; }
+    // Text is drawn with its baseline at m.y (fillText), so the visible
+    // glyphs occupy roughly [m.y - m.font, m.y]. Pad the box a little on
+    // every side so the whole word — and a small margin around it — grabs.
+    if(m.type==='text'){ return {x:m.x-8, y:m.y-m.font-6, w:markTextWidth(m)+16, h:m.font+14}; }
+    // Stamps are drawn as a filled label at (m.x, m.y) measuring
+    // text width + 22 by font + 16; match that box, with the same padding.
+    if(m.type==='stamp'){ return {x:m.x-6, y:m.y-6, w:markTextWidth(m)+22+12, h:m.font+16+12}; }
+    return {x:0,y:0,w:0,h:0};
+  }
+  function moveMark(m, dx, dy){
+    if(m.type==='arrow'){ m.x1+=dx; m.y1+=dy; m.x2+=dx; m.y2+=dy; }
+    else if(m.type==='pen'||m.type==='highlight'){ m.points.forEach(function(p){ p.x+=dx; p.y+=dy; }); }
+    else { m.x+=dx; m.y+=dy; }
+  }
+
+  board.addEventListener('pointerdown', function(ev){
+    if(!state.base) return;
+    var p = pos(ev);
+    board.setPointerCapture(ev.pointerId);
+
+    if(state.pendingStamp){
+      pushUndo();
+      state.marks.push({type:'stamp', text:state.pendingStamp, x:p.x, y:p.y, color:state.color, font:state.font, width:state.width});
+      state.pendingStamp = null;
+      document.querySelectorAll('.stamp').forEach(function(s){ s.style.outline=''; });
+      redraw(); renderFilmSoon(); return;
+    }
+    if(state.tool==='text'){ openText(p); return; }
+    if(state.tool==='step'){
+      pushUndo();
+      state.marks.push({type:'step', n:state.stepNext++, x:p.x, y:p.y, color:state.color, font:state.font, width:state.width});
+      redraw(); renderFilmSoon(); return;
+    }
+    if(state.tool==='select'){
+      for(var i=state.marks.length-1;i>=0;i--){
+        var b = markBounds(state.marks[i]);
+        if(p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h){
+          state.dragMark = state.marks[i]; state.dragOffset = p; pushUndo(); return;
+        }
+      }
+      return;
+    }
+    if(state.tool==='pen' || state.tool==='highlight'){
+      state.drawing = {type:state.tool, points:[p], color:state.color, width:state.width, font:state.font};
+      return;
+    }
+    if(state.tool==='arrow'){
+      state.drawing = {type:'arrow', x1:p.x, y1:p.y, x2:p.x, y2:p.y, color:state.color, width:state.width, font:state.font};
+      return;
+    }
+    // rect, ellipse, blur, crop
+    state.drawing = {type:state.tool, x:p.x, y:p.y, w:0, h:0, color:state.color, width:state.width, font:state.font};
+  });
+
+  board.addEventListener('pointermove', function(ev){
+    if(!state.base) return;
+    var p = pos(ev);
+    if(state.dragMark && state.dragOffset){
+      var dx = p.x - state.dragOffset.x, dy = p.y - state.dragOffset.y;
+      moveMark(state.dragMark, dx, dy);
+      state.dragOffset = p; redraw(); return;
+    }
+    if(!state.drawing) return;
+    var d = state.drawing;
+    if(d.type==='pen' || d.type==='highlight'){ d.points.push(p); }
+    else if(d.type==='arrow'){ d.x2=p.x; d.y2=p.y; }
+    else { d.w = p.x - d.x; d.h = p.y - d.y; }
+    redraw();
+  });
+
+  board.addEventListener('pointerup', function(){
+    if(state.dragMark){ state.dragMark=null; state.dragOffset=null; renderFilmSoon(); return; }
+    if(!state.drawing) return;
+    var d = state.drawing; state.drawing = null;
+    if(d.type==='crop'){
+      if(Math.abs(d.w)>12 && Math.abs(d.h)>12) doCrop(d);
+      else { say('Marca un área más grande: arrastra sobre la imagen hasta ver el marco punteado y suelta.', false); redraw(); }
+      return;
+    }
+    if((d.type==='rect'||d.type==='ellipse'||d.type==='blur'||d.type==='brace') && (Math.abs(d.w)<4 || Math.abs(d.h)<4)){ redraw(); return; }
+    if(d.type==='arrow' && Math.hypot(d.x2-d.x1, d.y2-d.y1)<6){ redraw(); return; }
+    pushUndo();
+    state.marks.push(d);
+    redraw(); renderFilmSoon();
+  });
+
+  var filmTimer = null;
+  function renderFilmSoon(){
+    clearTimeout(filmTimer);
+    filmTimer = setTimeout(renderFilm, 350);
+  }
+
+  function doCrop(d){
+    var x = Math.max(0, Math.min(d.x, d.x+d.w)), y = Math.max(0, Math.min(d.y, d.y+d.h));
+    var w = Math.min(Math.abs(d.w), state.base.width - x), h = Math.min(Math.abs(d.h), state.base.height - y);
+    var c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+    c.getContext('2d').drawImage(state.base, x, y, w, h, 0, 0, c.width, c.height);
+    // Crop the pristine copy by the same rectangle so the active filters
+    // re-apply cleanly on the cropped image instead of being baked in twice.
+    if(state.pristine){
+      var pc = document.createElement('canvas'); pc.width = c.width; pc.height = c.height;
+      pc.getContext('2d').drawImage(state.pristine, x, y, w, h, 0, 0, pc.width, pc.height);
+      state.pristine = pc;
+      applyFilters();
+      c = state.base;
+    } else {
+      state.base = c;
+    }
+    board.width = c.width; board.height = c.height;
+    // shift marks into the new frame, drop the ones fully outside
+    state.marks = state.marks.filter(function(m){
+      var b = markBounds(m);
+      if(b.x + b.w < 0 || b.y + b.h < 0 || b.x > c.width || b.y > c.height) return false;
+      moveMark(m, -x, -y); return true;
+    });
+    pushUndo();
+    applyZoom(); redraw(); renderFilm();
+    say('Imagen recortada a ' + c.width + ' × ' + c.height + ' px.');
+  }
+
+  /* ---------- inline text ---------- */
+  var textPos = null;
+  function openText(p){
+    commitText();
+    textPos = p;
+    var r = board.getBoundingClientRect(), hr = holder.getBoundingClientRect();
+    textInput.style.left = ((r.left-hr.left) + p.x * r.width/board.width) + 'px';
+    textInput.style.top = ((r.top-hr.top) + p.y * r.height/board.height - state.font) + 'px';
+    textInput.style.fontSize = Math.max(13, state.font * r.width/board.width) + 'px';
+    textInput.style.color = state.color;
+    textInput.value = '';
+    textInput.style.display = 'block';
+    setTimeout(function(){ textInput.focus(); }, 30);
+  }
+  function commitText(){
+    if(textPos && textInput.value.trim()){
+      pushUndo();
+      state.marks.push({type:'text', text:textInput.value.trim(), x:textPos.x, y:textPos.y, color:state.color, font:state.font, width:state.width});
+      redraw(); renderFilmSoon();
+    }
+    textPos = null; textInput.style.display='none'; textInput.value='';
+  }
+  textInput.addEventListener('keydown', function(ev){
+    if(ev.key==='Enter'){ commitText(); }
+    if(ev.key==='Escape'){ textPos=null; textInput.style.display='none'; textInput.value=''; }
+    ev.stopPropagation();
+  });
+  textInput.addEventListener('blur', commitText);
+
+  /* ---------- capture sources ---------- */
+  var captureStatus = document.getElementById('captureStatus');
+  var btnCapture = document.getElementById('btnCapture');
+  var captureBusy = false;
+
+  function inEmbeddedView(){
+    try { return window.self !== window.top; } catch(e){ return true; }
+  }
+  function captureSupported(){
+    if(window.isSecureContext === false) return false;
+    return !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+  }
+  // Feedback goes HERE, right under the button the user just tapped — the old
+  // code only wrote to #exportMsg down in the sidebar, so a blocked/failed
+  // capture looked exactly like "the button does nothing".
+  function sayCapture(kind, html){
+    captureStatus.className = 'capture-status show ' + kind;
+    captureStatus.innerHTML = html;
+  }
+  function focusCaptureStatus(){
+    try { captureStatus.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e) { captureStatus.scrollIntoView(); }
+    try { captureStatus.focus({preventScroll:true}); } catch(e) { try{ captureStatus.focus(); }catch(e2){} }
+  }
+  function altActionsHtml(){
+    return '<span class="alt-actions">'
+      + '<button type="button" class="btn small primary" id="altPaste">Pegar la captura (Ctrl/⌘+V)</button>'
+      + '<button type="button" class="btn small" id="altOpen">Abrir una imagen</button>'
+      + '<button type="button" class="btn small" id="altDemo">Probar con un ejemplo</button>'
+      + '</span>';
+  }
+  function wireAltActions(){
+    var o = document.getElementById('altOpen'), d = document.getElementById('altDemo'), p = document.getElementById('altPaste');
+    if(o) o.addEventListener('click', function(){ document.getElementById('fileInput').click(); });
+    if(d) d.addEventListener('click', function(){ document.getElementById('btnDemo').click(); });
+    if(p) p.addEventListener('click', function(){ tryClipboardPaste(); });
+  }
+  function hidePasteTrap(){
+    var trap = document.getElementById('pasteTrap');
+    if(trap){ trap.classList.remove('show'); trap.innerHTML = '<strong>Zona de pegado activa — pulsa Ctrl/⌘ + V ahora</strong>Primero haz tu captura con Win + Shift + S (o ⌘ + Shift + 4 en Mac) para copiarla, y luego pégala aquí. La imagen entrará sola en el editor.'; }
+  }
+  function armPasteManual(reason){
+    // The automatic read is blocked inside the Muse frame (clipboard-read
+    // permission), so the reliable path is a REAL paste event. Arm a visible,
+    // focused, contentEditable trap: the next Ctrl/⌘+V lands there (and also
+    // bubbles to the document handler) and the image enters the editor.
+    // The old button only called clipboard.read() and, when that silently
+    // rejected, showed text in the sidebar — it looked like nothing happened.
+    var detail = reason ? ' (' + reason + ')' : '';
+    sayCapture('busy',
+      '<p><strong>El botón sí respondió — el navegador bloqueó la lectura automática del portapapeles' + detail + '.</strong> '
+      + 'Dentro de Muse, Edge y Chrome no dejan que un botón lea el portapapeles por sí solo; solo permiten pegar con el teclado. Por eso se activa la zona de abajo:</p>'
+      + '<p>1. Si aún no tienes la captura copiada, hazla con <strong>Win + Shift + S</strong> (Windows) o <strong>⌘ + Shift + 4</strong> (Mac).<br>'
+      + '2. Haz clic en el <strong>recuadro punteado «Zona de pegado»</strong> de abajo (ya queda enfocado).<br>'
+      + '3. Pulsa <strong>Ctrl/⌘ + V</strong>: la imagen entra sola en el editor y verás la confirmación.</p>'
+      + altActionsHtml());
+    wireAltActions();
+    var trap = document.getElementById('pasteTrap');
+    if(trap){
+      trap.classList.add('show');
+      try { trap.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e) { trap.scrollIntoView(); }
+      setTimeout(function(){ try { trap.focus({preventScroll:true}); } catch(e) { try{ trap.focus(); }catch(e2){} } }, 60);
+    } else {
+      focusCaptureStatus();
+    }
+  }
+  function tryClipboardPaste(){
+    // Immediate, synchronous feedback first — never leave the click silent.
+    try { sayCapture('busy', '<p><strong>Intentando pegar la captura desde el portapapeles…</strong></p>'); } catch(e){}
+    hidePasteTrap();
+    if(!navigator.clipboard || typeof navigator.clipboard.read !== 'function'){
+      armPasteManual('este navegador no permite leer el portapapeles con un botón');
+      return;
+    }
+    var settled = false;
+    var timer = setTimeout(function(){
+      if(settled) return; settled = true;
+      armPasteManual('la lectura tardó demasiado');
+    }, 3000);
+    function fail(reason){
+      if(settled) return; settled = true; clearTimeout(timer);
+      armPasteManual(reason);
+    }
+    var request;
+    try { request = navigator.clipboard.read(); } catch(e) { fail(e && e.name ? e.name : 'lectura bloqueada'); return; }
+    Promise.resolve(request).then(function(items){
+      if(settled) return;
+      if(!items || !items.length){ fail('no había nada copiado'); return; }
+      var foundItem = null, foundType = null;
+      for(var i=0;i<items.length;i++){
+        var types = items[i].types || [];
+        for(var j=0;j<types.length;j++){
+          if(types[j].indexOf('image/') === 0){ foundItem = items[i]; foundType = types[j]; break; }
+        }
+        if(foundItem) break;
+      }
+      if(!foundItem){ fail('lo copiado no era una imagen'); return; }
+      foundItem.getType(foundType).then(function(blob){
+        if(settled) return; settled = true; clearTimeout(timer);
+        hidePasteTrap();
+        readFile(blob);
+      }, function(err){ fail(err && err.name ? err.name : 'no se pudo leer la imagen'); });
+    }, function(err){
+      fail(err && err.name ? err.name : 'lectura bloqueada por el navegador');
+    });
+  }
+  function explainCaptureError(err){
+    var name = (err && err.name) || '';
+    var text = (err && err.message) || '';
+    // Permissions-policy / embedded-frame block surfaces as NotAllowedError
+    // (often mentioning "permissions policy" / "display-capture"), or as a
+    // SecurityError/NotSupportedError depending on the browser.
+    var policyBlocked = /permission|policy|display-capture|disallowed/i.test(text)
+      || name === 'SecurityError' || name === 'NotSupportedError' || name === 'TypeError';
+    if(policyBlocked || (inEmbeddedView() && name === 'NotAllowedError')){
+      sayCapture('err', '<p><strong>Captura no disponible en esta vista.</strong> Usa «Pegar la captura», «Abrir una imagen» o «Probar con un ejemplo» de la barra superior.</p>');
+      return;
+    }
+    if(name === 'NotAllowedError' || name === 'AbortError'){
+      sayCapture('err',
+        '<p><strong>Captura cancelada en el selector del navegador.</strong> No elegiste ninguna ventana o se cerró el cuadro de permisos, así que no llegó ninguna imagen.</p>'
+        + '<p>Vuelve a pulsar <strong>«Capturar pantalla o ventana»</strong> y, en el cuadro que aparece arriba, elige la pantalla, ventana o pestaña y confirma con «Compartir».</p>'
+        + altActionsHtml());
+      wireAltActions();
+      return;
+    }
+    sayCapture('err',
+      '<p><strong>El navegador no pudo completar la captura' + (name ? ' (' + name + ')' : '') + '.</strong></p>'
+      + '<p>Haz la captura con tu equipo y cárgala con «Abrir una imagen», o pégala con Ctrl/⌘+V: el editor funciona igual con esa imagen.</p>'
+      + altActionsHtml());
+    wireAltActions();
+  }
+
+  btnCapture.addEventListener('click', function(){
+    try {
+      if(captureBusy) return;
+      // Never fire the dead request from inside the Muse frame: browsers
+      // refuse getDisplayMedia to framed pages without a display-capture
+      // delegation the shell does not grant, and Edge leaves that promise
+      // pending instead of rejecting, which is what froze the button.
+      // The explanatory panel that used to explain this was removed at the
+      // user's request (they already know the paste/open/demo flow, and
+      // those actions stay in the capture bar above), so just do nothing.
+      if(inEmbeddedView() || !captureSupported()){
+        return;
+      }
+    } catch(e) {
+      return;
+    }
+    captureBusy = true;
+    btnCapture.disabled = true;
+    sayCapture('busy', '<p><strong>Abriendo el selector del navegador…</strong> Elige la pantalla, ventana o pestaña que quieres capturar y confirma con «Compartir». Si no aparece ningún cuadro en unos segundos, esta vista lo está bloqueando.</p>');
+    focusCaptureStatus();
+
+    var stream = null;
+    var released = false;
+    var watchdog = setTimeout(function(){
+      // The request never settled (blocked frame, dismissed native UI, …):
+      // free the button and say so instead of staying silent and disabled.
+      release();
+      sayCapture('err', '<p><strong>La captura tardó demasiado y se canceló.</strong> Inténtalo de nuevo o usa «Pegar la captura» o «Abrir una imagen» (junto a «Ajustar»).</p>');
+      focusCaptureStatus();
+    }, 20000);
+    function release(){
+      if(released) return; released = true;
+      clearTimeout(watchdog);
+      captureBusy = false; btnCapture.disabled = false;
+      if(stream){ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }
+    }
+
+    // try/catch around the call itself: in embedded frames getDisplayMedia can
+    // throw synchronously instead of returning a rejected promise, and the old
+    // .then().catch() chain silently swallowed video.play() failures too.
+    var request;
+    try {
+      request = navigator.mediaDevices.getDisplayMedia({video:true, audio:false});
+    } catch(err) {
+      release(); explainCaptureError(err); return;
+    }
+    Promise.resolve(request).then(function(s){
+      stream = s;
+      var video = document.createElement('video');
+      video.srcObject = stream; video.muted = true; video.playsInline = true;
+      var metaReady = new Promise(function(resolve, reject){
+        if(video.readyState >= 1 && video.videoWidth) return resolve();
+        var to = setTimeout(function(){ reject(new Error('timeout')); }, 8000);
+        video.addEventListener('loadedmetadata', function(){ clearTimeout(to); resolve(); }, {once:true});
+      });
+      return metaReady.then(function(){
+        var playResult;
+        try { playResult = video.play(); } catch(e){ playResult = null; }
+        return Promise.resolve(playResult).catch(function(){ /* some browsers still deliver frames */ });
+      }).then(function(){
+        // Wait until a real frame with dimensions is available.
+        return new Promise(function(resolve, reject){
+          var tries = 0;
+          (function poll(){
+            if(video.videoWidth && video.videoHeight) return resolve();
+            if(++tries > 40) return reject(new Error('sin-marco'));
+            setTimeout(poll, 100);
+          })();
+        });
+      }).then(function(){
+        var c = document.createElement('canvas');
+        c.width = video.videoWidth; c.height = video.videoHeight;
+        c.getContext('2d').drawImage(video, 0, 0);
+        release();
+        if(!c.width || !c.height) throw new Error('sin-marco');
+        loadBase(c, 'Captura de pantalla');
+        sayCapture('ok', '<p><strong>Captura lista.</strong> Ya está en el editor: anótala con las herramientas y luego descárgala con el botón verde «Descargar imagen editada» que está junto a «Ajustar», debajo de la imagen.</p>');
+        say('Captura lista. Ahora anótala con las herramientas de la izquierda.');
+        renderFilmSoon();
+      });
+    }).catch(function(err){
+      var wasBusy = captureBusy;
+      release();
+      if(err && err.message === 'sin-marco'){
+        sayCapture('err', '<p><strong>El navegador compartió la ventana, pero no entregó ninguna imagen.</strong> Inténtalo de nuevo y espera un segundo antes de confirmar, o carga la captura como archivo.</p>' + altActionsHtml());
+        wireAltActions();
+      } else if(wasBusy || err) {
+        explainCaptureError(err);
+      }
+    });
+  });
+
+  var btnPasteMain = document.getElementById('btnPaste');
+  if(btnPasteMain) btnPasteMain.addEventListener('click', function(){ tryClipboardPaste(); });
+  var pasteTrapEl = document.getElementById('pasteTrap');
+  if(pasteTrapEl){
+    pasteTrapEl.addEventListener('click', function(){ try { pasteTrapEl.focus(); } catch(e){} });
+    pasteTrapEl.addEventListener('paste', function(ev){
+      // Stop the browser from also inserting the image as editable HTML
+      // inside the trap; the document handler below loads it into the editor.
+      ev.preventDefault(); ev.stopPropagation();
+      var items = ev.clipboardData && ev.clipboardData.items;
+      if(items){
+        for(var i=0;i<items.length;i++){
+          if(items[i].type.indexOf('image')===0){ readFile(items[i].getAsFile()); return; }
+        }
+      }
+      var files = ev.clipboardData && ev.clipboardData.files;
+      if(files && files[0]){ readFile(files[0]); return; }
+      sayCapture('err', '<p><strong>Lo pegado no era una imagen.</strong> Haz primero la captura con Win + Shift + S para copiarla y vuelve a pulsar «Pegar la captura».</p>' + altActionsHtml());
+      wireAltActions();
+    });
+    // Keep typed text out of the trap so a stray keystroke does not fill it.
+    pasteTrapEl.addEventListener('input', function(){
+      if(pasteTrapEl.querySelector('img')){
+        var imgEl = pasteTrapEl.querySelector('img');
+        // Some browsers insert the image before the paste event fires fully;
+        // the document handler already handles the file path, so just clear.
+        pasteTrapEl.innerHTML = '<strong>Zona de pegado activa — pulsa Ctrl/⌘ + V ahora</strong>Primero haz tu captura con Win + Shift + S (o ⌘ + Shift + 4 en Mac) para copiarla, y luego pégala aquí. La imagen entrará sola en el editor.';
+      }
+    });
+  }
+
+  var fileInput = document.getElementById('fileInput');
+  fileInput.addEventListener('change', function(){
+    if(fileInput.files && fileInput.files[0]) readFile(fileInput.files[0]);
+    fileInput.value='';
+  });
+  function readFile(f){
+    if(!f || !/^image\//.test(f.type || '')){ say('Ese archivo no es una imagen.', false); sayCapture('err', '<p><strong>Eso no era una imagen.</strong> Copia primero una captura con Win + Shift + S y vuelve a intentar «Pegar la captura».</p>' + altActionsHtml()); wireAltActions(); return; }
+    hidePasteTrap();
+    var nm = (f.name && f.name !== 'image.png') ? f.name : 'Captura pegada';
+    var img = new Image();
+    img.onload = function(){
+      loadBase(imageToCanvas(img), nm);
+      say('Imagen pegada/abierta: ' + nm);
+      sayCapture('ok', '<p><strong>¡Pegado correcto! La captura ya está en el editor.</strong> Anótala con las herramientas y luego descárgala con el botón verde junto a «Ajustar», debajo de la imagen: la siguiente descarga se llamará <strong>' + formatDownloadName(downloadSeq + 1) + '</strong>.</p>');
+    };
+    img.onerror = function(){
+      sayCapture('err', '<p><strong>No se pudo leer esa imagen.</strong> Inténtalo con «Abrir una imagen» eligiendo el archivo de la captura.</p>' + altActionsHtml());
+      wireAltActions(); focusCaptureStatus();
+    };
+    img.src = URL.createObjectURL(f);
+  }
+  document.addEventListener('paste', function(ev){
+    // Do not hijack pasting text into the annotation text box.
+    if(ev.target === textInput) return;
+    var items = ev.clipboardData && ev.clipboardData.items;
+    if(items){
+      for(var i=0;i<items.length;i++){
+        if(items[i].type.indexOf('image')===0){ ev.preventDefault(); readFile(items[i].getAsFile()); return; }
+      }
+    }
+    var pfiles = ev.clipboardData && ev.clipboardData.files;
+    if(pfiles && pfiles.length && /^image\//.test(pfiles[0].type || '')){ ev.preventDefault(); readFile(pfiles[0]); return; }
+    // If the paste trap was armed and the user pasted text instead, say so
+    // instead of failing silently.
+    var trap = document.getElementById('pasteTrap');
+    if(trap && trap.classList.contains('show')){
+      sayCapture('err', '<p><strong>Lo pegado no era una imagen.</strong> Haz primero la captura con Win + Shift + S para copiarla y vuelve a pulsar «Pegar la captura» y luego Ctrl/⌘ + V en la zona punteada.</p>' + altActionsHtml());
+      wireAltActions();
+    }
+  });
+  ['dragover','drop'].forEach(function(name){
+    document.addEventListener(name, function(ev){ ev.preventDefault(); });
+  });
+  document.addEventListener('drop', function(ev){
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if(f) readFile(f);
+  });
+
+  /* ---------- demo image: a mock SIMIO-like window drawn in-page ---------- */
+  document.getElementById('btnDemo').addEventListener('click', function(){
+    var c = document.createElement('canvas'); c.width = 1100; c.height = 700;
+    var g = c.getContext('2d');
+    g.fillStyle = '#e8e6e1'; g.fillRect(0,0,1100,700);
+    g.fillStyle = '#2f3336'; g.fillRect(0,0,1100,44);
+    g.fillStyle = '#ffffff'; g.font = '600 17px sans-serif';
+    g.fillText('SIMIO — Modelo_Lotes.spfx   (ejemplo para practicar)', 16, 28);
+    g.fillStyle = '#c33'; g.beginPath(); g.arc(1064, 22, 8, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.fillRect(16, 60, 300, 620);
+    g.fillStyle = '#2f3336'; g.font = '700 15px sans-serif'; g.fillText('Procesos', 28, 88);
+    var rows = ['Source_Llegadas','Server_Torno','Server_Fresa','Combiner_Lote','Sink_Salida'];
+    g.font = '14px sans-serif';
+    rows.forEach(function(r,i){ g.fillStyle = i%2 ? '#f4f2ec' : '#e2ded2'; g.fillRect(24, 100+i*36, 284, 30); g.fillStyle='#2f3336'; g.fillText(r, 34, 120+i*36); });
+    g.fillStyle = '#fbfaf7'; g.fillRect(332, 60, 752, 470);
+    g.fillStyle = '#2f3336'; g.font = '700 15px sans-serif'; g.fillText('Vista del modelo — flujo por lotes', 348, 88);
+    function box(x,y,label,col){ g.fillStyle=col; g.fillRect(x,y,120,54); g.fillStyle='#fff'; g.font='600 13px sans-serif'; g.fillText(label, x+10, y+32); }
+    function link(x1,y1,x2,y2){ g.strokeStyle='#5a5e60'; g.lineWidth=3; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); }
+    box(360, 240, 'Llegadas', '#3d6e9e'); box(540, 240, 'Torno', '#7a5aa0');
+    box(720, 240, 'Fresa', '#7a5aa0'); box(900, 240, 'Salida', '#4d7d5a');
+    link(480,267,540,267); link(660,267,720,267); link(840,267,900,267);
+    box(540, 380, 'Lote x12', '#b3541e'); link(600,294,600,380);
+    g.fillStyle = '#ffffff'; g.fillRect(332, 546, 752, 134);
+    g.fillStyle = '#2f3336'; g.font = '700 15px sans-serif'; g.fillText('Resultados de la corrida', 348, 574);
+    g.font = '14px sans-serif';
+    g.fillText('Piezas procesadas: 1,248        Tiempo promedio en sistema: 3.42 h', 348, 604);
+    g.fillText('Utilización Torno: 87%           Utilización Fresa: 63%', 348, 632);
+    g.fillText('Alumno: (nombre visible — prueba a ocultarlo con la herramienta «Ocultar»)', 348, 660);
+    loadBase(c, 'Ejemplo SIMIO');
+    say('Ejemplo cargado. Prueba: marca el «Lote x12» con un marco, añade pasos 1-2-3 y oculta el nombre del alumno.');
+  });
+
+  /* ---------- toolbar wiring ---------- */
+  document.querySelectorAll('.tool[data-tool]').forEach(function(b){
+    b.addEventListener('click', function(){ setTool(b.getAttribute('data-tool')); });
+  });
+  document.getElementById('btnUndo').addEventListener('click', function(){
+    if(!state.undoStack.length) return;
+    state.redoStack.push(snapshot());
+    restore(state.undoStack.pop());
+    renderFilmSoon();
+  });
+  document.getElementById('btnRedo').addEventListener('click', function(){
+    if(!state.redoStack.length) return;
+    state.undoStack.push(snapshot());
+    restore(state.redoStack.pop());
+    renderFilmSoon();
+  });
+  document.querySelectorAll('.swatch').forEach(function(s){
+    s.addEventListener('click', function(){ setColor(s.getAttribute('data-color')); });
+  });
+  document.getElementById('customColor').addEventListener('input', function(){ setColor(this.value); });
+  document.getElementById('lineWidth').addEventListener('input', function(){
+    state.width = +this.value;
+    document.getElementById('widthOut').textContent = this.value + ' px';
+  });
+  document.getElementById('fontSize').addEventListener('input', function(){
+    state.font = +this.value;
+    document.getElementById('fontOut').textContent = this.value + ' px';
+  });
+  document.getElementById('btnFilterSharpen').addEventListener('click', function(){ bumpFilter('sharpen', 35, 0, 100); });
+  document.getElementById('btnFilterContrast').addEventListener('click', function(){ bumpFilter('contrast', 20, -50, 50); });
+  document.getElementById('btnFilterBright').addEventListener('click', function(){ bumpFilter('brightness', 15, -50, 50); });
+  document.getElementById('btnFilterReset').addEventListener('click', function(){
+    if(!state.base){ say('Primero captura o abre una imagen, y luego aplica los filtros.', false); return; }
+    state.filters = {brightness:0, contrast:0, sharpen:0};
+    filtersChanged(true);
+  });
+  document.getElementById('filterBrightness').addEventListener('input', function(){
+    if(!state.base){ syncFilterUI(); return; }
+    state.filters.brightness = +this.value; scheduleFilters();
+  });
+  document.getElementById('filterContrast').addEventListener('input', function(){
+    if(!state.base){ syncFilterUI(); return; }
+    state.filters.contrast = +this.value; scheduleFilters();
+  });
+  document.getElementById('filterSharpen').addEventListener('input', function(){
+    if(!state.base){ syncFilterUI(); return; }
+    state.filters.sharpen = +this.value; scheduleFilters();
+  });
+  document.querySelectorAll('.stamp').forEach(function(s){
+    s.addEventListener('click', function(){
+      if(!state.base){ say('Primero captura o abre una imagen, y luego coloca el sello.', false); return; }
+      state.pendingStamp = s.getAttribute('data-stamp');
+      document.querySelectorAll('.stamp').forEach(function(x){ x.style.outline=''; });
+      s.style.outline = '2px solid var(--accent)';
+      say('Sello «' + state.pendingStamp + '» listo: haz clic en la imagen para colocarlo.');
+    });
+  });
+  document.querySelectorAll('.preset').forEach(function(p){
+    p.addEventListener('click', function(){
+      document.querySelectorAll('.preset').forEach(function(x){ x.classList.remove('active'); });
+      p.classList.add('active');
+      var k = p.getAttribute('data-preset');
+      if(k==='simio'){ setColor('#d92c1f'); setWidth(5); setTool('rect'); say('Estilo SIMIO: marco rojo, trazo 5. Marca entidades y procesos.'); }
+      if(k==='bd'){ setColor('#1f5fd9'); setWidth(4); setTool('arrow'); say('Estilo Bases de datos: flecha azul. Señala tablas, llaves y resultados de consultas.'); }
+      if(k==='bright'){ setColor('#2e7d4f'); setWidth(4); setTool('step'); say('Estilo Brightspace: pasos en verde y sellos de retroalimentación para tus alumnos.'); }
+      if(k==='examen'){ setColor('#e07b39'); setWidth(4); setTool('highlight'); say('Estilo examen: resaltador naranja para señalar el error sin tapar la respuesta.'); }
+    });
+  });
+  function setWidth(w){
+    state.width = w;
+    document.getElementById('lineWidth').value = w;
+    document.getElementById('widthOut').textContent = w + ' px';
+  }
+  document.getElementById('btnClearMarks').addEventListener('click', function(){
+    if(!state.marks.length) return;
+    pushUndo(); state.marks = []; state.stepNext = 1;
+    redraw(); renderFilmSoon(); say('Anotaciones borradas (puedes deshacer).');
+  });
+  document.getElementById('btnNewCapture').addEventListener('click', function(){
+    document.querySelector('.capturebar').scrollIntoView({block:'start', behavior:'smooth'});
+    document.getElementById('btnCapture').click();
+  });
+
+  /* ---------- zoom ---------- */
+  function applyZoom(){
+    if(!state.base) return;
+    var stageW = stage.clientWidth - 28;
+    var fitScale = Math.min(1, stageW / state.base.width);
+    var s = state.fit ? fitScale : Math.min(state.zoom, 2.5);
+    board.style.width = Math.round(state.base.width * s) + 'px';
+    board.style.height = 'auto';
+    document.getElementById('zoomVal').textContent = Math.round(s*100) + '%';
+  }
+  document.getElementById('btnZoomIn').addEventListener('click', function(){
+    if(!state.base) return; state.fit=false; state.zoom=Math.min(2.5, state.zoom+0.15); applyZoom();
+  });
+  document.getElementById('btnZoomOut').addEventListener('click', function(){
+    if(!state.base) return; state.fit=false; state.zoom=Math.max(0.2, state.zoom-0.15); applyZoom();
+  });
+  document.getElementById('btnZoomFit').addEventListener('click', function(){
+    state.fit=true; applyZoom();
+  });
+  window.addEventListener('resize', function(){ if(state.fit) applyZoom(); });
+
+  /* ---------- export ---------- */
+  function drawWatermark(g, W, H){
+    var text = 'Dr. Víctor Cruz';
+    var fs = Math.max(10, Math.min(18, Math.round(W * 0.011)));
+    if(H < 120) fs = Math.max(9, Math.min(fs, Math.round(H * 0.12)));
+    g.save();
+    g.globalAlpha = 0.55;
+    g.font = '600 ' + fs + 'px "Avenir Next","Segoe UI",system-ui,sans-serif';
+    var tw = g.measureText(text).width;
+    var padX = Math.round(fs * 0.5), padY = Math.round(fs * 0.28);
+    var margin = Math.max(8, Math.round(fs * 0.5));
+    var bw = Math.ceil(tw + padX * 2), bh = Math.ceil(fs + padY * 2);
+    var x = margin, y = H - margin - bh;
+    if(y < 0) y = Math.max(0, H - bh - 4);
+    if(x + bw > W) x = Math.max(0, W - bw - 4);
+    var r = Math.min(6, bh / 2);
+    g.beginPath();
+    if(typeof g.roundRect === 'function'){ g.roundRect(x, y, bw, bh, r); }
+    else { g.rect(x, y, bw, bh); }
+    g.fillStyle = 'rgba(20,18,14,0.32)';
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.62)';
+    g.textBaseline = 'middle';
+    g.fillText(text, x + padX, y + bh / 2 + 1);
+    g.textBaseline = 'alphabetic';
+    g.restore();
+  }
+  function flattened(){
+    var c = document.createElement('canvas');
+    c.width = board.width; c.height = board.height;
+    var g = c.getContext('2d');
+    g.drawImage(state.base, 0, 0);
+    drawMarks(g, state.marks);
+    drawWatermark(g, c.width, c.height);
+    return c;
+  }
+  document.getElementById('btnDownload').addEventListener('click', function(){
+    if(!state.base){
+      say('Primero captura o abre una imagen.', false);
+      sayCapture('err', '<p><strong>Todavía no hay imagen para descargar.</strong> Primero pega una captura con Ctrl/⌘+V, abre una imagen o pulsa «Probar con un ejemplo», edítala y luego vuelve a este botón junto a «Ajustar».</p>' + altActionsHtml());
+      wireAltActions(); focusCaptureStatus();
+      return;
+    }
+    commitText();
+    downloadSeq++;
+    var fname = formatDownloadName(downloadSeq);
+    var a = document.createElement('a');
+    a.download = fname;
+    a.href = flattened().toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    updateDownloadLabel();
+    say('PNG descargado: ' + fname + ' — con la marca de agua «Dr. Víctor Cruz» en la esquina inferior izquierda. La siguiente descarga será ' + formatDownloadName(downloadSeq + 1) + '.');
+    sayCapture('ok', '<p><strong>PNG descargado: ' + fname + '.</strong> Es la imagen ya editada, con tus flechas, pasos y recorte aplicados y la marca de agua «Dr. Víctor Cruz» en la esquina inferior izquierda. La siguiente descarga se llamará <strong>' + formatDownloadName(downloadSeq + 1) + '</strong>.</p>');
+  });
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    if(!state.base){ say('Primero captura o abre una imagen.', false); return; }
+    commitText();
+    if(!navigator.clipboard || !window.ClipboardItem){
+      say('Este navegador no permite copiar imágenes al portapapeles; usa el botón «Descargar imagen editada» junto a «Ajustar», debajo de la imagen.', false); return;
+    }
+    flattened().toBlob(function(blob){
+      if(!blob){ say('No se pudo preparar la imagen.', false); return; }
+      var item = {}; item[blob.type] = blob;
+      navigator.clipboard.write([new ClipboardItem(item)]).then(function(){
+        say('Imagen copiada, con la marca de agua «Dr. Víctor Cruz» en la esquina inferior izquierda. Pégala con Ctrl/⌘+V en Brightspace, tu correo o WhatsApp.');
+      }).catch(function(){
+        say('El navegador bloqueó la copia; usa el botón «Descargar imagen editada» junto a «Ajustar», debajo de la imagen.', false);
+      });
+    }, 'image/png');
+  });
+
+  /* keyboard shortcuts */
+  document.addEventListener('keydown', function(ev){
+    if(ev.target === textInput) return;
+    if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='z' && !ev.shiftKey){ ev.preventDefault(); document.getElementById('btnUndo').click(); }
+    if((ev.ctrlKey||ev.metaKey) && (ev.key.toLowerCase()==='y' || (ev.key.toLowerCase()==='z' && ev.shiftKey))){ ev.preventDefault(); document.getElementById('btnRedo').click(); }
+  });
+
+  updateDownloadLabel();
+  syncUndoBtns();
+})();
+</script>
+</body>
+</html>
