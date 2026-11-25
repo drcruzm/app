@@ -1316,7 +1316,7 @@
     fileInput.value='';
   });
   function readFile(f){
-    if(!f || !/^image\//.test(f.type || '')){ say('Ese archivo no es una imagen.', false); sayCapture('err', '<p><strong>Eso no era una imagen.</strong> Copia primero una captura con Win + Shift + S y vuelve a intentar «Pegar la captura».</p>' + altActionsHtml()); wireAltActions(); return; }
+    if(!f || !(/^image\//.test(f.type || '') || (!f.type && /\.(png|jpe?g|gif|webp|bmp|avif|jfif|svg)$/i.test(f.name || '')))){ say('Ese archivo no es una imagen.', false); sayCapture('err', '<p><strong>Eso no era una imagen.</strong> Copia primero una captura con Win + Shift + S y vuelve a intentar «Pegar la captura».</p>' + altActionsHtml()); wireAltActions(); return; }
     hidePasteTrap();
     var nm = (f.name && f.name !== 'image.png') ? f.name : 'Captura pegada';
     var img = new Image();
@@ -1328,6 +1328,17 @@
     img.onerror = function(){
       sayCapture('err', '<p><strong>No se pudo leer esa imagen.</strong> Inténtalo con «Abrir una imagen» eligiendo el archivo de la captura.</p>' + altActionsHtml());
       wireAltActions(); focusCaptureStatus();
+    };
+    // Fallback: if the blob URL cannot be decoded, retry through FileReader (data URL).
+    var retried = false;
+    var origErr = img.onerror;
+    img.onerror = function(){
+      if(retried){ origErr(); return; }
+      retried = true;
+      var fr = new FileReader();
+      fr.onload = function(){ img.src = fr.result; };
+      fr.onerror = function(){ origErr(); };
+      fr.readAsDataURL(f);
     };
     img.src = URL.createObjectURL(f);
   }
