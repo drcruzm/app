@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Proyecto Final de Simulación con SIMIO — Guía completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f3ef; --surface:#ffffff; --surface2:#eceae3; --ink:#17202b; --muted:#5b6572; --line:#ddd8cc;
+    --orange:#e85d04; --orange-soft:#fff0e4; --navy:#12314f; --teal:#0e7c6b; --teal-soft:#e2f2ee;
+    --amber:#9a6b00; --amber-soft:#fdf3d3; --red:#b42318; --red-soft:#fdecea;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#10151c; --surface:#182029; --surface2:#202a37; --ink:#eef1f5; --muted:#a7b0bc; --line:#2c3847;
+      --orange:#ff7d2e; --orange-soft:#33200f; --teal:#3ec9ae; --teal-soft:#10312b; --amber-soft:#332a0d; --red-soft:#381613; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+  button,[role="button"],select,summary{ min-height:2.25rem }
+  a{color:var(--orange)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
+  /* HERO */
+  .hero{padding:34px 0 8px}
+  .kicker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .kicker span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted)}
+  .kicker span.hot{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+  h1{font-family:"IBM Plex Serif",serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:0 0 14px;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:var(--orange)}
+  .lead{font-size:1.13rem;color:var(--muted);max-width:46rem;margin:0 0 20px}
+  .lead strong{color:var(--ink)}
+  .hero-grid{display:grid;grid-template-columns:1.5fr .9fr;gap:16px;margin:22px 0 8px}
+  @media(max-width:760px){.hero-grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .golden{border:2px solid var(--orange);background:var(--orange-soft)}
+  .golden h3{color:var(--orange)}
+  .golden p{margin:0}
+  .deliver{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .deliver li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+  .deliver b.num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:.8rem;font-family:"IBM Plex Mono",monospace}
+  @media(prefers-color-scheme:dark){.deliver b.num{background:var(--orange)}}
+  /* NAV */
+  nav.toc{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+  nav.toc .row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  nav.toc .row::-webkit-scrollbar{display:none}
+  nav.toc a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:600;min-height:36px;display:inline-flex;align-items:center}
+  nav.toc a:hover{border-color:var(--orange);color:var(--orange)}
+  /* SECTIONS */
+  section{padding:30px 0 6px}
+  .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+  .sec-head .n{flex:0 0 40px;height:40px;border-radius:11px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .sec-head h2{margin:0;font-size:1.55rem;line-height:1.15;font-family:"IBM Plex Serif",serif}
+  .sec-head p{margin:4px 0 0;color:var(--muted)}
+  h3.sub{font-size:1.08rem;margin:22px 0 8px}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  /* TIMELINE */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .step .t{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);font-weight:600}
+  .step h4{margin:6px 0 6px;font-size:.98rem}
+  .step p{font-size:.88rem;color:var(--muted);margin:0}
+  /* 3 CASES */
+  .cases{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.cases{grid-template-columns:1fr}}
+  .case{border-radius:var(--radius);padding:20px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
+  .case .tag{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:5px 10px;margin-bottom:12px}
+  .case.c1 .tag{background:var(--orange-soft);color:var(--orange)}
+  .case.c2 .tag{background:var(--teal-soft);color:var(--teal)}
+  .case.c3 .tag{background:var(--amber-soft);color:var(--amber)}
+  .case h3{margin:0 0 8px;font-size:1.25rem}
+  .case p{font-size:.93rem;color:var(--muted)}
+  .case ul{margin:8px 0 0;padding-left:18px;font-size:.92rem}
+  .case ul li{margin-bottom:5px}
+  .case button{margin-top:auto;padding-top:0}
+  .jump{margin-top:14px;background:none;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);width:100%}
+  .jump:hover{border-color:var(--orange);color:var(--orange)}
+  /* TABS */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .panel{display:none}
+  .panel.active{display:block}
+  .panel-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  @media(max-width:860px){.panel-grid{grid-template-columns:1fr}}
+  .flow{background:var(--surface2);border-radius:var(--radius);padding:16px}
+  .flow svg{width:100%;height:auto;display:block}
+  .howto{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:hw}
+  .howto li{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 15px 13px 48px;position:relative;font-size:.94rem}
+  .howto li::before{counter-increment:hw;content:counter(hw);position:absolute;left:13px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:.78rem;font-weight:700;font-family:"IBM Plex Mono",monospace}
+  .howto li b{display:block;margin-bottom:2px}
+  .howto li span{color:var(--muted)}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--surface2);border-radius:5px;padding:1px 5px}
+  .measure{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .measure span{font-size:.82rem;font-weight:600;background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:6px 11px}
+  .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:11px;padding:14px 16px;font-size:.94rem}
+  .warn b{color:var(--amber)}
+  /* TABLES */
+  .tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th{text-align:left;background:var(--surface2);padding:12px 14px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+  @media(max-width:680px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border-top:1px solid var(--line);padding:6px 0}
+    td{border-top:none;padding:7px 14px}
+    td::before{content:attr(data-l);display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  }
+  .formula{background:var(--navy);color:#fff;border-radius:var(--radius);padding:22px;text-align:center}
+  .formula .f{font-family:"IBM Plex Mono",monospace;font-size:clamp(1rem,3.4vw,1.35rem);font-weight:600}
+  .formula p{color:#bcd0e4;margin:10px 0 0;font-size:.92rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  /* QUESTIONS */
+  .qbank{display:grid;gap:10px}
+  .q{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+  .q b{display:block;margin-bottom:3px}
+  .q b i{font-style:normal;color:var(--orange);font-family:"IBM Plex Mono",monospace;margin-right:8px}
+  .q p{margin:0;font-size:.92rem;color:var(--muted)}
+  /* SLIDES */
+  .slides{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(max-width:680px){.slides{grid-template-columns:1fr}}
+  .slide{display:flex;gap:13px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px 16px;align-items:flex-start}
+  .slide .sn{flex:0 0 34px;height:34px;border-radius:9px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.85rem}
+  .slide h4{margin:0 0 3px;font-size:.97rem}
+  .slide p{margin:0;font-size:.88rem;color:var(--muted)}
+  /* CHECKLIST */
+  .check{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .check li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 15px 12px 44px;position:relative;font-size:.95rem}
+  .check li::before{content:"";position:absolute;left:15px;top:15px;width:16px;height:16px;border:2px solid var(--teal);border-radius:4px}
+  .check li span{color:var(--muted);display:block;font-size:.88rem}
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:860px){.shots{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.shots{grid-template-columns:1fr}}
+  .shot{background:var(--surface);border:1px dashed var(--muted);border-radius:11px;padding:16px;text-align:center}
+  .shot .ic{font-size:1.5rem}
+  .shot h4{margin:8px 0 4px;font-size:.95rem}
+  .shot p{margin:0;font-size:.85rem;color:var(--muted)}
+  .template{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .template pre{white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:.85rem;line-height:1.6;margin:0 0 14px}
+  .copybtn{background:var(--orange);color:#fff;border:none;border-radius:9px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+  .copybtn:active{transform:scale(.98)}
+  .copied{font-size:.88rem;color:var(--teal);font-weight:600;margin-left:10px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.88rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media print{ nav.toc,.tabs button,.copybtn{display:none} .panel{display:block!important} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="kicker">
+      <span class="hot">Proyecto final · Simulación</span>
+      <span>Software: SIMIO</span>
+      <span>Base: tu último modelo entregado</span>
+      <span>Entrega: presentación Canva o Gamma + modelo .spx</span>
+    </div>
+    <h1>Proyecto Final de Simulación <em>con SIMIO</em></h1>
+    <p class="lead">No empiezas de cero. Tomas tu <strong>modelo BASE</strong> — el de tu última entrega, ya validado — y le creas <strong>una situación nueva a resolver</strong>: eliges <strong>una sola</strong> de las tres situaciones de esta guía, la programas, la experimentas y la defiendes en una presentación. Esta página explica cada situación en detalle, cómo implementarla en SIMIO, cómo experimentar y exactamente qué debe contener tu entrega.</p>
+
+    <div class="hero-grid">
+      <div class="card golden">
+        <h3>⚠ La regla de oro: la situación final debe ser REALISTA</h3>
+        <p>Los números que muevas tienen que poder ocurrir en el sistema real que modelaste: una fila que de verdad se llena, una inspección que de verdad rechaza piezas, un lote que de verdad se forma para entrar a una máquina o salir en una caja. Si para que “se vea” el efecto tienes que poner tiempos o llegadas imposibles, el escenario está mal planteado — ajusta la variable correcta, no todas.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Tu entrega, en 4 piezas</h3>
+        <ul class="deliver">
+          <li><b class="num">1</b><span><strong>Enunciado del problema</strong> con datos, caso escogido y <strong>4 preguntas con sus respuestas</strong>.</span></li>
+          <li><b class="num">2</b><span><strong>Presentación</strong> en Canva o Gamma: programación, modelo, resultados, conclusiones.</span></li>
+          <li><b class="num">3</b><span><strong>Modelo de SIMIO con experimentos</strong>: resultados con <strong>error de 2–3%</strong> en el tiempo de proceso.</span></li>
+          <li><b class="num">4</b><span><strong>Modelo con los tiempos calculados</strong>: la versión teórica contra la que comparas.</span></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Índice">
+    <div class="row">
+      <a href="#ruta">Ruta del proyecto</a>
+      <a href="#casos">Las 3 situaciones</a>
+      <a href="#detalle">Implementación en SIMIO</a>
+      <a href="#experimentos">Experimentos y error 2–3%</a>
+      <a href="#enunciado">Enunciado y 4 preguntas</a>
+      <a href="#presentacion">Presentación</a>
+      <a href="#cierre">Conclusiones y checklist</a>
+    </div>
+  </nav>
+
+  <!-- RUTA -->
+  <section id="ruta">
+    <div class="sec-head"><div class="n">01</div><div><h2>La ruta del proyecto, paso a paso</h2><p>El orden importa: primero se valida el BASE, después se toca una sola cosa.</p></div></div>
+    <div class="steps">
+      <div class="step"><div class="t">Paso 1</div><h4>Recupera tu modelo BASE</h4><p>Abre el archivo de tu última entrega. Correlo sin cambios y guarda sus resultados clave: tiempo en sistema, espera en fila, utilización y piezas producidas. Son tu <strong>punto de comparación</strong>.</p></div>
+      <div class="step"><div class="t">Paso 2</div><h4>Elige UNA situación</h4><p>Balking, Retrabajos o Lotes. Solo una. La elección se justifica en el enunciado: ¿por qué esa situación tiene sentido en tu sistema?</p></div>
+      <div class="step"><div class="t">Paso 3</div><h4>Programa la situación</h4><p>Modifica una copia del BASE (nunca el original). Prueba cambiando <strong>una variable a la vez</strong>: tasa de llegada, tiempo del primer proceso o capacidad.</p></div>
+      <div class="step"><div class="t">Paso 4</div><h4>Experimenta</h4><p>Crea escenarios en el Experiment de SIMIO, corre réplicas y compara contra los tiempos calculados hasta quedar en un <strong>error de 2–3%</strong>.</p></div>
+      <div class="step"><div class="t">Paso 5</div><h4>Presenta y concluye</h4><p>Arma la presentación en Canva o Gamma con enunciado, imágenes, resultados y conclusiones. Entrega presentación + modelo.</p></div>
+    </div>
+    <div class="warn" style="margin-top:14px"><b>No cambies todo al mismo tiempo.</b> Si mueves la tasa de llegada, el tiempo de proceso y la capacidad en la misma corrida, no sabrás qué causó el cambio en los resultados — y no podrás defenderlo. Prueba, combina poco a poco y documenta cada escenario.</div>
+  </section>
+
+  <!-- CASOS -->
+  <section id="casos">
+    <div class="sec-head"><div class="n">02</div><div><h2>Las 3 situaciones: elige una</h2><p>Las tres parten del mismo BASE. Cambia el fenómeno que se estudia y las preguntas que puedes responder.</p></div></div>
+    <div class="cases">
+      <article class="case c1">
+        <span class="tag">Opción 1</span>
+        <h3>Balking — el cliente que se va</h3>
+        <p>Las entidades <strong>deciden no entrar o abandonar</strong> al ver el sistema congestionado. Debes modelar <strong>los dos casos</strong>:</p>
+        <ul>
+          <li><strong>Balking de entrada:</strong> al llegar, si la fila del primer proceso está muy larga, la entidad ni siquiera entra.</li>
+          <li><strong>Balking de sistema:</strong> al valorar la ocupación total del sistema (en espera + en proceso), la entidad se retira.</li>
+          <li>Palancas sugeridas: tasa de llegada, tiempo del primer proceso o capacidad — de una en una.</li>
+        </ul>
+        <button class="jump" data-goto="balking">Ver implementación ↓</button>
+      </article>
+      <article class="case c2">
+        <span class="tag">Opción 2</span>
+        <h3>Retrabajos — reprocesar hasta 2 veces</h3>
+        <p>Una inspección <strong>rechaza</strong> parte de la producción y las piezas regresan a reprocesarse, con un límite estricto de intentos:</p>
+        <ul>
+          <li>Tasas de rechazo altas, en el rango indicado de <strong>70–85%</strong>.</li>
+          <li>Máximo <strong>2 retrabajos</strong> por pieza.</li>
+          <li>Si la pieza falla después del 2.º retrabajo: sale del sistema como desecho / no conforme.</li>
+        </ul>
+        <button class="jump" data-goto="retrabajos">Ver implementación ↓</button>
+      </article>
+      <article class="case c3">
+        <span class="tag">Opción 3</span>
+        <h3>Lotes — formar grupos a la entrada y a la salida</h3>
+        <p>Las piezas ya no fluyen de una en una en todo el sistema: se <strong>agrupan para entrar</strong> y se <strong>agrupan para salir</strong>:</p>
+        <ul>
+          <li><strong>Lote de entrada:</strong> se juntan <em>n</em> piezas antes de entrar al proceso (horno, charola, tarima, corrida).</li>
+          <li><strong>Lote de salida:</strong> al terminar, se juntan <em>m</em> piezas para empaque, embarque o entrega.</li>
+          <li>El tamaño de lote se convierte en tu variable de decisión.</li>
+        </ul>
+        <button class="jump" data-goto="lotes">Ver implementación ↓</button>
+      </article>
+    </div>
+
+    <h3 class="sub">¿Cuál conviene a tu modelo BASE?</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Si tu sistema real es…</th><th>La situación natural es…</th><th>Porque…</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Sistema">Un servicio con fila visible: caja, ventanilla, taller, clínica, call center</td><td data-l="Situación"><strong>Balking</strong></td><td data-l="Porque">Ahí la gente sí ve la fila y sí se va. Puedes medir demanda perdida.</td></tr>
+          <tr><td data-l="Sistema">Un proceso con inspección de calidad: manufactura, ensamble, laboratorio</td><td data-l="Situación"><strong>Retrabajos</strong></td><td data-l="Porque">Ahí existen rechazos reales y cada reproceso consume capacidad dos veces.</td></tr>
+          <tr><td data-l="Sistema">Un proceso por corridas o por empaque: horno, pintura, esterilizado, caja de salida</td><td data-l="Situación"><strong>Lotes</strong></td><td data-l="Porque">Ahí nada entra ni sale de una pieza: todo se mueve en grupos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="detalle">
+    <div class="sec-head"><div class="n">03</div><div><h2>Implementación en SIMIO, caso por caso</h2><p>Selecciona tu situación. Cada pestaña trae el flujo, los pasos de programación y qué debes medir.</p></div></div>
+
+    <div class="tabs" role="tablist" aria-label="Situaciones">
+      <button role="tab" aria-selected="true" data-tab="balking">1 · Balking</button>
+      <button role="tab" aria-selected="false" data-tab="retrabajos">2 · Retrabajos</button>
+      <button role="tab" aria-selected="false" data-tab="lotes">3 · Lotes</button>
+    </div>
+
+    <!-- BALKING -->
+    <div class="panel active" id="panel-balking" role="tabpanel">
+      <div class="panel-grid">
+        <div>
+          <div class="flow" aria-label="Diagrama de flujo del balking">
+            <svg viewBox="0 0 520 300" role="img" aria-label="Llega la entidad, evalúa la fila de entrada y la ocupación del sistema; si rebasa el límite se va a un Sink de perdidos, si no, entra al proceso">
+              <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#e85d04"/></marker></defs>
+              <rect x="10" y="118" width="92" height="52" rx="9" fill="#12314f"/><text x="56" y="140" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">SOURCE</text><text x="56" y="158" text-anchor="middle" fill="#bcd0e4" font-size="10">llegadas</text>
+              <rect x="140" y="30" width="150" height="56" rx="9" fill="#fff" stroke="#e85d04" stroke-width="2"/><text x="215" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">¿Fila de entrada</text><text x="215" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">≥ límite N?</text>
+              <rect x="140" y="196" width="150" height="56" rx="9" fill="#fff" stroke="#e85d04" stroke-width="2"/><text x="215" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">¿Ocupación del</text><text x="215" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">sistema ≥ M?</text>
+              <rect x="356" y="30" width="150" height="56" rx="9" fill="#b42318"/><text x="431" y="53" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">SINK · PERDIDOS</text><text x="431" y="70" text-anchor="middle" fill="#ffd9d4" font-size="10">balking · contarlos</text>
+              <rect x="356" y="196" width="150" height="56" rx="9" fill="#0e7c6b"/><text x="431" y="219" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">SERVER · PROCESO 1</text><text x="431" y="236" text-anchor="middle" fill="#c9ece4" font-size="10">entra al modelo BASE</text>
+              <path d="M102 132 L160 92" stroke="#e85d04" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+              <path d="M102 156 L160 198" stroke="#e85d04" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+              <path d="M290 58 L352 58" stroke="#e85d04" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+              <path d="M290 224 L352 224" stroke="#e85d04" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+              <text x="322" y="48" font-size="11" font-weight="700" fill="#b42318">SÍ → se va</text>
+              <text x="306" y="214" font-size="11" font-weight="700" fill="#0e7c6b">NO → entra</text>
+            </svg>
+            <p class="muted" style="margin:10px 0 0;font-size:.88rem">La entidad evalúa <strong>dos condiciones</strong> antes de entrar. Si cualquiera se rebasa, sale por el Sink de “perdidos por balking” — ese conteo es un resultado clave de tu proyecto, no un error del modelo.</p>
+          </div>
+          <div class="measure">
+            <span>Mide: % de balking</span><span>Entidades perdidas</span><span>Espera en fila</span><span>Utilización</span><span>Tiempo en sistema</span><span>Atendidas vs. llegadas</span>
+          </div>
+        </div>
+        <ol class="howto">
+          <li><b>Define los dos límites con criterio realista</b><span>Ejemplo de lógica: balking de entrada si la fila del Server 1 tiene <code>N</code> o más entidades esperando; balking de sistema si el total en el sistema (espera + proceso) llega a <code>M</code>. N y M salen de tu sistema real: lugares físicos en la fila, capacidad de la sala, política del negocio.</span></li>
+          <li><b>Coloca la decisión justo a la salida del Source</b><span>Usa un nodo de decisión / ruta condicional (probabilidades no: condición). La ruta se evalúa con el estado actual, por ejemplo el contenido de la fila de entrada: <code>Server1.InputBuffer.Contents</code> o el número en espera del primer proceso, comparado contra N; y el WIP total contra M.</span></li>
+          <li><b>Crea un Sink exclusivo para el balking</b><span>No lo mezcles con la salida normal. Nómbralo <code>Perdidos_Balking</code>. Así el Experiment te dará el conteo y el porcentaje de demanda perdida en cada escenario.</span></li>
+          <li><b>Experimenta de una variable a la vez</b><span>Escenario A: sube solo la tasa de llegada. Escenario B: sube solo el tiempo del primer proceso. Escenario C: cambia solo la capacidad del primer proceso. En cada uno registra a partir de qué punto empieza el balking y cuánto crece.</span></li>
+          <li><b>Cierra con una propuesta</b><span>Tu conclusión debe decir qué cambio (capacidad, tiempo o control de llegadas) reduce el balking a un nivel aceptable sin sobredimensionar el sistema.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- RETRABAJOS -->
+    <div class="panel" id="panel-retrabajos" role="tabpanel">
+      <div class="panel-grid">
+        <div>
+          <div class="flow" aria-label="Diagrama de flujo de retrabajos">
+            <svg viewBox="0 0 520 300" role="img" aria-label="La pieza pasa por el proceso y una inspección; si es rechazada regresa a retrabajo máximo dos veces y si falla la tercera vez sale como desecho">
+              <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0e7c6b"/></marker></defs>
+              <rect x="8" y="118" width="96" height="52" rx="9" fill="#12314f"/><text x="56" y="140" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">PROCESO</text><text x="56" y="157" text-anchor="middle" fill="#bcd0e4" font-size="10">modelo BASE</text>
+              <rect x="150" y="118" width="110" height="52" rx="9" fill="#fff" stroke="#0e7c6b" stroke-width="2"/><text x="205" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">INSPECCIÓN</text><text x="205" y="157" text-anchor="middle" font-size="10" fill="#5b6572">¿pasa calidad?</text>
+              <rect x="330" y="36" width="150" height="50" rx="9" fill="#0e7c6b"/><text x="405" y="58" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">SINK · CONFORMES</text><text x="405" y="74" text-anchor="middle" fill="#c9ece4" font-size="10">salen bien</text>
+              <rect x="330" y="118" width="150" height="52" rx="9" fill="#fff" stroke="#0e7c6b" stroke-width="2"/><text x="405" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">RETRABAJO</text><text x="405" y="157" text-anchor="middle" font-size="10" fill="#5b6572">contador: 1 → 2</text>
+              <rect x="330" y="214" width="150" height="50" rx="9" fill="#b42318"/><text x="405" y="236" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">SINK · DESECHO</text><text x="405" y="252" text-anchor="middle" fill="#ffd9d4" font-size="10">falló tras 2 retrabajos</text>
+              <path d="M104 144 L146 144" stroke="#0e7c6b" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+              <path d="M260 132 L330 70" stroke="#0e7c6b" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+              <path d="M260 150 L326 146" stroke="#0e7c6b" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+              <path d="M405 170 L405 196 L205 196 L205 174" stroke="#0e7c6b" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+              <path d="M480 156 L498 156 L498 239 L484 239" stroke="#b42318" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+              <text x="272" y="84" font-size="11" font-weight="700" fill="#0e7c6b">PASA</text>
+              <text x="266" y="140" font-size="11" font-weight="700" fill="#17202b">RECHAZO</text>
+              <text x="238" y="190" font-size="11" fill="#5b6572">regresa a inspección</text>
+            </svg>
+            <p class="muted" style="margin:10px 0 0;font-size:.88rem">El corazón del caso es el <strong>contador de retrabajos por entidad</strong>: sin él, las piezas darían vueltas para siempre y el modelo nunca terminaría de vaciarse.</p>
+          </div>
+          <div class="measure">
+            <span>Mide: % de rechazo</span><span>Piezas conformes</span><span>Desecho final</span><span>Utilización del retrabajo</span><span>Tiempo en sistema con reproceso</span><span>WIP</span>
+          </div>
+        </div>
+        <ol class="howto">
+          <li><b>Agrega la inspección al final del proceso</b><span>Después del último Server de tu BASE, coloca la decisión de calidad con ruta probabilística: pasa / no pasa, usando la tasa de rechazo indicada para el proyecto: <strong>70–85%</strong>. Documenta el valor exacto que uses y por qué.</span></li>
+          <li><b>Crea un estado-contador en la entidad</b><span>Define un <em>Entity State</em> (por ejemplo <code>NumRetrabajos</code>, inicia en 0). Cada vez que una pieza entra a retrabajo, un paso <em>Assign</em> lo incrementa en 1.</span></li>
+          <li><b>Programa el límite: máximo 2 retrabajos</b><span>Al salir rechazada de inspección: si <code>NumRetrabajos &lt; 2</code> → va a retrabajo y regresa a inspección. Si ya lleva 2 → va al Sink de desecho. Esta condición es la que se evalúa en la presentación.</span></li>
+          <li><b>El retrabajo consume capacidad real</b><span>Modela el retrabajo como un Server con su propio tiempo de proceso (puede ser el mismo proceso original o una estación de corrección). No lo pongas en tiempo cero: un retrabajo gratis no enseña nada.</span></li>
+          <li><b>Compara contra el BASE sin retrabajos</b><span>¿Cuánto cae la producción conforme? ¿Cuánto sube el tiempo en sistema? ¿La estación de retrabajo se vuelve el cuello de botella? Esas tres comparaciones son tus conclusiones.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- LOTES -->
+    <div class="panel" id="panel-lotes" role="tabpanel">
+      <div class="panel-grid">
+        <div>
+          <div class="flow" aria-label="Diagrama de flujo de lotes">
+            <svg viewBox="0 0 520 300" role="img" aria-label="Las piezas se juntan en un lote de entrada con un Combiner, pasan juntas por el proceso, se separan y se vuelven a juntar en un lote de salida para empaque">
+              <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a6b00"/></marker></defs>
+              <rect x="8" y="118" width="86" height="52" rx="9" fill="#12314f"/><text x="51" y="140" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">SOURCE</text><text x="51" y="157" text-anchor="middle" fill="#bcd0e4" font-size="10">piezas sueltas</text>
+              <rect x="128" y="118" width="112" height="52" rx="9" fill="#fff" stroke="#9a6b00" stroke-width="2"/><text x="184" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">COMBINER</text><text x="184" y="155" text-anchor="middle" font-size="10" fill="#5b6572">lote entrada: n pzs</text>
+              <rect x="274" y="118" width="96" height="52" rx="9" fill="#fff" stroke="#9a6b00" stroke-width="2"/><text x="322" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">SERVER</text><text x="322" y="155" text-anchor="middle" font-size="10" fill="#5b6572">procesa el lote</text>
+              <rect x="404" y="40" width="108" height="52" rx="9" fill="#fff" stroke="#9a6b00" stroke-width="2"/><text x="458" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#17202b">SEPARATOR</text><text x="458" y="79" text-anchor="middle" font-size="10" fill="#5b6572">si se requiere</text>
+              <rect x="404" y="196" width="108" height="52" rx="9" fill="#0e7c6b"/><text x="458" y="218" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">LOTE SALIDA</text><text x="458" y="235" text-anchor="middle" fill="#c9ece4" font-size="10">empaque: m pzs → Sink</text>
+              <path d="M94 144 L124 144" stroke="#9a6b00" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+              <path d="M240 144 L270 144" stroke="#9a6b00" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+              <path d="M370 132 L420 96" stroke="#9a6b00" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+              <path d="M458 92 L458 192" stroke="#9a6b00" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+              <path d="M370 158 L424 198" stroke="#9a6b00" stroke-width="2" fill="none" marker-end="url(#ar3)"/>
+              <text x="382" y="112" font-size="10" fill="#5b6572">flujo A</text>
+              <text x="376" y="196" font-size="10" fill="#5b6572">flujo B</text>
+            </svg>
+            <p class="muted" style="margin:10px 0 0;font-size:.88rem">Flujo A: el lote se separa después del proceso y se reagrupa para salir. Flujo B: el lote completo pasa directo a formar el lote de salida. Elige el que corresponda a tu sistema real y justifícalo — <strong>la formación de lotes debe existir a la entrada Y a la salida</strong>.</p>
+          </div>
+          <div class="measure">
+            <span>Mide: espera para formar lote</span><span>Tiempo en sistema</span><span>Lotes producidos</span><span>Utilización</span><span>WIP antes del Combiner</span><span>Throughput</span>
+          </div>
+        </div>
+        <ol class="howto">
+          <li><b>Lote de entrada con Combiner</b><span>Coloca un <code>Combiner</code> antes del primer proceso: agrupa <code>n</code> entidades miembro en una entidad padre (el lote). Define <em>Batch Quantity</em> = n. La espera para completar el lote ya es un resultado: la primera pieza espera a las demás.</span></li>
+          <li><b>El proceso trabaja sobre el lote</b><span>El Server procesa la entidad-lote. Decide y documenta: ¿el tiempo de proceso es por lote o crece con el tamaño del lote? Esa decisión cambia todas las conclusiones.</span></li>
+          <li><b>Separator solo si tu sistema lo pide</b><span>Si después del proceso las piezas se trabajan o inspeccionan sueltas, usa un <code>Separator</code> para desagrupar. Si el lote nunca se abre, no lo fuerces: dilo en el enunciado.</span></li>
+          <li><b>Lote de salida con otro Combiner</b><span>Antes del Sink, forma el lote de salida de <code>m</code> piezas (caja, paquete, tarima de embarque). El Sink contará <strong>lotes</strong>, no piezas: cuida esa conversión al reportar producción.</span></li>
+          <li><b>Experimenta con el tamaño de lote</b><span>Prueba al menos 3 tamaños (ej.: n chico, medio y grande) con todo lo demás fijo. Lotes grandes: menos arranques, más espera y más WIP. Lotes chicos: flujo rápido, más movimientos. Encuentra el equilibrio y defiéndelo con números.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENTOS -->
+  <section id="experimentos">
+    <div class="sec-head"><div class="n">04</div><div><h2>Experimentos y el error de 2–3%</h2><p>Tu modelo no se entrega “a ojo”: se entrega comparado contra los tiempos calculados.</p></div></div>
+    <div class="grid2">
+      <div>
+        <p>Debes entregar <strong>dos versiones del modelo</strong>:</p>
+        <div class="card" style="margin-bottom:12px"><h3>1 · Modelo con los tiempos calculados</h3><p class="muted" style="margin:0">La versión teórica: tiempos de proceso calculados a mano / con las fórmulas del curso (tiempos esperados, tasas, tiempos de ciclo). Es tu valor de referencia.</p></div>
+        <div class="card"><h3>2 · Modelo de SIMIO con experimentos</h3><p class="muted" style="margin:0">La misma situación corrida en el <em>Experiment</em> de SIMIO, con escenarios y réplicas suficientes para que el promedio sea estable. Sus resultados se comparan contra la versión calculada.</p></div>
+        <h3 class="sub">Cómo se arma el experimento</h3>
+        <ul style="margin:0;padding-left:19px">
+          <li style="margin-bottom:6px"><strong>Controles:</strong> la variable que mueves (tasa de llegada, tiempo del 1.er proceso, capacidad, % de rechazo o tamaño de lote, según tu caso).</li>
+          <li style="margin-bottom:6px"><strong>Respuestas:</strong> tiempo en sistema, tiempo de espera, utilización, producción y la medida propia de tu caso (% balking, desecho o espera de lote).</li>
+          <li style="margin-bottom:6px"><strong>Réplicas:</strong> corre varias por escenario (no una sola corrida) y reporta el promedio con su intervalo.</li>
+          <li><strong>Un cambio por escenario:</strong> cada escenario difiere del anterior en una sola variable.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="formula">
+          <div class="f">Error % = | T. calculado − T. simulado | ÷ T. calculado × 100</div>
+          <p>Meta del proyecto: que el error en el <strong>tiempo de proceso</strong> quede entre <strong>2% y 3%</strong>. Ejemplo de lectura: si tu tiempo calculado es 10.0 min y SIMIO promedia 9.75 min, el error es 2.5% → dentro de meta.</p>
+        </div>
+        <div class="tablewrap" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Si tu error es…</th><th>Significa…</th><th>Qué revisar</th></tr></thead>
+            <tbody>
+              <tr><td data-l="Error"><strong>Mayor a 3%</strong></td><td data-l="Significa">El modelo y el cálculo no se están hablando</td><td data-l="Revisar">Unidades (min vs. seg), distribución usada vs. valor calculado, tiempo de calentamiento, número de réplicas</td></tr>
+              <tr><td data-l="Error"><strong>Entre 2% y 3%</strong></td><td data-l="Significa">Meta cumplida ✔</td><td data-l="Revisar">Documéntalo en la tabla de resultados de tu presentación</td></tr>
+              <tr><td data-l="Error"><strong>Casi 0% siempre</strong></td><td data-l="Significa">Sospechoso: quizá copiaste el resultado en vez de simular</td><td data-l="Revisar">Verifica que el experimento sí corrió con réplicas y variabilidad</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size:.9rem;margin-top:12px">En tu presentación incluye la tabla: <strong>tiempo calculado · tiempo simulado · error %</strong>, por escenario. Sin esa tabla, el requisito del experimento no se puede verificar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENUNCIADO -->
+  <section id="enunciado">
+    <div class="sec-head"><div class="n">05</div><div><h2>El enunciado del problema y las 4 preguntas</h2><p>Redacta tu caso como si fuera un problema de clase: alguien que no vio tu modelo debe poder entenderlo y resolverlo.</p></div></div>
+    <div class="template">
+      <h3 style="margin-top:0">Plantilla del enunciado — cópiala y llénala con tus datos</h3>
+      <pre id="tpl">ENUNCIADO DEL PROBLEMA — PROYECTO FINAL DE SIMULACIÓN
+
+Sistema: [nombre del sistema real de tu modelo BASE: ej. línea de ensamble / caja de tienda / taller]
+Descripción: [qué llega, qué proceso sigue, dónde espera, dónde sale — en 4 a 6 líneas]
+
+DATOS
+• Llegadas: [distribución y tasa]
+• Proceso 1: [distribución y tiempo] — Capacidad: [ ]
+• Proceso 2: [distribución y tiempo] — Capacidad: [ ]
+• [Demás estaciones de tu BASE]
+
+SITUACIÓN APLICADA: [Balking / Retrabajos / Lotes]
+[Describe la situación con sus parámetros exactos: límites N y M, o tasa de rechazo y
+máximo 2 retrabajos, o tamaños de lote de entrada y de salida. Explica por qué
+esta situación es realista en este sistema.]
+
+Se pide responder las 4 preguntas del proyecto con los resultados de los
+experimentos en SIMIO (error en el tiempo de proceso de 2–3%).</pre>
+      <button class="copybtn" id="copyBtn">Copiar plantilla</button><span class="copied" id="copiedMsg" aria-live="polite"></span>
+    </div>
+
+    <h3 class="sub">Banco de preguntas: elige las 4 más relevantes de tu caso</h3>
+    <p class="muted">Cada pregunta se responde <strong>con un número de tus experimentos</strong>, no con opiniones. Debajo de cada una va qué resultado la contesta.</p>
+    <div class="grid2">
+      <div>
+        <h3 class="sub" style="margin-top:6px;color:var(--orange)">Si elegiste Balking</h3>
+        <div class="qbank">
+          <div class="q"><b><i>P1</i>¿Qué porcentaje de las llegadas se pierde por balking en el escenario base?</b><p>Respuesta: conteo del Sink de perdidos ÷ llegadas totales, del Experiment.</p></div>
+          <div class="q"><b><i>P2</i>¿Cuál caso domina: el balking de entrada o el de sistema?</b><p>Respuesta: compara los conteos por cada condición (registra cada salida por separado).</p></div>
+          <div class="q"><b><i>P3</i>¿Qué pasa con el % de balking si aumenta la tasa de llegada / el tiempo del 1.er proceso?</b><p>Respuesta: tabla de escenarios cambiando una variable a la vez.</p></div>
+          <div class="q"><b><i>P4</i>¿Qué capacidad del 1.er proceso reduce el balking a un nivel aceptable y qué cuesta en utilización?</b><p>Respuesta: escenario propuesto vs. base — balking y utilización lado a lado.</p></div>
+        </div>
+        <h3 class="sub" style="color:var(--teal)">Si elegiste Retrabajos</h3>
+        <div class="qbank">
+          <div class="q"><b><i>P1</i>¿Cuántas piezas conformes salen por hora con la tasa de rechazo dada?</b><p>Respuesta: conteo del Sink de conformes ÷ tiempo de corrida, comparado con el BASE.</p></div>
+          <div class="q"><b><i>P2</i>¿Qué porcentaje termina en desecho tras agotar los 2 retrabajos?</b><p>Respuesta: conteo del Sink de desecho ÷ piezas que entraron a inspección.</p></div>
+          <div class="q"><b><i>P3</i>¿Cuánto aumenta el tiempo en sistema de una pieza por los reprocesos?</b><p>Respuesta: TimeInSystem del modelo con retrabajos vs. BASE.</p></div>
+          <div class="q"><b><i>P4</i>¿La estación de retrabajo se vuelve el cuello de botella? ¿Qué capacidad necesitaría?</b><p>Respuesta: utilización y fila de la estación de retrabajo en los escenarios.</p></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="sub" style="margin-top:6px;color:var(--amber)">Si elegiste Lotes</h3>
+        <div class="qbank">
+          <div class="q"><b><i>P1</i>¿Cuánto tiempo espera en promedio una pieza solo para que se forme el lote de entrada?</b><p>Respuesta: tiempo en el buffer del Combiner de entrada.</p></div>
+          <div class="q"><b><i>P2</i>¿Cómo cambia el tiempo en sistema al variar el tamaño del lote de entrada (3 tamaños)?</b><p>Respuesta: tabla de escenarios con n chico / medio / grande, todo lo demás fijo.</p></div>
+          <div class="q"><b><i>P3</i>¿Cuántos lotes de salida se producen por hora y equivalen a cuántas piezas?</b><p>Respuesta: conteo del Sink × tamaño del lote de salida (m).</p></div>
+          <div class="q"><b><i>P4</i>¿Qué combinación de lote de entrada y de salida recomiendas y por qué?</b><p>Respuesta: el escenario con mejor equilibrio entre tiempo en sistema, WIP y producción.</p></div>
+        </div>
+        <div class="warn" style="margin-top:14px"><b>Pregunta ≠ respuesta copiada.</b> Las respuestas salen de <em>tus</em> corridas. Dos equipos con el mismo caso pero distinto BASE deben llegar a números distintos; si tus respuestas no traen el número, la fuente (qué tabla o gráfico) y la comparación contra el BASE, están incompletas.</div>
+        <div class="card" style="margin-top:14px"><h3>Formato de cada respuesta</h3><p class="muted" style="margin:0">1) El número obtenido · 2) En qué escenario y con qué datos salió · 3) Comparación contra el modelo BASE · 4) Qué significa para el sistema real (una línea).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRESENTACIÓN -->
+  <section id="presentacion">
+    <div class="sec-head"><div class="n">06</div><div><h2>La presentación en Canva o Gamma</h2><p>Estructura sugerida, diapositiva por diapositiva. Mismo contenido en ambas herramientas.</p></div></div>
+    <div class="slides">
+      <div class="slide"><div class="sn">1</div><div><h4>Portada</h4><p>Nombre del proyecto, sistema modelado, integrantes, materia y fecha.</p></div></div>
+      <div class="slide"><div class="sn">2</div><div><h4>El modelo BASE</h4><p>Qué sistema es, cómo fluía en tu última entrega y sus resultados originales.</p></div></div>
+      <div class="slide"><div class="sn">3</div><div><h4>Enunciado del problema</h4><p>El enunciado completo con datos y la situación escogida (usa la plantilla de arriba).</p></div></div>
+      <div class="slide"><div class="sn">4</div><div><h4>Las 4 preguntas</h4><p>Las preguntas que el proyecto debe responder, antes de mostrar resultados.</p></div></div>
+      <div class="slide"><div class="sn">5</div><div><h4>El modelo en SIMIO</h4><p>Captura del modelo completo con la situación ya programada, señalando qué cambió vs. el BASE.</p></div></div>
+      <div class="slide"><div class="sn">6</div><div><h4>La programación</h4><p>Capturas de propiedades y lógica: la decisión de balking, el contador de retrabajos o el Combiner de lotes.</p></div></div>
+      <div class="slide"><div class="sn">7</div><div><h4>Los experimentos</h4><p>Escenarios, controles y réplicas. Qué se cambió en cada escenario — uno por uno.</p></div></div>
+      <div class="slide"><div class="sn">8</div><div><h4>Resultados</h4><p>Tablas y gráficos de SIMIO + tabla calculado vs. simulado con el error de 2–3%.</p></div></div>
+      <div class="slide"><div class="sn">9</div><div><h4>Respuestas a las 4 preguntas</h4><p>Una respuesta por pregunta, con su número y su comparación contra el BASE.</p></div></div>
+      <div class="slide"><div class="sn">10</div><div><h4>Conclusiones y observaciones</h4><p>Qué aprendió el sistema (y tú) con la situación aplicada. Ver la sección siguiente.</p></div></div>
+    </div>
+
+    <h3 class="sub">Las imágenes que no pueden faltar</h3>
+    <div class="shots">
+      <div class="shot"><div class="ic">🗺️</div><h4>El modelo</h4><p>Vista completa del layout en SIMIO con la situación visible (Sink de perdidos, lazo de retrabajo o Combiners).</p></div>
+      <div class="shot"><div class="ic">⚙️</div><h4>La programación</h4><p>Panel de propiedades / procesos donde se vea la condición, la probabilidad o el tamaño de lote que programaste.</p></div>
+      <div class="shot"><div class="ic">🧪</div><h4>El experimento</h4><p>Pantalla del Experiment con tus escenarios y controles definidos.</p></div>
+      <div class="shot"><div class="ic">📊</div><h4>Los resultados</h4><p>Pivot Grid / gráficos de respuestas con los promedios por escenario.</p></div>
+      <div class="shot"><div class="ic">🧮</div><h4>Tiempos calculados</h4><p>Foto o captura de tus cálculos teóricos: son la referencia del error 2–3%.</p></div>
+      <div class="shot"><div class="ic">🔀</div><h4>Antes / después</h4><p>El BASE y el modelo final lado a lado: que se vea exactamente qué cambió.</p></div>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section id="cierre">
+    <div class="sec-head"><div class="n">07</div><div><h2>Conclusiones, observaciones y checklist final</h2><p>Lo que separa un proyecto completo de uno a medias está en esta última parte.</p></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Cómo escribir las conclusiones</h3>
+        <ul style="margin:0;padding-left:19px">
+          <li style="margin-bottom:7px"><strong>Una conclusión por pregunta:</strong> “Se pierde el X% por balking de entrada; con capacidad +1 baja a Y%” — número y decisión.</li>
+          <li style="margin-bottom:7px"><strong>El efecto en el sistema completo:</strong> producción, espera, utilización y cuello de botella, no solo la variable que tocaste.</li>
+          <li style="margin-bottom:7px"><strong>La recomendación:</strong> qué harías en el sistema real y qué costaría (capacidad, tiempo, tamaño de lote).</li>
+          <li><strong>Observaciones honestas:</strong> qué supuestos hiciste, qué limitó al modelo (datos estimados, una sola distribución, sin fallas de máquina) y qué harías con más tiempo.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Errores frecuentes que bajan el proyecto</h3>
+        <ul style="margin:0;padding-left:19px">
+          <li style="margin-bottom:7px">Cambiar llegada, tiempo y capacidad <strong>en la misma corrida</strong>.</li>
+          <li style="margin-bottom:7px">Balking sin Sink separado: los perdidos se mezclan con la salida y no se pueden contar.</li>
+          <li style="margin-bottom:7px">Retrabajos sin contador: el lazo nunca termina y las piezas circulan infinitamente.</li>
+          <li style="margin-bottom:7px">Lotes solo a la entrada (o solo a la salida): el caso pide <strong>ambos</strong>.</li>
+          <li style="margin-bottom:7px">Reportar producción en piezas cuando el Sink cuenta lotes (o al revés).</li>
+          <li>Resultados de una sola corrida, sin experimento ni tabla de error 2–3%.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Checklist antes de entregar</h3>
+    <ul class="check">
+      <li>Partí de mi modelo BASE y conservé el archivo original sin cambios <span>El proyecto se hace sobre una copia.</span></li>
+      <li>Elegí UNA situación y la justifiqué como realista en mi sistema <span>Balking (los 2 casos) · Retrabajos (70–85%, máx. 2) · Lotes (entrada y salida).</span></li>
+      <li>Mi enunciado trae datos completos y el caso escogido, como problema de clase <span>Sin datos, nadie puede reproducir tu modelo.</span></li>
+      <li>Formulé las 4 preguntas más relevantes y las respondí con números de mis experimentos <span>Cada respuesta compara contra el BASE.</span></li>
+      <li>Cambié una variable a la vez en los escenarios y documenté cada cambio <span>Tasa de llegada, tiempo del primer proceso o capacidad.</span></li>
+      <li>Corrí el Experiment con réplicas y mi error en el tiempo de proceso quedó entre 2% y 3% <span>Tabla calculado vs. simulado incluida en la presentación.</span></li>
+      <li>La presentación (Canva o Gamma) trae imágenes del modelo, la programación y los resultados <span>Más la captura del experimento y de los tiempos calculados.</span></li>
+      <li>Cerré con conclusiones y observaciones, y entrego presentación + modelo de SIMIO <span>Modelo con experimentos y modelo con tiempos calculados.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Simulación · Proyecto Final con SIMIO — sobre tu modelo BASE</span>
+    <span>Elige una situación · Experimenta de una variable a la vez · Error meta: 2–3%</span>
+  </footer>
+</div>
+
+<script>
+  // Tabs de situaciones
+  var tabs = document.querySelectorAll('.tabs button');
+  function showTab(key){
+    tabs.forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab')===key ? 'true':'false'); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id==='panel-'+key); });
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
+  // Botones "Ver implementación"
+  document.querySelectorAll('.jump').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      showTab(btn.getAttribute('data-goto'));
+      document.getElementById('detalle').scrollIntoView({behavior:'smooth'});
+    });
+  });
+  // Copiar plantilla del enunciado
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var txt = document.getElementById('tpl').innerText;
+    var msg = document.getElementById('copiedMsg');
+    function ok(){ msg.textContent = '✓ Plantilla copiada'; setTimeout(function(){ msg.textContent=''; }, 2600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch(e){ msg.textContent = 'Selecciona el texto y cópialo manualmente'; }
+      document.body.removeChild(ta);
+    }
+  });
+</script>
+</body>
+</html>
