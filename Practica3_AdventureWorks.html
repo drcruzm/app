@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploración DAX · AdventureWorks</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#1e3a5f;--a:#2563eb;--bg:#f1f5f9;--c:#fff;--t:#334155;--s:#64748b;--b:#e2e8f0;--ok:#22c55e;--w:#f59e0b;--e:#ef4444;--d:#0f172a}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+code,pre,.code-block{font-family:'Cascadia Code','Fira Code','Consolas',monospace}
+input[name="sec"]{display:none}
+/* NAV */
+.nav{position:sticky;top:0;z-index:200;background:linear-gradient(135deg,#0f172a 0%,var(--p) 100%);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.nav-top{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo .icon{font-size:20px}
+.nav-logo .text{color:#fff}
+.nav-logo .text b{font-size:15px;display:block;letter-spacing:.5px}
+.nav-logo .text span{font-size:11px;opacity:.6}
+.nav-tabs{display:flex;gap:2px;flex-wrap:wrap}
+.nav-tabs label{cursor:pointer;color:rgba(255,255,255,.5);font-size:11px;font-weight:600;padding:6px 12px;border-radius:6px;transition:all .2s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-tabs label:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-tabs label .num{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;transition:all .2s}
+#s1:checked~.nav .nav-tabs label[for="s1"],#s2:checked~.nav .nav-tabs label[for="s2"],#s3:checked~.nav .nav-tabs label[for="s3"],#s4:checked~.nav .nav-tabs label[for="s4"]{color:#fff;background:rgba(255,255,255,.15)}
+#s1:checked~.nav .nav-tabs label[for="s1"] .num,#s2:checked~.nav .nav-tabs label[for="s2"] .num,#s3:checked~.nav .nav-tabs label[for="s3"] .num,#s4:checked~.nav .nav-tabs label[for="s4"] .num{background:var(--a);color:#fff}
+.nav-tools{display:flex;align-items:center;gap:16px}
+.sep-toggle{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.6);font-size:11px}
+.sep-toggle span{font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;transition:all .2s;font-family:monospace;font-size:13px}
+.sep-toggle span.active{background:var(--a);color:#fff}
+.sep-toggle span:not(.active){background:rgba(255,255,255,.08);color:rgba(255,255,255,.4)}
+.progress-wrap{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.6);font-size:10px;font-weight:600}
+.progress-bar{width:100px;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--a),#60a5fa);border-radius:3px;transition:width .4s;width:0%}
+/* HERO */
+.hero{background:linear-gradient(160deg,#0f172a 0%,var(--p) 40%,#1e40af 100%);padding:48px 24px 40px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(37,99,235,.15) 0%,transparent 50%);pointer-events:none}
+.hero h1{font-size:28px;font-weight:800;margin-bottom:4px;position:relative}
+.hero .sub{font-size:15px;color:#93c5fd;font-weight:500;margin-bottom:4px}
+.hero .sub2{font-size:13px;color:#60a5fa;margin-bottom:16px}
+.hero .desc{max-width:720px;margin:0 auto 24px;font-size:13px;color:#94a3b8;line-height:1.7}
+.hero-cards{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;position:relative}
+.hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 18px;min-width:160px;text-align:left;backdrop-filter:blur(8px)}
+.hero-card .label{font-size:10px;color:#60a5fa;text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:4px}
+.hero-card .val{font-size:13px;color:#e2e8f0;font-weight:600}
+/* MAIN */
+.main{max-width:960px;margin:0 auto;padding:0 20px 60px}
+.sec{display:none}
+#s1:checked~.main .s1,#s2:checked~.main .s2,#s3:checked~.main .s3,#s4:checked~.main .s4{display:block}
+/* SEC HEADER */
+.sh{display:flex;align-items:flex-start;gap:16px;padding:32px 0 24px;border-bottom:2px solid #dbeafe;margin-bottom:24px}
+.sh .sn{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--a),#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0}
+.sh .si h2{font-size:20px;color:var(--p);font-weight:700}
+.sh .si p{font-size:13px;color:var(--s);margin-top:2px}
+/* CARDS */
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;margin-bottom:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(135deg,#f8faff,#eef2ff);border-bottom:1px solid #e0e7ff}
+.card-h .left{display:flex;align-items:center;gap:10px}
+.card-h .badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:6px;color:#fff;background:var(--a)}
+.card-h .title{font-size:14px;font-weight:700;color:var(--p)}
+.card-h .stitle{font-size:12px;color:var(--s);font-weight:500}
+.card-h label.chk{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ok);font-weight:600;cursor:pointer}
+.card-h label.chk input{accent-color:var(--ok)}
+.card-b{padding:18px 20px}
+.card-b p{font-size:13px;color:var(--t);margin-bottom:8px}
+.card-b ul,.card-b ol{margin:6px 0 10px 18px;font-size:13px}
+.card-b li{margin-bottom:4px}
+/* CODE BLOCKS */
+.code-wrap{margin:10px 0;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.code-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#1e293b;border-bottom:1px solid rgba(255,255,255,.06)}
+.code-head .label{font-size:11px;color:#60a5fa;font-weight:600}
+.code-head button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#94a3b8;padding:3px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.code-head button:hover{background:rgba(255,255,255,.15);color:#fff}
+.code-block{background:var(--d);color:#e2e8f0;padding:14px 16px;font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;margin:0}
+.kw{color:#7dd3fc}.fn{color:#a5f3fc}.str{color:#86efac}.cm{color:#64748b;font-style:italic}.nm{color:#fbbf24}
+code:not(.code-block):not(pre code){background:#eef2ff;color:#3730a3;padding:1px 5px;border-radius:4px;font-size:12px;font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+/* CALLOUTS */
+.tip{padding:12px 16px;border-radius:0 8px 8px 0;margin:10px 0;font-size:12.5px;border-left:4px solid}
+.tip.info{background:#eff6ff;border-color:var(--a);color:#1e3a5f}
+.tip.ok{background:#f0fdf4;border-color:var(--ok);color:#14532d}
+.tip.warn{background:#fffbeb;border-color:var(--w);color:#78350f}
+.tip.err{background:#fef2f2;border-color:var(--e);color:#7f1d1d}
+/* TABLES */
+.tw{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--p);font-weight:600;padding:8px 12px;background:#f0f4ff;border-bottom:2px solid #c7d2fe}
+td{padding:7px 12px;border-bottom:1px solid #e8ecf2;color:var(--t)}
+tr:hover td{background:#f8faff}
+/* DARK TABLE (modelo) */
+.dk{background:linear-gradient(135deg,var(--d),var(--p));border-radius:12px;padding:20px;margin:14px 0;color:#cbd5e1}
+.dk h3{color:#93c5fd;font-size:14px;margin:14px 0 8px}
+.dk h3:first-child{margin-top:0}
+.dk table th{background:rgba(255,255,255,.08);color:#e0e7ff;border-bottom:2px solid rgba(255,255,255,.12)}
+.dk table td{color:#cbd5e1;border-bottom:1px solid rgba(255,255,255,.05)}
+.dk .code-block{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}
+/* EXAMPLE ITEM */
+.ex-item{background:#f8faff;border:1px solid #dbeafe;border-radius:8px;padding:14px;margin:8px 0}
+.ex-item .ex-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ex-item .ex-h .nb{width:22px;height:22px;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.ex-item .ex-h span{font-size:13px;font-weight:600;color:var(--a)}
+.ex-item p{font-size:12px;color:#475569;margin-bottom:4px}
+/* QUIZ */
+.quiz-q{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.quiz-q h4{font-size:13.5px;color:var(--p);margin-bottom:8px}
+.quiz-q h4 .qn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--a);color:#fff;font-size:10px;font-weight:700;margin-right:8px}
+.quiz-q .opts{margin:6px 0}
+.quiz-q .opts label{display:block;cursor:pointer;padding:8px 12px;margin:4px 0;border-radius:6px;font-size:12.5px;border:1px solid var(--b);transition:all .15s;color:var(--t);display:flex;align-items:center;gap:8px}
+.quiz-q .opts label:hover{background:#f0f4ff;border-color:#93c5fd}
+.quiz-q .opts input[type="radio"]{accent-color:var(--a)}
+.quiz-q .opts label.correct{background:#f0fdf4;border-color:#86efac;color:#14532d}
+.quiz-q .opts label.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.quiz-q .explain{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.quiz-btns{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap}
+.quiz-btns button{padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-grade{background:var(--a);color:#fff}.btn-grade:hover{background:#1d4ed8}
+.btn-reset{background:var(--b);color:var(--t)}.btn-reset:hover{background:#cbd5e1}
+.quiz-result{padding:16px;border-radius:10px;font-size:14px;font-weight:600;text-align:center;margin:12px 0;display:none}
+/* FOOTER */
+footer{background:linear-gradient(135deg,var(--d),var(--p));color:#fff;padding:24px;margin-top:0}
+.foot-inner{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.foot-inner .left b{font-size:14px;display:block}.foot-inner .left span{font-size:11px;opacity:.6}
+.foot-inner .right{text-align:right;font-size:12px;opacity:.7}
+/* RESPONSIVE */
+@media(max-width:768px){.nav-top{flex-direction:column;gap:8px;padding:8px 12px}.hero{padding:32px 16px 28px}.hero h1{font-size:22px}.hero-cards{flex-direction:column;align-items:center}.card-b{padding:14px}.sh{padding:20px 0 16px}.main{padding:0 12px 40px}.foot-inner{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+
+<input type="radio" name="sec" id="s1" checked>
+<input type="radio" name="sec" id="s2">
+<input type="radio" name="sec" id="s3">
+<input type="radio" name="sec" id="s4">
+
+<!-- ===== NAV ===== -->
+<div class="nav">
+<div class="nav-top">
+<div class="nav-logo"><span class="icon">📊</span><div class="text"><b>DAX</b><span>Exploración · Power BI</span></div></div>
+<div class="nav-tabs">
+<label for="s1"><span class="num">1</span>Modelo</label>
+<label for="s2"><span class="num">2</span>Columnas</label>
+<label for="s3"><span class="num">3</span>Medidas</label>
+<label for="s4"><span class="num">4</span>Quiz</label>
+</div>
+<div class="nav-tools">
+<div class="sep-toggle">Separador DAX: <span class="active" onclick="setSep(',')" id="sepC">,</span> <span onclick="setSep(';')" id="sepS">;</span></div>
+<div class="progress-wrap"><span id="progTxt">0%</span><div class="progress-bar"><div class="progress-fill" id="progBar"></div></div></div>
+</div>
+</div>
+</div>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+<h1>Exploración DAX · AdventureWorks</h1>
+<p class="sub">Power BI Desktop</p>
+<p class="sub2">Columnas Calculadas, Medidas y Cuestionario Interactivo</p>
+<p class="desc">Guía completa de exploración del modelo estrella AdventureWorks_DAX_Practica.xlsx con 18 columnas calculadas, 32 medidas y un cuestionario de 15 preguntas para verificar el dominio de los fundamentos de DAX.</p>
+<div class="hero-cards">
+<div class="hero-card"><div class="label">Archivo y Modelo</div><div class="val">AdventureWorks_DAX_Practica.xlsx · 5 tablas</div></div>
+<div class="hero-card"><div class="label">Contenido</div><div class="val">18 columnas · 32 medidas · 15 preguntas</div></div>
+<div class="hero-card"><div class="label">Nivel y Alcance</div><div class="val">Inicial–Intermedio · Con CALCULATE e iteradoras</div></div>
+<div class="hero-card"><div class="label">Docente / Contacto</div><div class="val">Dr. Víctor Cruz · victor.cruz@anahuac.mx</div></div>
+</div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+<!-- ============================================================ -->
+<!-- SECTION 1: MODELO -->
+<!-- ============================================================ -->
+<section class="sec s1">
+<div class="sh"><div class="sn">1</div><div class="si"><h2>Modelo de Datos — Esquema Estrella</h2><p>Estructura de AdventureWorks_DAX_Practica.xlsx: 5 tablas, relaciones N:1 y diccionario de datos.</p></div></div>
+
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">📂</span><span class="title">Esquema General del Modelo</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Revisado</label></div>
+<div class="card-b">
+<div class="dk">
+<h3>Tablas del Modelo</h3>
+<div class="tw"><table>
+<tr><th>Tabla</th><th>Tipo</th><th>Filas</th><th>Columnas principales</th></tr>
+<tr><td><b>FactSales</b></td><td>Hechos</td><td>56,046</td><td>OrderDate · ProductKey · CustomerKey · TerritoryKey · OrderQuantity · UnitPrice · UnitCost · SalesAmount · TotalCost</td></tr>
+<tr><td><b>DimProduct</b></td><td>Dimensión</td><td>130</td><td>ProductKey · ProductName · ProductCategory · ProductSubcategory · ProductColor · ProductSize · UnitPrice · UnitCost</td></tr>
+<tr><td><b>DimCustomer</b></td><td>Dimensión</td><td>17,416</td><td>CustomerKey · FullName · Gender · BirthDate · AnnualIncome · Occupation · Education · TotalChildren</td></tr>
+<tr><td><b>DimDate</b></td><td>Dimensión</td><td>1,096</td><td>Date · Year · Quarter · MonthName · DayName · IsWeekend · FiscalYear · FiscalQuarter</td></tr>
+<tr><td><b>DimTerritory</b></td><td>Dimensión</td><td>10</td><td>TerritoryKey · Region · Country · Continent</td></tr>
+</table></div>
+<h3>Relaciones (N : 1)</h3>
+<div class="code-block" style="font-size:13px;line-height:2;color:#93c5fd">FactSales[ProductKey]   →  DimProduct[ProductKey]
+FactSales[CustomerKey]  →  DimCustomer[CustomerKey]
+FactSales[TerritoryKey] →  DimTerritory[TerritoryKey]
+FactSales[OrderDate]    →  DimDate[Date]</div>
+</div>
+</div></div>
+
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">📦</span><span class="title">DimProduct — Categorías y Precios</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Revisado</label></div>
+<div class="card-b">
+<div class="tw"><table>
+<tr><th>Categoría</th><th>Subcategorías</th><th>Rango de precio</th></tr>
+<tr><td><b>Bikes</b></td><td>Road Bikes · Mountain Bikes · Touring Bikes</td><td>$742 – $3,578</td></tr>
+<tr><td><b>Accessories</b></td><td>Tires and Tubes · Helmets</td><td>$3.49 – $34.99</td></tr>
+<tr><td><b>Clothing</b></td><td>Jerseys · Shorts · Gloves</td><td>$24.49 – $89.99</td></tr>
+</table></div>
+</div></div>
+
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">🌍</span><span class="title">DimTerritory — 10 Territorios</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Revisado</label></div>
+<div class="card-b">
+<div class="tw"><table>
+<tr><th>Key</th><th>Region</th><th>Country</th><th>Continent</th></tr>
+<tr><td>1–5</td><td>Northwest · Northeast · Central · Southwest · Southeast</td><td>United States</td><td>North America</td></tr>
+<tr><td>6</td><td>Canada</td><td>Canada</td><td>North America</td></tr>
+<tr><td>7</td><td>France</td><td>France</td><td>Europe</td></tr>
+<tr><td>8</td><td>Germany</td><td>Germany</td><td>Europe</td></tr>
+<tr><td>9</td><td>Australia</td><td>Australia</td><td>Pacific</td></tr>
+<tr><td>10</td><td>United Kingdom</td><td>United Kingdom</td><td>Europe</td></tr>
+</table></div>
+</div></div>
+
+<div class="tip info">💡 <b>Importar en Power BI:</b> Obtener datos → Excel → seleccionar las 5 hojas → en vista Modelo crear las 4 relaciones indicadas.</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: COLUMNAS CALCULADAS -->
+<!-- ============================================================ -->
+<section class="sec s2">
+<div class="sh"><div class="sn">2</div><div class="si"><h2>Columnas Calculadas (Clasificación Fila por Fila)</h2><p>18 columnas con contexto de fila: IF, SWITCH, DIVIDE, RELATED, DATEDIFF, LEFT, aritmética y concatenación.</p></div></div>
+
+<div class="tip warn">⚠️ <b>Recuerde:</b> Las columnas calculadas se evalúan con contexto de fila al actualizar datos. Ocupan RAM. Ideales para slicers y ejes.</div>
+
+<!-- DimProduct -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">A1–A5</span><span class="title">Columnas en DimProduct</span><span class="stitle">&nbsp;· 5 columnas</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">1</span><span>Rango de Precio (SWITCH)</span></div>
+<p>Clasifica productos: ≥$1,000 → "Premium", ≥$100 → "Medio", resto → "Económico".</p>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Rango Precio</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Rango Precio =
+SWITCH(
+    TRUE(),
+    DimProduct[UnitPrice] >= 1000, "Premium",
+    DimProduct[UnitPrice] >= 100,  "Medio",
+    "Económico"
+)</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">2</span><span>Margen Unitario</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Margen Unitario</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Margen Unitario = DimProduct[UnitPrice] - DimProduct[UnitCost]</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">3</span><span>% Margen Unitario (DIVIDE)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: % Margen Unit</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">% Margen Unit =
+DIVIDE(
+    DimProduct[UnitPrice] - DimProduct[UnitCost],
+    DimProduct[UnitPrice]
+)</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">4</span><span>Es Bicicleta (IF)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Es Bicicleta</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Es Bicicleta =
+IF( DimProduct[ProductCategory] = "Bikes", "Sí", "No" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">5</span><span>Producto Completo (concatenación)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Producto Completo</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Producto Completo =
+DimProduct[ProductName] & " (" & DimProduct[ProductColor] & ")"</div></div></div>
+
+</div></div>
+
+<!-- DimCustomer -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">A6–A10</span><span class="title">Columnas en DimCustomer</span><span class="stitle">&nbsp;· 5 columnas</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">6</span><span>Edad (DATEDIFF)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Edad</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Edad =
+DATEDIFF( DimCustomer[BirthDate], TODAY(), YEAR )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">7</span><span>Generación (VAR + SWITCH)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Generación</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Generación =
+VAR Año = YEAR( DimCustomer[BirthDate] )
+RETURN
+SWITCH(
+    TRUE(),
+    Año >= 1997, "Gen Z",
+    Año >= 1981, "Millennial",
+    Año >= 1965, "Gen X",
+    "Baby Boomer"
+)</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">8</span><span>Segmento de Ingreso</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Segmento Ingreso</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Segmento Ingreso =
+SWITCH(
+    TRUE(),
+    DimCustomer[AnnualIncome] >= 100000, "Alto",
+    DimCustomer[AnnualIncome] >= 50000,  "Medio",
+    "Bajo"
+)</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">9</span><span>Tiene Hijos (IF)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Tiene Hijos</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Tiene Hijos =
+IF( DimCustomer[TotalChildren] > 0, "Sí", "No" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">10</span><span>Nombre Corto (LEFT)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Nombre Corto</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Nombre Corto =
+LEFT( DimCustomer[FirstName], 1 ) & ". " & DimCustomer[LastName]</div></div></div>
+
+</div></div>
+
+<!-- FactSales -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">A11–A15</span><span class="title">Columnas en FactSales</span><span class="stitle">&nbsp;· 5 columnas</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">11</span><span>Categoría del Producto (RELATED)</span></div>
+<p><code>RELATED()</code> navega de N (FactSales) a 1 (DimProduct) por ProductKey.</p>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Categoría</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Categoría = RELATED( DimProduct[ProductCategory] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">12</span><span>País de Venta (RELATED)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: País Venta</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">País Venta = RELATED( DimTerritory[Country] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">13</span><span>Continente (RELATED)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Continente</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Continente = RELATED( DimTerritory[Continent] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">14</span><span>Margen por Línea</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Margen Línea</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Margen Línea = FactSales[SalesAmount] - FactSales[TotalCost]</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">15</span><span>Rango de Venta (SWITCH)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Rango Venta</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Rango Venta =
+SWITCH(
+    TRUE(),
+    FactSales[SalesAmount] >= 5000, "Alta",
+    FactSales[SalesAmount] >= 1000, "Media",
+    FactSales[SalesAmount] >= 100,  "Baja",
+    "Micro"
+)</div></div></div>
+
+</div></div>
+
+<!-- DimDate -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">A16–A18</span><span class="title">Columnas en DimDate</span><span class="stitle">&nbsp;· 3 columnas</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">16</span><span>Trimestre-Año</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Trimestre Año</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Trimestre Año = DimDate[Quarter] & " " & DimDate[Year]</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">17</span><span>Tipo de Día (IF)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Tipo Día</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Tipo Día =
+IF( DimDate[IsWeekend] = 1, "Fin de semana", "Laborable" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">18</span><span>Semestre</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Columna: Semestre</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Semestre =
+IF( DimDate[MonthNumber] <= 6, "S1", "S2" )</div></div></div>
+
+</div></div>
+
+<div class="tip ok">✅ <b>18 columnas calculadas completadas</b> — IF, SWITCH, DIVIDE, RELATED, DATEDIFF, YEAR, LEFT, aritmética y concatenación de texto.</div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: MEDIDAS -->
+<!-- ============================================================ -->
+<section class="sec s3">
+<div class="sh"><div class="sn">3</div><div class="si"><h2>Medidas Calculadas (Dinámicas con Contexto de Filtro)</h2><p>32 medidas: agregación, CALCULATE, ALL, VAR, iteradoras, RELATEDTABLE e inteligencia de tiempo.</p></div></div>
+
+<div class="tip warn">⚠️ <b>Recuerde:</b> Las medidas se evalúan con contexto de filtro en tiempo de consulta. No ocupan RAM. Son el recurso principal para gráficos e indicadores.</div>
+
+<!-- BÁSICAS -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">B1–B9</span><span class="title">Medidas Básicas — Agregación</span><span class="stitle">&nbsp;· SUM, COUNTROWS, DISTINCTCOUNT, DIVIDE</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">1</span><span>Total Ventas (SUM)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Total Ventas</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Total Ventas = SUM( FactSales[SalesAmount] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">2</span><span>Total Costo</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Total Costo</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Total Costo = SUM( FactSales[TotalCost] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">3</span><span>Margen Bruto</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Margen Bruto</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Margen Bruto = [Total Ventas] - [Total Costo]</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">4</span><span>% Margen (DIVIDE)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: % Margen</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">% Margen = DIVIDE( [Margen Bruto], [Total Ventas] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">5</span><span>Cantidad Total</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Cantidad Total</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Cantidad Total = SUM( FactSales[OrderQuantity] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">6</span><span>Num Transacciones (COUNTROWS)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Num Transacciones</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Num Transacciones = COUNTROWS( FactSales )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">7</span><span>Ticket Promedio</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ticket Promedio</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ticket Promedio = DIVIDE( [Total Ventas], [Num Transacciones] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">8</span><span>Clientes Únicos (DISTINCTCOUNT)</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Clientes Únicos</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Clientes Únicos = DISTINCTCOUNT( FactSales[CustomerKey] )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">9</span><span>Productos Vendidos</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Productos Vendidos</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Productos Vendidos = DISTINCTCOUNT( FactSales[ProductKey] )</div></div></div>
+
+</div></div>
+
+<!-- CALCULATE -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">B10–B17</span><span class="title">Medidas con CALCULATE</span><span class="stitle">&nbsp;· Modificar contexto de filtro</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+<div class="tip info">📌 <code>CALCULATE()</code> modifica el contexto de filtro: agrega, reemplaza o elimina filtros antes de evaluar la expresión.</div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">10</span><span>Ventas Bikes</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Bikes</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Bikes =
+CALCULATE( [Total Ventas], DimProduct[ProductCategory] = "Bikes" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">11</span><span>Ventas Accessories</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Accessories</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Accessories =
+CALCULATE( [Total Ventas], DimProduct[ProductCategory] = "Accessories" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">12</span><span>Ventas Clothing</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Clothing</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Clothing =
+CALCULATE( [Total Ventas], DimProduct[ProductCategory] = "Clothing" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">13</span><span>Ventas Europa</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Europa</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Europa =
+CALCULATE( [Total Ventas], DimTerritory[Continent] = "Europe" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">14</span><span>Ventas North America</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas NA</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas NA =
+CALCULATE( [Total Ventas], DimTerritory[Continent] = "North America" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">15</span><span>Ventas Australia</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Australia</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Australia =
+CALCULATE( [Total Ventas], DimTerritory[Country] = "Australia" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">16</span><span>Ventas Road Bikes</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Road Bikes</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Road Bikes =
+CALCULATE( [Total Ventas], DimProduct[ProductSubcategory] = "Road Bikes" )</div></div></div>
+
+<div class="ex-item"><div class="ex-h"><span class="nb">17</span><span>Ventas Ingreso Alto</span></div>
+<div class="code-wrap"><div class="code-head"><span class="label">DAX · Medida: Ventas Income Alto</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="code-block dax">Ventas Income Alto =
+CALCULATE( [Total Ventas], DimCustomer[AnnualIncome] >= 100000 )</div></div></div>
+
+</div></div>
+
+<!-- ALL y % -->
+<div class="card">
+<div class="card-h"><div class="left"><span class="badge">B18–B20</span><span class="title">Medidas con ALL — Porcentajes</span></div><label class="chk"><input type="checkbox" class="prog-chk"> Completado</label></div>
+<div class="card-b">
+
+<div class="ex-item"><div class="ex-h"><span class="nb">18</span><span>Total General (ignora filtros de
