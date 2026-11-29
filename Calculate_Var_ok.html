@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CALCULATE y Variables DAX · Profesor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#1e3a5f;--a:#2563eb;--bg:#f1f5f9;--c:#fff;--t:#334155;--s:#64748b;--b:#e2e8f0;--ok:#22c55e;--w:#f59e0b;--d:#0f172a}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+code,pre,.cb{font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+input[name="sec"]{display:none}
+.nav{position:sticky;top:0;z-index:200;background:linear-gradient(135deg,#0f172a,var(--p));box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.nt{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;flex-wrap:wrap;gap:6px}
+.nl{display:flex;align-items:center;gap:8px}.nl .ic{font-size:18px}
+.nl .tx{color:#fff}.nl .tx b{font-size:14px;display:block}.nl .tx span{font-size:10px;opacity:.6}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs label{cursor:pointer;color:rgba(255,255,255,.5);font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;transition:.2s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tabs label:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs label .n{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700}
+#s1:checked~.nav .tabs label[for="s1"],#s2:checked~.nav .tabs label[for="s2"],#s3:checked~.nav .tabs label[for="s3"],#s4:checked~.nav .tabs label[for="s4"],#s5:checked~.nav .tabs label[for="s5"]{color:#fff;background:rgba(255,255,255,.15)}
+#s1:checked~.nav .tabs label[for="s1"] .n,#s2:checked~.nav .tabs label[for="s2"] .n,#s3:checked~.nav .tabs label[for="s3"] .n,#s4:checked~.nav .tabs label[for="s4"] .n,#s5:checked~.nav .tabs label[for="s5"] .n{background:var(--a);color:#fff}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sept{display:flex;align-items:center;gap:4px;color:rgba(255,255,255,.6);font-size:10px}
+.sept span{font-weight:700;padding:2px 6px;border-radius:4px;cursor:pointer;font-family:monospace;font-size:12px}
+.sept span.on{background:var(--a);color:#fff}.sept span:not(.on){background:rgba(255,255,255,.08);color:rgba(255,255,255,.4)}
+.pw{display:flex;align-items:center;gap:5px;color:rgba(255,255,255,.6);font-size:9px;font-weight:600}
+.pb2{width:70px;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.pf2{height:100%;background:linear-gradient(90deg,var(--a),#60a5fa);border-radius:3px;transition:width .4s}
+.bp{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;padding:5px 14px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
+.hero{background:linear-gradient(160deg,#0f172a,var(--p) 40%,#1e40af);padding:34px 20px 26px;text-align:center;color:#fff}
+.hero h1{font-size:22px;font-weight:800;margin-bottom:2px}
+.hero .sb{font-size:13px;color:#93c5fd}.hero .sb2{font-size:11px;color:#60a5fa;margin-bottom:10px}
+.hero .ds{max-width:680px;margin:0 auto 14px;font-size:11px;color:#94a3b8;line-height:1.7}
+.hc{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hci{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;min-width:130px;text-align:left}
+.hci .lb{font-size:8px;color:#60a5fa;text-transform:uppercase;font-weight:700}.hci .vl{font-size:10px;color:#e2e8f0;font-weight:600}
+.mn{max-width:940px;margin:0 auto;padding:0 14px 40px}
+.sc{display:none}
+#s1:checked~.mn .s1,#s2:checked~.mn .s2,#s3:checked~.mn .s3,#s4:checked~.mn .s4,#s5:checked~.mn .s5{display:block}
+.sh{display:flex;align-items:flex-start;gap:10px;padding:20px 0 14px;border-bottom:2px solid #dbeafe;margin-bottom:14px}
+.sh .sn{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--a),#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0}
+.sh .si h2{font-size:15px;color:var(--p)}.sh .si p{font-size:10px;color:var(--s)}
+.card{background:var(--c);border:1px solid var(--b);border-radius:9px;margin-bottom:12px;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:linear-gradient(135deg,#f8faff,#eef2ff);border-bottom:1px solid #e0e7ff;flex-wrap:wrap;gap:4px}
+.card-h .left{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.card-h .badge{font-size:8px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff;background:var(--a)}
+.card-h .title{font-size:11px;font-weight:700;color:var(--p)}
+.card-h label.ck{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--ok);font-weight:600;cursor:pointer}
+.card-h label.ck input{accent-color:var(--ok)}
+.card-b{padding:10px 14px}
+.card-b p{font-size:11px;margin-bottom:4px}
+.cw{margin:5px 0;border-radius:6px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:#1e293b}
+.ch .lb{font-size:8px;color:#60a5fa;font-weight:600}
+.ch button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#94a3b8;padding:2px 7px;border-radius:3px;font-size:8px;font-weight:600;cursor:pointer}
+.ch button:hover{color:#fff}
+.cb{background:var(--d);color:#e2e8f0;padding:8px 10px;font-size:11px;line-height:1.6;overflow-x:auto;white-space:pre;margin:0}
+code:not(.cb){background:#eef2ff;color:#3730a3;padding:1px 3px;border-radius:3px;font-size:10px}
+.tip{padding:7px 10px;border-radius:0 6px 6px 0;margin:5px 0;font-size:10px;border-left:3px solid}
+.tip.i{background:#eff6ff;border-color:var(--a);color:#1e3a5f}
+.tip.ok{background:#f0fdf4;border-color:var(--ok);color:#14532d}
+.tip.w{background:#fffbeb;border-color:var(--w);color:#78350f}
+.ei{background:#f8faff;border:1px solid #dbeafe;border-radius:6px;padding:8px;margin:5px 0}
+.ei .eh{display:flex;align-items:center;gap:5px;margin-bottom:2px}
+.ei .eh .nb{width:16px;height:16px;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;flex-shrink:0}
+.ei .eh span{font-size:10px;font-weight:600;color:var(--a)}
+.ei p{font-size:10px;color:#475569;margin-bottom:2px}
+.ei .q{font-size:10.5px;color:var(--p);font-weight:600;font-style:italic;margin-bottom:3px;padding-left:4px;border-left:3px solid var(--a)}
+.tw{overflow-x:auto;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th{text-align:left;color:var(--p);font-weight:600;padding:5px 7px;background:#f0f4ff;border-bottom:2px solid #c7d2fe}
+td{padding:4px 7px;border-bottom:1px solid #e8ecf2}
+.concept{background:linear-gradient(135deg,#eef2ff,#dbeafe);border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin:8px 0}
+.concept h3{font-size:12px;color:var(--p);margin-bottom:4px}
+.concept p{font-size:10.5px;margin-bottom:3px}
+.concept .syntax{background:var(--d);color:#e2e8f0;padding:6px 8px;border-radius:5px;font-family:'Cascadia Code',monospace;font-size:10.5px;line-height:1.5;margin:3px 0;white-space:pre;overflow-x:auto}
+.dk{background:linear-gradient(135deg,var(--d),var(--p));border-radius:8px;padding:12px;margin:8px 0;color:#cbd5e1}
+.dk h3{color:#93c5fd;font-size:11px;margin:6px 0 3px}.dk h3:first-child{margin-top:0}
+.dk table th{background:rgba(255,255,255,.08);color:#e0e7ff;border-bottom:2px solid rgba(255,255,255,.12)}
+.dk table td{color:#cbd5e1;border-bottom:1px solid rgba(255,255,255,.05)}
+.qq{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.qq h4{font-size:11px;color:var(--p);margin-bottom:4px}
+.qq h4 .qn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--a);color:#fff;font-size:8px;font-weight:700;margin-right:4px}
+.qq .opts label{display:flex;align-items:center;gap:5px;cursor:pointer;padding:4px 7px;margin:2px 0;border-radius:4px;font-size:10px;border:1px solid var(--b)}
+.qq .opts label:hover{background:#f0f4ff}
+.qq .opts input[type="radio"]{accent-color:var(--a)}
+.qbtns{display:flex;gap:8px;margin:10px 0}
+.qbtns button{padding:6px 14px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;border:none}
+.btn-g{background:var(--a);color:#fff}.btn-r{background:var(--b);color:var(--t)}
+#qRes{padding:10px;border-radius:8px;font-size:12px;font-weight:600;text-align:center;margin:8px 0;display:none}
+footer{background:linear-gradient(135deg,var(--d),var(--p));color:#fff;padding:14px 18px}
+.fi{max-width:940px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.fi .l b{font-size:11px;display:block}.fi .l span{font-size:8px;opacity:.6}
+.fi .r{text-align:right;font-size:9px;opacity:.7}
+#presO{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#0f172a;z-index:999;flex-direction:column}
+#presO.active{display:flex}
+.prt{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.1)}
+.prt span{color:#93c5fd;font-size:11px;font-weight:600}
+.prt button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:4px 10px;border-radius:5px;font-size:9px;cursor:pointer}
+.prb{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.prb .slide{display:none;background:var(--c);border-radius:10px;max-width:800px;width:100%;padding:20px;box-shadow:0 8px 40px rgba(0,0,0,.4);max-height:78vh;overflow-y:auto;color:var(--t)}
+.prb .slide.act{display:block}
+.prb .slide h3{font-size:16px;color:var(--p);margin-bottom:5px}
+.prb .slide p{font-size:11.5px;margin-bottom:4px}
+.prb .slide .scb{background:var(--d);color:#e2e8f0;padding:8px 10px;border-radius:6px;font-family:'Cascadia Code',monospace;font-size:12px;line-height:1.6;margin:6px 0;white-space:pre;overflow-x:auto}
+.prb .slide ul{margin:4px 0 6px 16px;font-size:11.5px}
+.prn{display:flex;justify-content:center;gap:8px;padding:10px;align-items:center}
+.prn button{background:var(--a);color:#fff;border:none;padding:6px 16px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer}
+.prn button:disabled{opacity:.3;cursor:default}
+.prn .cnt{color:#94a3b8;font-size:10px;margin:0 8px}
+@media(max-width:768px){.nt{flex-direction:column;padding:6px 8px}.hero{padding:20px 10px 16px}.hero h1{font-size:18px}.hc{flex-direction:column;align-items:center}.mn{padding:0 6px 30px}}
+</style>
+</head>
+<body>
+
+<input type="radio" name="sec" id="s1" checked><input type="radio" name="sec" id="s2"><input type="radio" name="sec" id="s3"><input type="radio" name="sec" id="s4"><input type="radio" name="sec" id="s5">
+
+<div class="nav"><div class="nt">
+<div class="nl"><span class="ic">⚡</span><div class="tx"><b>CALCULATE &amp; Variables DAX</b><span>Versión Profesor · Power BI</span></div></div>
+<div class="tabs">
+<label for="s1"><span class="n">1</span>Conceptos</label>
+<label for="s2"><span class="n">2</span>CALCULATE</label>
+<label for="s3"><span class="n">3</span>Variables</label>
+<label for="s4"><span class="n">4</span>Quiz</label>
+<label for="s5"><span class="n">5</span>Rúbrica</label>
+</div>
+<div class="tools">
+<div class="sept">Sep: <span class="on" id="sepC" onclick="setSep(',')">,</span><span id="sepS" onclick="setSep(';')">;</span></div>
+<div class="pw"><span id="pT">0%</span><div class="pb2"><div class="pf2" id="pB" style="width:0%"></div></div></div>
+<button class="bp" onclick="startPres()">▶ Presentar</button>
+</div>
+</div></div>
+
+<div class="hero">
+<h1>CALCULATE y Variables en DAX</h1>
+<p class="sb">Power BI Desktop · AdventureWorks</p>
+<p class="sb2">La función más poderosa de DAX + el patrón para código limpio</p>
+<p class="ds">CALCULATE modifica el contexto de filtro. Las variables (VAR...RETURN) mejoran legibilidad y eficiencia. Juntos forman el núcleo de cualquier modelo DAX profesional.</p>
+<div class="hc">
+<div class="hci"><div class="lb">Archivo</div><div class="vl">AdventureWorks_DAX_Practica.xlsx</div></div>
+<div class="hci"><div class="lb">Contenido</div><div class="vl">12 CALCULATE · 8 VAR · 8 Quiz</div></div>
+<div class="hci"><div class="lb">Docente</div><div class="vl">Dr. Víctor Cruz · Anáhuac</div></div>
+</div>
+</div>
+
+<div class="mn">
+
+<!-- TAB 1 -->
+<section class="sc s1">
+<div class="sh"><div class="sn">1</div><div class="si"><h2>Marco Conceptual</h2><p>Teoría de CALCULATE y Variables.</p></div></div>
+<div class="tip i">📋 <b>Prerequisito:</b> Medidas base: <code>[Total Ventas]</code>, <code>[Total Costo]</code>, <code>[Margen Bruto]</code>, <code>[% Margen]</code>, <code>[Num Transacciones]</code>, <code>[Clientes Únicos]</code>.</div>
+<div class="concept"><h3>⚡ ¿Qué es CALCULATE?</h3>
+<p>Modifica el <b>contexto de filtro</b> antes de evaluar una expresión.</p>
+<div class="syntax">CALCULATE( expresión, filtro1, filtro2, ... )</div>
+<p>Múltiples filtros = AND. Filtro booleano <b>reemplaza</b> filtros en esa columna.</p></div>
+<div class="concept"><h3>🧩 Variantes</h3>
+<div class="tw"><table>
+<tr><th>Variante</th><th>Sintaxis</th><th>Efecto</th></tr>
+<tr><td><b>Filtro simple</b></td><td><code>Col = "valor"</code></td><td>Reemplaza filtro en esa columna</td></tr>
+<tr><td><b>Múltiples</b></td><td><code>f1, f2</code></td><td>AND lógico</td></tr>
+<tr><td><b>ALL(tabla)</b></td><td><code>ALL(DimProduct)</code></td><td>Elimina todos los filtros de esa tabla</td></tr>
+<tr><td><b>ALL(col)</b></td><td><code>ALL(Dim[Col])</code></td><td>Elimina filtro solo de esa columna</td></tr>
+<tr><td><b>ALLEXCEPT</b></td><td><code>ALLEXCEPT(T,col)</code></td><td>Elimina todo excepto col indicada</td></tr>
+<tr><td><b>FILTER</b></td><td><code>FILTER(T,cond)</code></td><td>Iterador para condiciones complejas</td></tr>
+<tr><td><b>KEEPFILTERS</b></td><td><code>KEEPFILTERS(c="x")</code></td><td>Intersecta en vez de reemplazar</td></tr>
+</table></div></div>
+<div class="concept"><h3>📦 Variables (VAR...RETURN)</h3>
+<p>Almacenan resultados intermedios. Se evalúan <b>una sola vez</b> en el contexto donde se definen.</p>
+<div class="syntax">VAR Nombre = expresión
+RETURN usa Nombre</div>
+<p>① Legibilidad ② Eficiencia ③ Depuración (cambie RETURN).</p></div>
+<div class="tip w">⚠️ Las variables se evalúan donde se <i>definen</i>, no donde se <i>leen</i>.</div>
+<div class="dk"><h3>Modelo de Referencia</h3>
+<div class="tw"><table>
+<tr><th>Tabla</th><th>Tipo</th><th>Filas</th><th>Columnas clave</th></tr>
+<tr><td>FactSales</td><td>Hechos</td><td>56,046</td><td>OrderDate · ProductKey · CustomerKey · TerritoryKey · OrderQuantity · SalesAmount · TotalCost</td></tr>
+<tr><td>DimProduct</td><td>Dim</td><td>130</td><td>ProductCategory · ProductSubcategory · UnitPrice · UnitCost</td></tr>
+<tr><td>DimCustomer</td><td>Dim</td><td>17,416</td><td>Gender · AnnualIncome · Occupation · TotalChildren</td></tr>
+<tr><td>DimTerritory</td><td>Dim</td><td>10</td><td>Region · Country · Continent</td></tr>
+<tr><td>DimDate</td><td>Dim</td><td>1,096</td><td>Date · Year · Quarter · MonthName · IsWeekend</td></tr>
+</table></div></div>
+</section>
+
+<!-- TAB 2: CALCULATE -->
+<section class="sc s2">
+<div class="sh"><div class="sn">2</div><div class="si"><h2>CALCULATE — 12 Ejercicios</h2><p>Por variante, de básico a avanzado.</p></div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">C1–C3</span><span class="title">Filtro Simple</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip i">📌 <code>CALCULATE( medida, Tabla[Col] = "valor" )</code></div>
+<div class="ei"><div class="eh"><span class="nb">1</span><span>Ventas Bikes</span></div>
+<p class="q">¿Cuánto vendimos en Bikes, sin importar los filtros del usuario?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas Bikes =
+CALCULATE( [Total Ventas], DimProduct[ProductCategory] = "Bikes" )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">2</span><span>Ventas USA</span></div>
+<p class="q">¿Cuál fue el ingreso total en Estados Unidos?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas USA =
+CALCULATE( [Total Ventas], DimTerritory[Country] = "United States" )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">3</span><span>Transacciones 2021</span></div>
+<p class="q">¿Cuántas líneas de venta se registraron en 2021?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Transacciones 2021 =
+CALCULATE( [Num Transacciones], DimDate[Year] = 2021 )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">C4–C6</span><span class="title">Múltiples Filtros (AND)</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip i">📌 <code>CALCULATE( medida, f1, f2 )</code> — AND lógico.</div>
+<div class="ei"><div class="eh"><span class="nb">4</span><span>Mountain Bikes en Europa</span></div>
+<p class="q">¿Cuánto vendimos de Mountain Bikes en Europa?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas MtBike Europa =
+CALCULATE( [Total Ventas],
+    DimProduct[ProductSubcategory] = "Mountain Bikes",
+    DimTerritory[Continent] = "Europe" )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">5</span><span>Clientes Clothing 2022</span></div>
+<p class="q">¿Cuántos clientes distintos compraron ropa en 2022?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Clientes Clothing 2022 =
+CALCULATE( [Clientes Únicos],
+    DimProduct[ProductCategory] = "Clothing",
+    DimDate[Year] = 2022 )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">6</span><span>Margen Accesorios NA</span></div>
+<p class="q">¿Ganancia bruta de accesorios en North America?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Margen Acc NA =
+CALCULATE( [Margen Bruto],
+    DimProduct[ProductCategory] = "Accessories",
+    DimTerritory[Continent] = "North America" )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">C7–C9</span><span class="title">ALL / ALLEXCEPT — Porcentajes</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip i">📌 <code>ALL(tabla)</code> elimina filtros → total. <code>ALLEXCEPT(T,col)</code> conserva solo col.</div>
+<div class="ei"><div class="eh"><span class="nb">7</span><span>% Participación Categoría</span></div>
+<p class="q">¿Qué porcentaje del total representa cada categoría?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">% Participación =
+DIVIDE( [Total Ventas],
+    CALCULATE( [Total Ventas], ALL( DimProduct[ProductCategory] ) ) )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">8</span><span>% Total Global</span></div>
+<p class="q">¿Qué porcentaje del total absoluto es la selección actual?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">% Total Global =
+DIVIDE( [Total Ventas],
+    CALCULATE( [Total Ventas], ALL( FactSales ) ) )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">9</span><span>% País dentro de Continente</span></div>
+<p class="q">¿Qué porcentaje del continente representa cada país?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">% País Continente =
+DIVIDE( [Total Ventas],
+    CALCULATE( [Total Ventas],
+        ALLEXCEPT( DimTerritory, DimTerritory[Continent] ) ) )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">C10–C11</span><span class="title">FILTER — Condiciones complejas</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip i">📌 <code>FILTER(tabla, condición)</code> para rangos o &&.</div>
+<div class="ei"><div class="eh"><span class="nb">10</span><span>Ventas Premium</span></div>
+<p class="q">¿Ventas de productos con precio &gt; $1,000?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas Premium =
+CALCULATE( [Total Ventas],
+    FILTER( DimProduct, DimProduct[UnitPrice] > 1000 ) )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">11</span><span>Clientes Alto Ingreso con Hijos</span></div>
+<p class="q">¿Compras de clientes con ingreso ≥$80K y ≥1 hijo?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas HI Hijos =
+CALCULATE( [Total Ventas],
+    FILTER( DimCustomer,
+        DimCustomer[AnnualIncome] >= 80000
+        && DimCustomer[TotalChildren] >= 1 ) )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">C12</span><span class="title">KEEPFILTERS — Intersectar</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip i">📌 <code>KEEPFILTERS()</code> intersecta con filtros existentes.</div>
+<div class="ei"><div class="eh"><span class="nb">12</span><span>Bikes respetando slicer</span></div>
+<p class="q">¿Bikes sin anular la selección de subcategoría del usuario?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ventas Bikes Keep =
+CALCULATE( [Total Ventas],
+    KEEPFILTERS( DimProduct[ProductCategory] = "Bikes" ) )</div></div>
+<p>Sin KEEPFILTERS: reemplaza → todas Bikes. Con KEEPFILTERS: intersecta → solo subcategoría seleccionada.</p></div>
+</div></div>
+<div class="tip ok">✅ 12 ejercicios CALCULATE completados.</div>
+</section>
+
+<!-- TAB 3: VARIABLES -->
+<section class="sc s3">
+<div class="sh"><div class="sn">3</div><div class="si"><h2>Variables VAR...RETURN — 8 Ejercicios</h2><p>De lo básico a combinaciones con CALCULATE.</p></div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">V1–V3</span><span class="title">Variables Básicas</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="ei"><div class="eh"><span class="nb">1</span><span>Margen % Limpio</span></div>
+<p class="q">¿Porcentaje de margen de forma clara y eficiente?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Margen % Var =
+VAR Ventas = SUM( FactSales[SalesAmount] )
+VAR Costo  = SUM( FactSales[TotalCost] )
+RETURN DIVIDE( Ventas - Costo, Ventas )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">2</span><span>Venta por Cliente</span></div>
+<p class="q">¿Gasto promedio por cliente único?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Venta x Cliente =
+VAR V = [Total Ventas]
+VAR C = [Clientes Únicos]
+RETURN DIVIDE( V, C )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">3</span><span>Semáforo</span></div>
+<p class="q">¿El margen es excelente (≥40%), aceptable (≥25%) o bajo?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Semáforo =
+VAR M = [% Margen]
+RETURN SWITCH( TRUE(),
+    M >= 0.40, "🟢 Excelente",
+    M >= 0.25, "🟡 Aceptable", "🔴 Bajo" )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">V4–V6</span><span class="title">VAR + CALCULATE</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="tip w">⚠️ La variable se evalúa <i>antes</i> de CALCULATE. Clave para "antes vs. después".</div>
+<div class="ei"><div class="eh"><span class="nb">4</span><span>Diferencia vs Global</span></div>
+<p class="q">¿Cuánto difiere la venta actual del promedio global?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Dif vs Global =
+VAR VentaActual = [Total Ventas]
+VAR TotalGlobal = CALCULATE( [Total Ventas], ALL( FactSales ) )
+VAR NumCat = CALCULATE( DISTINCTCOUNT( DimProduct[ProductCategory] ), ALL( DimProduct ) )
+RETURN VentaActual - DIVIDE( TotalGlobal, NumCat )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">5</span><span>Índice Territorio</span></div>
+<p class="q">¿Cuántas veces más vende este territorio vs. promedio?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Índice Territorio =
+VAR VentaT = [Total Ventas]
+VAR Total = CALCULATE( [Total Ventas], ALL( DimTerritory ) )
+VAR N = CALCULATE( COUNTROWS( DimTerritory ), ALL( DimTerritory ) )
+RETURN DIVIDE( VentaT, DIVIDE( Total, N ) )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">6</span><span>YOY %</span></div>
+<p class="q">¿Crecimiento interanual de ventas?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">YOY % =
+VAR Actual = [Total Ventas]
+VAR Anterior = CALCULATE( [Total Ventas], SAMEPERIODLASTYEAR( DimDate[Date] ) )
+RETURN DIVIDE( Actual - Anterior, Anterior )</div></div></div>
+</div></div>
+
+<div class="card"><div class="card-h"><div class="left"><span class="badge">V7–V8</span><span class="title">Patrones Avanzados</span></div><label class="ck"><input type="checkbox" class="pc"> ✓</label></div>
+<div class="card-b">
+<div class="ei"><div class="eh"><span class="nb">7</span><span>Ranking Dinámico</span></div>
+<p class="q">¿El producto está en top 20% o bottom 20%?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">Ranking =
+VAR VP = [Total Ventas]
+VAR Mx = CALCULATE( MAXX( DimProduct, [Total Ventas] ), ALL( DimProduct ) )
+VAR Mn = CALCULATE( MINX( DimProduct, [Total Ventas] ), ALL( DimProduct ) )
+VAR Pct = DIVIDE( VP - Mn, Mx - Mn )
+RETURN SWITCH( TRUE(), Pct >= 0.80, "⭐ Top 20%", Pct <= 0.20, "⚠️ Bottom 20%", "📊 Medio" )</div></div></div>
+<div class="ei"><div class="eh"><span class="nb">8</span><span>KPI Resumen</span></div>
+<p class="q">¿Cómo resumir ventas, margen, clientes y YOY en una medida?</p>
+<div class="cw"><div class="ch"><span class="lb">Medida</span><button onclick="copyDAX(this)">Copiar DAX</button></div>
+<div class="cb dax">KPI Resumen =
+VAR V = [Total Ventas]
+VAR M = [% Margen]
+VAR C = [Clientes Únicos]
+VAR Ant = CALCULATE( [Total Ventas], SAMEPERIODLASTYEAR( DimDate[Date] ) )
+VAR YOY = DIVIDE( V - Ant, Ant )
+RETURN "Ventas: " & FORMAT( V, "$#,##0" ) & " | Margen: " & FORMAT( M, "0.0%" ) & " | YOY: " & FORMAT( YOY, "+0.0%;-0.0%" )</div></div></div>
+</div></div>
+<div class="tip ok">✅ 8 ejercicios con variables completados.</div>
+</section>
+
+<!-- TAB 4: QUIZ -->
+<section class="sc s4">
+<div class="sh"><div class="sn">4</div><div class="si"><h2>Quiz — 8 Preguntas</h2><p>Verificación conceptual.</p></div></div>
+<div class="qq"><h4><span class="qn">1</span> ¿Qué hace CALCULATE?</h4><div class="opts">
+<label><input type="radio" name="q1" value="a"> Crea tabla temporal</label>
+<label><input type="radio" name="q1" value="b"> Modifica el contexto de filtro antes de evaluar</label>
+<label><input type="radio" name="q1" value="c"> Convierte columnas en medidas</label>
+<label><input type="radio" name="q1" value="d"> Itera fila por fila</label></div></div>
+<div class="qq"><h4><span class="qn">2</span> Dos filtros con coma en CALCULATE:</h4><div class="opts">
+<label><input type="radio" name="q2" value="a"> OR lógico</label>
+<label><input type="radio" name="q2" value="b"> AND lógico</label>
+<label><input type="radio" name="q2" value="c"> Se ignora el segundo</label>
+<label><input type="radio" name="q2" value="d"> Depende del orden</label></div></div>
+<div class="qq"><h4><span class="qn">3</span> ALL(DimProduct) vs ALL(DimProduct[Col]):</h4><div class="opts">
+<label><input type="radio" name="q3" value="a"> Son iguales</label>
+<label><input type="radio" name="q3" value="b"> ALL(tabla) elimina TODAS las columnas; ALL(col) solo esa</label>
+<label><input type="radio" name="q3" value="c"> ALL(col) elimina más</label>
+<label><input type="radio" name="q3" value="d"> ALL(tabla) solo con hechos</label></div></div>
+<div class="qq"><h4><span class="qn">4</span> ¿Cuándo FILTER() en vez de filtro simple?</h4><div class="opts">
+<label><input type="radio" name="q4" value="a"> Siempre</label>
+<label><input type="radio" name="q4" value="b"> Con igualdad simple</label>
+<label><input type="radio" name="q4" value="c"> Con comparaciones complejas, rangos o &&</label>
+<label><input type="radio" name="q4" value="d"> Nunca</label></div></div>
+<div class="qq"><h4><span class="qn">5</span> ¿Qué hace KEEPFILTERS?</h4><div class="opts">
+<label><input type="radio" name="q5" value="a"> Elimina filtros</label>
+<label><input type="radio" name="q5" value="b"> Reemplaza filtro</label>
+<label><input type="radio" name="q5" value="c"> Intersecta nuevo con existentes</label>
+<label><input type="radio" name="q5" value="d"> Duplica filtros</label></div></div>
+<div class="qq"><h4><span class="qn">6</span> ¿Cuántas veces se evalúa un VAR?</h4><div class="opts">
+<label><input type="radio" name="q6" value="a"> Cada vez que se referencia</label>
+<label><input type="radio" name="q6" value="b"> Una sola vez, cuando se define</label>
+<label><input type="radio" name="q6" value="c"> Depende de las filas</label>
+<label><input type="radio" name="q6" value="d"> Dos veces</label></div></div>
+<div class="qq"><h4><span class="qn">7</span> VAR x = [Total Ventas] antes de CALCULATE+ALL. ¿Qué vale x?</h4><div class="opts">
+<label><input type="radio" name="q7" value="a"> Valor modificado por CALCULATE</label>
+<label><input type="radio" name="q7" value="b"> Valor original antes de CALCULATE</label>
+<label><input type="radio" name="q7" value="c"> Cero</label>
+<label><input type="radio" name="q7" value="d"> Error</label></div></div>
+<div class="qq"><h4><span class="qn">8</span> Ventaja de VAR para depuración:</h4><div class="opts">
+<label><input type="radio" name="q8" value="a"> Ejecuta paso a paso</label>
+<label><input type="radio" name="q8" value="b"> Cambiar RETURN para inspeccionar cualquier variable</label>
+<label><input type="radio" name="q8" value="c"> Genera logs</label>
+<label><input type="radio" name="q8" value="d"> Muestra tooltips</label></div></div>
+<div class="qbtns"><button class="btn-g" onclick="gradeQuiz()">📊 Calificar</button><button class="btn-r" onclick="resetQuiz()">🔄 Reiniciar</button></div>
+<div id="qRes"></div>
+<div class="tip i">📌 <b>Respuestas:</b> 1-b · 2-b · 3-b · 4-c · 5-c · 6-b · 7-b · 8-b</div>
+</section>
+
+<!-- TAB 5: RÚBRICA -->
+<section class="sc s5">
+<div class="sh"><div class="sn">5</div><div class="si"><h2>Rúbrica — 100 pts</h2><p>Criterios de evaluación.</p></div></div>
+<div class="card"><div class="card-h"><div class="left"><span class="badge">100</span><span class="title">Criterios</span></div></div>
+<div class="card-b"><div class="tw"><table>
+<tr><th>Criterio</th><th>Pts</th><th>Excelente</th><th>Aceptable</th><th>Insuficiente</th></tr>
+<tr><td><b>CALCULATE simple + múltiple</b> (C1–C6)</td><td>25</td><td>6/6</td><td>4–5</td><td>&lt;4</td></tr>
+<tr><td><b>ALL/FILTER/KEEPFILTERS</b> (C7–C12)</td><td>25</td><td>6/6</td><td>4–5</td><td>&lt;4</td></tr>
+<tr><td><b>Variables</b> (V1–V8)</td><td>25</td><td>8/8</td><td>5–7</td><td>&lt;5</td></tr>
+<tr><td><b>Quiz</b></td><td>10</td><td>7–8/8</td><td>5–6</td><td>&lt;5</td></tr>
+<tr><td><b>Dashboard ejecutivo</b></td><td>15</td><td>4+ visuals</td><td>2–3</td><td>Sin dashboard</td></tr>
+</table></div></div></div>
+<div class="tip ok">✅ <b>Entregable:</b> .pbix con medidas + dashboard + captura quiz.</div>
+</section>
+</div>
+
+<footer><div class="fi">
+<div class="l"><b>CALCULATE y Variables DAX · Profesor</b><span>Escuela de Ingeniería · Universidad Anáhuac</span></div>
+<div class="r">Dr. Víctor Cruz</div>
+</div></footer>
+
+<!-- PRESENTACIÓN OVERLAY -->
+<div id="presO">
+<div class="prt"><span>⚡ CALCULATE &amp; Variables — Presentación</span><button onclick="endPres()">✕ Salir</button></div>
+<div class="prb" id="presBody">
+
+<div class="slide"><h3>⚡ CALCULATE — La función más poderosa</h3>
+<p>Modifica el <b>contexto de filtro</b> antes de evaluar.</p>
+<div class="scb">CALCULATE( expresión, filtro1, filtro2, ... )</div>
+<ul><li>Múltiples filtros = AND</li><li>Filtro booleano <b>reemplaza</b> filtros en esa columna</li><li>ALL() elimina · KEEPFILTERS() intersecta</li></ul></div>
+
+<div class="slide"><h3>🎯 C1 · Filtro Simple — Ventas Bikes</h3>
+<p><i>¿Cuánto vendimos en Bikes?</i></p>
+<div class="scb">Ventas Bikes =
+CALCULATE( [Total Ventas],
+    DimProduct[ProductCategory] = "Bikes" )</div>
+<p>El filtro se propaga por la relación a FactSales.</p></div>
+
+<div class="slide"><h3>🎯 C4 · Múltiples Filtros — MtBike + Europa</h3>
+<p><i>¿Mountain Bikes vendidas en Europa?</i></p>
+<div class="scb">Ventas MtBike Europa =
+CALCULATE( [Total Ventas],
+    DimProduct[ProductSubcategory] = "Mountain Bikes",
+    DimTerritory[Continent] = "Europe" )</div>
+<p>Dos filtros con coma = ambos deben cumplirse (AND).</p></div>
+
+<div class="slide"><h3>📊 C7 · ALL — % Participación</h3>
+<p><i>¿Qué % del total es cada categoría?</i></p>
+<div class="scb">% Participación =
+DIVIDE( [Total Ventas],
+    CALCULATE( [Total Ventas],
+        ALL( DimProduct[ProductCategory] ) ) )</div>
+<p>ALL elimina filtro de categoría → denominador = total.</p></div>
+
+<div class="slide"><h3>🔍 C10 · FILTER — Productos Premium</h3>
+<p><i>¿Ventas con precio &gt; $1,000?</i></p>
+<div class="scb">Ventas Premium =
+CALCULATE( [Total Ventas],
+    FILTER( DimProduct,
+        DimProduct[UnitPrice] > 1000 ) )</div>
+<p>FILTER se usa con condiciones que no son igualdad simple.</p></div>
+
+<div class="slide"><h3>🔒 C12 · KEEPFILTERS — Intersectar</h3>
+<p><i>¿Bikes sin anular el slicer?</i></p>
+<div class="scb">Ventas Bikes Keep =
+CALCULATE( [Total Ventas],
+    KEEPFILTERS(
+        DimProduct[ProductCategory] = "Bikes" ) )</div>
+<p><b>Sin:</b> reemplaza → todas Bikes. <b>Con:</b> intersecta → solo subcategoría del slicer.</p></div>
+
+<div class="slide"><h3>📦 Variables VAR...RETURN</h3>
+<p>Se evalúan <b>una sola vez</b> en el contexto donde se definen.</p>
+<div class="scb">VAR Nombre = expresión
+RETURN usa Nombre</div>
+<ul><li>Legibilidad · Eficiencia · Depuración</li><li>⚠️ Contexto: donde se <i>definen</i>, no donde se <i>leen</i></li></ul></div>
+
+<div class="slide"><h3>📦 V1 · Margen % con Variables</h3>
+<p><i>¿Margen limpio y eficiente?</i></p>
+<div class="scb">Margen % Var =
+VAR Ventas = SUM( FactSales[SalesAmount] )
+VAR Costo  = SUM( FactSales[TotalCost] )
+RETURN DIVIDE( Ventas - Costo, Ventas )</div></div>
+
+<div class="slide"><h3>⚡ V6 · VAR + CALCULATE — YOY</h3>
+<p><i>¿Crecimiento interanual?</i></p>
+<div class="scb">YOY % =
+VAR Actual = [Total Ventas]
+VAR Anterior = CALCULATE( [Total Ventas],
+    SAMEPERIODLASTYEAR( DimDate[Date] ) )
+RETURN DIVIDE( Actual - Anterior, Anterior )</div>
+<p>"Actual" = contexto original. "Anterior" = contexto modificado.</p></div>
+
+<div class="slide"><h3>🏆 V8 · KPI Resumen en Texto</h3>
+<div class="scb">KPI Resumen =
+VAR V = [Total Ventas]
+VAR M = [% Margen]
+VAR Ant = CALCULATE( [Total Ventas],
+    SAMEPERIODLASTYEAR( DimDate[Date] ) )
+VAR YOY = DIVIDE( V - Ant, Ant )
+RETURN "Ventas: " & FORMAT( V, "$#,##0" )
+    & " | Margen: " & FORMAT( M, "0.0%" )
+    & " | YOY: " & FORMAT( YOY, "+0.0%;-0.0%" )</div></div>
+
+<div class="slide"><h3>✅ Resumen de la Práctica</h3>
+<table style="width:100%;font-size:12px;border-collapse:collapse;margin:8px 0">
+<tr style="background:#f0f4ff"><th style="padding:6px;text-align:left">Variante</th><th style="padding:6px">Ejercicios</th><th style="padding:6px;text-align:left">Patrón clave</th></tr>
+<tr><td style="padding:5px">Filtro simple</td><td style="padding:5px;text-align:center">C1–C3</td><td style="padding:5px">CALCULATE(medida, Col="valor")</td></tr>
+<tr><td style="padding:5px">Múltiples filtros</td><td style="padding:5px;text-align:center">C4–C6</td><td style="padding:5px">CALCULATE(medida, f1, f2) = AND</td></tr>
+<tr><td style="padding:5px">ALL / ALLEXCEPT</td><td style="padding:5px;text-align:center">C7–C9</td><td style="padding:5px">Porcentajes eliminando filtros</td></tr>
+<tr><td style="padding:5px">FILTER</td><td style="padding:5px;text-align:center">C10–C11</td><td style="padding:5px">Rangos y condiciones complejas</td></tr>
+<tr><td style="padding:5px">KEEPFILTERS</td><td style="padding:5px;text-align:center">C12</td><td style="padding:5px">Intersecta sin reemplazar</td></tr>
+<tr><td style="padding:5px">VAR básicas</td><td style="padding:5px;text-align:center">V1–V3</td><td style="padding:5px">Legibilidad y eficiencia</td></tr>
+<tr><td style="padding:5px">VAR + CALCULATE</td><td style="padding:5px;text-align:center">V4–V8</td><td style="padding:5px">Comparar antes vs. después</td></tr>
+</table></div>
+
+</div>
+<div class="prn">
+<button id="prevBtn" onclick="prevSlide()">◀ Anterior</button>
+<span class="cnt" id="slideNum">1 / 11</span>
+<button id="nextBtn" onclick="nextSlide()">Siguiente ▶</button>
+</div>
+</div>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+// SEPARADOR DAX (respeta comas y punto y coma dentro de comillas, p. ej. "$#,##0" y "+0.0%;-0.0%")
+function replaceOutsideQuotes(str, target, replacement){
+  var out='', inQuote=false;
+  for(var i=0;i<str.length;i++){
+    var ch=str[i];
+    if(ch==='"'){ inQuote=!inQuote; out+=ch; continue; }
+    if(!inQuote && ch===target){
+      out+=replacement;
+      while(i+1<str.length && str[i+1]===' ') i++;
+      if(i+1<str.length && str[i+1]!=='\n' && str[i+1]!=='\r') out+=' ';
+      continue;
+    }
+    out+=ch;
+  }
+  return out;
+}
+
+document.querySelectorAll('.cb.dax, .prb .slide .scb').forEach(function(el){
+  el.dataset.orig = el.textContent;
+});
+
+function setSep(s){
+  var c=document.getElementById('sepC'),v=document.getElementById('sepS');
+  if(s===','){c.className='on';v.className=''}else{c.className='';v.className='on'}
+  document.querySelectorAll('.cb.dax, .prb .slide .scb').forEach(function(el){
+    var orig = el.dataset.orig || el.textContent;
+    el.textContent = (s===';') ? replaceOutsideQuotes(orig, ',', ';') : orig;
+  });
+}
+
+// COPIAR DAX
+function copyDAX(btn){
+  var code=btn.closest('.cw').querySelector('.cb');
+  if(!code)return;
+  var text=code.textContent;
+  var done=function(){
+    btn.textContent='✓ Copiado';
+    setTimeout(function(){btn.textContent='Copiar DAX'},1500);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+      ta.select();document.execCommand('copy');document.body.removeChild(ta);
+      done();
+    });
+  }else{
+    var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    done();
+  }
+}
+
+// PROGRESO
+function updateProgress(){
+  var boxes=document.querySelectorAll('.pc');
+  if(!boxes.length)return;
+  var checked=0;boxes.forEach(function(b){if(b.checked)checked++});
+  var pct=Math.round(checked/boxes.length*100);
+  document.getElementById('pT').textContent=pct+'%';
+  document.getElementById('pB').style.width=pct+'%';
+}
+document.addEventListener('change',function(e){if(e.target.classList.contains('pc'))updateProgress()});
+
+// QUIZ
+var answers={q1:'b',q2:'b',q3:'b',q4:'c',q5:'c',q6:'b',q7:'b',q8:'b'};
+
+function gradeQuiz(){
+  var total=Object.keys(answers).length, score=0;
+  Object.keys(answers).forEach(function(q){
+    var sel=document.querySelector('input[name="'+q+'"]:checked');
+    var labels=document.querySelectorAll('input[name="'+q+'"]');
+    labels.forEach(function(inp){
+      var lbl=inp.closest('label');
+      lbl.style.background='';lbl.style.borderColor='';
+    });
+    if(sel){
+      var lbl=sel.closest('label');
+      if(sel.value===answers[q]){
+        score++;
+        lbl.style.background='#f0fdf4';lbl.style.borderColor='#22c55e';
+      }else{
+        lbl.style.background='#fef2f2';lbl.style.borderColor='#ef4444';
+      }
+    }
+  });
+  var pct=Math.round(score/total*100);
+  var res=document.getElementById('qRes');
+  res.style.display='block';
+  res.style.background=pct>=75?'#f0fdf4':'#fffbeb';
+  res.style.color=pct>=75?'#14532d':'#78350f';
+  res.style.border='1px solid '+(pct>=75?'#22c55e':'#f59e0b');
+  res.textContent='Resultado: '+score+' / '+total+' correctas ('+pct+'%)';
+}
+
+function resetQuiz(){
+  Object.keys(answers).forEach(function(q){
+    document.querySelectorAll('input[name="'+q+'"]').forEach(function(inp){
+      inp.checked=false;
+      var lbl=inp.closest('label');
+      lbl.style.background='';lbl.style.borderColor='';
+    });
+  });
+  var res=document.getElementById('qRes');
+  res.style.display='none';
+  res.textContent='';
+}
+
+// MODO PRESENTACIÓN
+var curSlide=0;
+
+function showSlide(idx){
+  var slides=document.querySelectorAll('#presBody .slide');
+  if(!slides.length)return;
+  curSlide=Math.max(0,Math.min(idx,slides.length-1));
+  slides.forEach(function(sl,i){
+    sl.classList.toggle('act',i===curSlide);
+  });
+  document.getElementById('slideNum').textContent=(curSlide+1)+' / '+slides.length;
+  document.getElementById('prevBtn').disabled=(curSlide===0);
+  document.getElementById('nextBtn').disabled=(curSlide===slides.length-1);
+}
+
+function startPres(){
+  var ov=document.getElementById('presO');
+  ov.classList.add('active');
+  document.body.style.overflow='hidden';
+  showSlide(0);
+}
+
+function endPres(){
+  var ov=document.getElementById('presO');
+  ov.classList.remove('active');
+  document.body.style.overflow='';
+}
+
+function prevSlide(){ showSlide(curSlide-1); }
+function nextSlide(){ showSlide(curSlide+1); }
+
+document.addEventListener('keydown',function(e){
+  var ov=document.getElementById('presO');
+  if(!ov || !ov.classList.contains('active'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); nextSlide(); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prevSlide(); }
+  else if(e.key==='Escape'){ endPres(); }
+  else if(e.key==='Home'){ showSlide(0); }
+  else if(e.key==='End'){
+    var slides=document.querySelectorAll('#presBody .slide');
+    showSlide(slides.length-1);
+  }
+});
+</script>
+</body>
+</html>
