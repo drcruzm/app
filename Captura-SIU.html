@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Captura SIU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#FFF8F0;
+    --bg2:#FFF1E2;
+    --surface:#FFFFFF;
+    --surface2:#FFF6EC;
+    --ink:#1B1E26;
+    --muted:#6B7280;
+    --line:#EADBC8;
+    --accent:#E85A00;
+    --accent-dark:#C24A00;
+    --accent-soft:#FFE8D6;
+    --teal:#0F766E;
+    --teal-soft:#CCFBF1;
+    --amber:#92400E;
+    --amber-soft:#FEF3C7;
+    --red:#B91C1C;
+    --shadow:0 12px 30px rgba(27,30,38,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12100E;
+      --bg2:#1A1510;
+      --surface:#1E1B18;
+      --surface2:#26211C;
+      --ink:#FFF7ED;
+      --muted:#A8A29E;
+      --line:#3A332C;
+      --accent:#FF7A1A;
+      --accent-dark:#FF8A3D;
+      --accent-soft:#431407;
+      --teal:#2DD4BF;
+      --teal-soft:#042F2E;
+      --amber-soft:#451A03;
+      --shadow:0 12px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Public Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  a{color:inherit}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 18px 56px}
+  /* HERO */
+  .hero{padding:28px 0 10px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+  .badge i{width:8px;height:8px;background:#22C55E;border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(34,197,94,.25)}
+  h1{font-family:"Fraunces",serif;font-size:clamp(52px,9vw,92px);line-height:.9;letter-spacing:-.03em;margin:18px 0 14px;font-weight:900}
+  h1 span{color:var(--accent)}
+  .lead{font-size:clamp(18px,2.4vw,22px);line-height:1.45;max-width:720px;color:var(--ink);font-weight:500}
+  .lead strong{color:var(--accent-dark)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:1.5px solid var(--ink);cursor:pointer;transition:.15s;background:var(--surface);color:var(--ink)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:white;box-shadow:0 8px 20px rgba(232,90,0,.28)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-secondary{background:var(--surface);color:var(--ink)}
+  .url-box{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .url-box code{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-all}
+  .url-box span{font-size:13px;color:var(--muted);font-weight:600}
+
+  /* PROMISE STRIP */
+  .promise{margin:22px 0;background:var(--ink);color:#FFF7ED;border-radius:20px;padding:22px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;overflow:hidden;position:relative}
+  @media(max-width:700px){.promise{grid-template-columns:1fr}}
+  .promise h2{margin:0 0 8px;font-size:24px;line-height:1.15}
+  .promise p{margin:0;opacity:.88;font-size:15.5px}
+  .promise-rules{display:grid;gap:10px}
+  .rule{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;font-size:14.5px}
+  .rule b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#FDBA74;margin-bottom:2px}
+
+  /* SECTIONS */
+  section{margin-top:36px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .sec-num{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+  .sec-head h2{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em}
+  .sec-head p{width:100%;margin:4px 0 0;color:var(--muted);font-size:16px;max-width:680px}
+
+  /* NEEDS GRID */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .card-top{display:flex;gap:14px;align-items:flex-start}
+  .icon{width:48px;height:48px;flex:0 0 48px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--surface2);border:1px solid var(--line)}
+  .card h3{margin:2px 0 6px;font-size:18px;line-height:1.2}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .card p strong{color:var(--ink)}
+  .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+  .tag.warn{background:var(--amber-soft);color:var(--amber)}
+  .card.auth{border-color:var(--accent);background:linear-gradient(180deg,var(--surface),var(--surface2))}
+
+  /* STEPS */
+  .steps{display:grid;gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface)}
+  .step{display:grid;grid-template-columns:56px 1fr auto;gap:16px;padding:18px;border-bottom:1px solid var(--line);align-items:start}
+  .step:last-child{border-bottom:none}
+  @media(max-width:600px){.step{grid-template-columns:44px 1fr}.step .pill{grid-column:2}}
+  .n{width:44px;height:44px;border-radius:50%;background:var(--ink);color:white;display:grid;place-items:center;font-weight:800;font-size:18px}
+  .step.gate .n{background:var(--accent)}
+  .step h3{margin:2px 0 4px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:15px;max-width:620px}
+  .step p strong{color:var(--ink)}
+  .pill{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border-radius:999px;white-space:nowrap;background:var(--surface2);border:1px solid var(--line)}
+  .pill.orange{background:var(--accent);color:white;border-color:var(--accent)}
+  .pill.teal{background:var(--teal);color:white;border-color:var(--teal)}
+  .route{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;display:inline-block;max-width:100%;word-break:break-word}
+
+  /* DATA TABLES */
+  .data-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-top:14px}
+  .data-card h3{margin:0 0 4px;font-size:18px}
+  .data-card p.sub{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+  table.data{width:100%;border-collapse:collapse;font-size:14.5px}
+  table.data th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 8px;border-bottom:1px solid var(--line)}
+  table.data td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.data tr:last-child td{border-bottom:none}
+  table.data td.num,table.data th.num{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700}
+  .status{display:inline-block;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+  .status.done{background:var(--teal-soft);color:var(--teal)}
+  .clave{font-family:"JetBrains Mono",monospace;font-weight:700}
+  @media(max-width:640px){
+    table.data{font-size:13.5px}
+    table.data th,table.data td{padding:8px 5px}
+    .hide-sm{display:none}
+  }
+
+  /* PREP TOOL */
+  .tool{background:var(--surface);border:1.5px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .tool-head{background:var(--surface2);padding:18px;border-bottom:1px solid var(--line)}
+  .tool-head h3{margin:0 0 4px;font-size:20px}
+  .tool-head p{margin:0;color:var(--muted);font-size:14.5px}
+  .form{padding:18px;display:grid;gap:14px}
+  .row3{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:12px}
+  @media(max-width:700px){.row3{grid-template-columns:1fr}}
+  label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-family:inherit}
+  textarea{resize:vertical;min-height:96px;font-size:14.5px;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .add-row{display:grid;grid-template-columns:1.6fr .7fr auto;gap:10px;align-items:end}
+  @media(max-width:600px){.add-row{grid-template-columns:1fr 110px}.add-row button{grid-column:1/-1}}
+  .btn-small{padding:11px 16px;border-radius:12px;background:var(--ink);color:white;border:1px solid var(--ink);font-weight:800;cursor:pointer;font-size:15px}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .import-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .import-msg{font-size:14px;font-weight:700;color:var(--teal);display:none}
+  .import-msg.show{display:block}
+  .import-msg.err{color:var(--red)}
+  .dropzone{border:2px dashed var(--accent);background:var(--accent-soft);border-radius:16px;padding:28px 18px;text-align:center;cursor:pointer;transition:.15s}
+  .dropzone:hover,.dropzone.drag{background:var(--surface2)}
+  .dropzone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .dz-icon{font-size:34px;line-height:1}
+  .dz-title{font-size:19px;font-weight:800;margin:8px 0 4px}
+  .dz-sub{margin:0;color:var(--muted);font-size:14.5px}
+  .dz-file{margin:12px 0 0;font-weight:800;color:var(--teal);font-size:15px}
+  .alt-load{border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;background:var(--bg)}
+  .alt-load summary{cursor:pointer;font-weight:700;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td:last-child,th:last-child{text-align:right}
+  .grade{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px}
+  .fail{color:var(--red);font-weight:800}
+  .del{width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px;line-height:1;color:var(--ink)}
+  .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:15px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+  .stat b{display:block;font-size:22px;line-height:1;font-family:"JetBrains Mono",monospace}
+  .stat span{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .tool-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .toast{display:none;background:var(--teal);color:white;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14.5px}
+  .toast.show{display:block}
+
+  /* FORMAT */
+  .format-box{background:#111827;color:#E5E7EB;border-radius:16px;padding:18px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  @media (prefers-color-scheme: dark){.format-box{background:#0B0F19}}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  .note{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--surface)}
+  .note h4{margin:0 0 6px;font-size:16px}
+  .note p,.note li{font-size:14.5px;color:var(--muted)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  .note li{margin:4px 0}
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HERO -->
+  <header class="hero">
+    <span class="badge"><i></i> Universidad Anáhuac Mayab • SIU</span>
+    <h1>Captura<br><span>SIU</span></h1>
+    <p class="lead">El proceso real de captura en SIU, con los nombres exactos de menús, pestañas y componentes — y las dos reglas que siempre voy a respetar: <strong>te aviso si pide Microsoft Authenticator</strong> y <strong>te pido permiso antes de dar Guardar, después de capturar.</strong></p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://siu.anahuacmayab.mx/" target="_blank" rel="noopener">Ir a SIU ↗</a>
+      <a class="btn btn-secondary" href="#prepara">Preparar mi captura ↓</a>
+    </div>
+    <div class="url-box">
+      <code>https://siu.anahuacmayab.mx/</code>
+      <span>Plataforma oficial • Acceso con cuenta @anahuac.mx</span>
+    </div>
+  </header>
+
+  <!-- PROMISE -->
+  <div class="promise">
+    <div>
+      <h2>Nunca doy “Guardar” sin tu “sí”.</h2>
+      <p>Introduzco las calificaciones en el componente, te muestro el resumen completo — materia, NRC, componente y cada puntaje — y espero tu autorización. Solo entonces doy Guardar en SIU. Al final regreso al Libro de calificaciones y verifico que las restantes queden en 0.</p>
+    </div>
+    <div class="promise-rules">
+      <div class="rule"><b>🔐 Candado 1 — Authenticator</b>Si SIU pide verificación, te aviso en el momento para que apruebes en tu celular.</div>
+      <div class="rule"><b>✋ Candado 2 — Permiso para Guardar</b>Después de capturar, te pido permiso explícito antes de dar Guardar.</div>
+    </div>
+  </div>
+
+  <!-- 01 NEEDS -->
+  <section id="necesitas">
+    <div class="sec-head">
+      <span class="sec-num">01</span><h2>Qué necesitas para poder hacerlo</h2>
+      <p>Ten esto listo antes de pedirme la captura. Sin esto, SIU no deja entrar o no se puede cerrar el componente.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="card-top"><div class="icon">✉️</div><div><h3>Cuenta institucional</h3><p>Tu correo <strong>@anahuac.mx</strong> y tu contraseña de la universidad. Es la misma cuenta que usas para el correo y Brightspace / Canvas.</p><span class="tag">Indispensable</span></div></div>
+      </article>
+
+      <article class="card auth">
+        <div class="card-top"><div class="icon">📱</div><div><h3>Microsoft Authenticator en tu celular</h3><p>SIU <strong>te puede pedir verificación</strong> al entrar. Necesitas tener la app instalada, vinculada a tu cuenta y el celular a la mano para <strong>aprobar la notificación o ingresar el código</strong>.</p><span class="tag warn">Te avisaré cuando lo pida</span></div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="icon">📋</div><div><h3>Calificaciones listas, de 0 a 100</h3><p>En SIU el puntaje va <strong>de 0 a 100</strong> (columna Puntaje, “De 100”). Entrégame la lista por materia y componente: <strong>nombre o ID del alumno + puntaje</strong>. De preferencia en <strong>CSV</strong>; Excel también sirve.</p><span class="tag">Tú me las entregas</span></div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="icon">🏷️</div><div><h3>Materia, NRC, componente y periodo</h3><p>Nombre exacto de la materia en SIU, <strong>NRC</strong>, la <strong>clave del componente</strong> (AEF, ASM, ES, PAIF, TAM…) y si está <strong>incluido en Final o en Parcial</strong>. El periodo actual es <strong>202660</strong> (LI Sem Ago-Dic 2026).</p></div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="icon">🕐</div><div><h3>Estar disponible unos minutos</h3><p>Solo para dos momentos cortos: <strong>aprobar el Authenticator</strong> al entrar y <strong>dar el “sí” antes de Guardar</strong>. El resto de la captura lo hago yo.</p></div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><div class="icon">🌐</div><div><h3>Curso en estatus “No iniciado”</h3><p>En el Libro de calificaciones el curso debe aparecer con estatus <strong>“No iniciado”</strong> en el periodo 202660. Si ya está iniciado o completado, te lo digo antes de tocar nada.</p></div></div>
+      </article>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <h4>🔒 Sobre tu contraseña</h4>
+      <p style="margin:0">No la guardes en esta página ni la pegues aquí. Cuando vayamos a entrar a SIU, coordinamos el acceso en ese momento y la verificación siempre pasa por tu Authenticator. Esta página es solo la guía y el preparador — no almacena credenciales ni calificaciones.</p>
+    </div>
+  </section>
+
+  <!-- 02 FLOW -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span><h2>El proceso real en SIU, paso a paso</h2>
+      <p>Así es la ruta exacta dentro de la plataforma, tomada de tus capturas. Los pasos 1 y 6 dependen de ti.</p>
+    </div>
+    <div class="steps">
+      <div class="step gate"><div class="n">1</div><div><h3>Entro a SIU — puede pedir Authenticator</h3><p>Inicio sesión en <strong>siu.anahuacmayab.mx</strong> con tu cuenta @anahuac.mx. Si aparece la verificación de Microsoft, te aviso de inmediato: <em>“SIU pide Authenticator, aprueba en tu celular”</em> y espero tu aprobación.</p></div><span class="pill orange">📱 Tu aprobación</span></div>
+
+      <div class="step"><div class="n">2</div><div><h3>Entro a Registro de Calificaciones</h3><p>Desde <strong>Inicio</strong>: pestaña <strong>Servicios al Docente y al Tutor</strong> → <strong>Bloque Académico</strong> → en <strong>Programas Magisteriales</strong>, <strong>Registro de Calificaciones</strong> (junto a “Lista de Cursos por Profesor” y “Registro de Criterios de Evaluación”).</p><span class="route">Inicio › Servicios al Docente y al Tutor › Bloque Académico › Registro de Calificaciones</span></div><span class="pill">Ruta exacta</span></div>
+
+      <div class="step"><div class="n">3</div><div><h3>Libro de calificaciones: verifico periodo y elijo el curso</h3><p>En <strong>Captura de calificaciones del docente</strong> abro la pestaña <strong>Libro de calificaciones</strong> (las otras son Calificaciones parciales y Calificaciones finales). Verifico que el periodo sea <strong>202660 — LI Sem Ago-Dic 2026</strong> y, en la tabla <strong>Mis cursos</strong>, busco el curso con estatus <strong>“No iniciado”</strong> y el nombre de la materia. Lo selecciono.</p></div><span class="pill">Periodo 202660</span></div>
+
+      <div class="step"><div class="n">4</div><div><h3>Componentes: verifico clave y si es Final o Parcial</h3><p>En la tabla de componentes verifico la <strong>clave</strong> (columna Nombre: AEF, ASM, ES, PAIF, TAM) y la columna <strong>“Incluido en”</strong> para confirmar si es <strong>Final</strong> o <strong>Parcial</strong>. Selecciono el componente a capturar.</p></div><span class="pill">Verificar clave</span></div>
+
+      <div class="step"><div class="n">5</div><div><h3>Introduzco las calificaciones — de 0 a 100</h3><p>En <strong>“Ingrese las calificaciones del componente”</strong> tecleo cada puntaje en la columna <strong>Puntaje</strong> (De <strong>100</strong>). La tabla trae: Nombre del alumno, ID, Puntaje, Porcentaje, Calificación, Procesada, Fecha de envío (ya viene precargada), Fecha de extensión, Razón de cambio de la calificación (<strong>Calificación Original - OE</strong>) y Comentario. Ejemplo: Diseño por computadora, Sec 04, tiene <strong>27 alumnos</strong>.</p></div><span class="pill">Escala 0–100</span></div>
+
+      <div class="step gate"><div class="n">6</div><div><h3>Te pido aprobación antes de Guardar</h3><p>Con todo capturado, <strong>espero tu aprobación para enviar</strong>: te muestro el resumen y te pregunto si doy <strong>Guardar</strong>. Los botones al final de la tabla son: Calificaciones compuestas | Subcomponentes | <strong>Guardar</strong> | Restablecer. Nada se guarda hasta que respondas que sí.</p></div><span class="pill orange">✋ Tu permiso</span></div>
+
+      <div class="step"><div class="n">7</div><div><h3>Verifico que las restantes queden en 0</h3><p>Después de guardar, regreso al <strong>Libro de calificaciones</strong> de la materia capturada y verifico que la columna <strong>“Calificaciones restantes”</strong> del componente marque <strong>0</strong>. Si queda alguna restante, te lo reporto tal cual.</p></div><span class="pill teal">Verificación final</span></div>
+    </div>
+
+    <div class="data-card">
+      <h3>Cursos del periodo 202660 con estatus “No iniciado”</h3>
+      <p class="sub">De la tabla “Mis cursos” del Libro de calificaciones (19 registros en total, página 1 de 2). Estos son los cuatro pendientes de capturar:</p>
+      <table class="data">
+        <thead><tr><th>Materia</th><th class="hide-sm">Curso</th><th>Sec.</th><th class="num">NRC</th><th>Estatus</th></tr></thead>
+        <tbody>
+          <tr><td>Simulación</td><td class="hide-sm">IIND 4403</td><td>01</td><td class="num">51993</td><td><span class="status">No iniciado</span></td></tr>
+          <tr><td>Practicum de ing industrial II</td><td class="hide-sm">INT 4408</td><td>04</td><td class="num">53055</td><td><span class="status">No iniciado</span></td></tr>
+          <tr><td>Diseño por computadora</td><td class="hide-sm">IMEC 1401</td><td>04</td><td class="num">52995</td><td><span class="status">No iniciado</span></td></tr>
+          <tr><td>Simulación</td><td class="hide-sm">IIND 4403</td><td>02</td><td class="num">52017</td><td><span class="status">No iniciado</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="data-card">
+      <h3>Componentes — ejemplo: Diseño por computadora (IMEC 1401, Sec 04, NRC 52995)</h3>
+      <p class="sub">Los componentes con “Calificaciones restantes” en 0 ya están capturados (los Parciales). Los de Final aún tienen 27 restantes.</p>
+      <table class="data">
+        <thead><tr><th>Clave</th><th>Descripción</th><th class="num">Peso</th><th>Incluido en</th><th class="num">Restantes</th></tr></thead>
+        <tbody>
+          <tr><td class="clave">AEF</td><td>Asistencia a evaluación final 1</td><td class="num">0</td><td>Final</td><td class="num">27</td></tr>
+          <tr><td class="clave">ASM</td><td>Requisito de asistencia mínima 1</td><td class="num">0</td><td>Final</td><td class="num">27 *</td></tr>
+          <tr><td class="clave">ES</td><td>Examen escrito 1</td><td class="num">20</td><td>Parcial</td><td class="num">0</td></tr>
+          <tr><td class="clave">ES</td><td>Examen escrito 2</td><td class="num">20</td><td>Parcial</td><td class="num">0</td></tr>
+          <tr><td class="clave">PAIF</td><td>Proyecto Aplicativo/Integrador 1</td><td class="num">20</td><td>Final</td><td class="num">27</td></tr>
+          <tr><td class="clave">PAIF</td><td>Proyecto Aplicativo/Integrador 2</td><td class="num">20</td><td>Final</td><td class="num">27</td></tr>
+          <tr><td class="clave">TAM</td><td>Tareas 1</td><td class="num">20</td><td>Parcial</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin:10px 0 0"><strong>ASM se captura en base 100:</strong> <strong>100</strong> si el alumno cumplió el requisito de asistencia mínima y <strong>50</strong> si no lo cumplió. No es 10 ni 5 — el campo Puntaje de SIU es “De 100”, igual que los demás componentes.</p>
+      <p class="sub" style="margin:6px 0 0">* En tu última captura el ASM ya marcaba <strong>26 restantes</strong> (antes 27). Si ya se capturó a un alumno ahí, dímelo para no duplicarlo.</p>
+    </div>
+  </section>
+
+  <!-- 03 TOOL -->
+  <section id="prepara">
+    <div class="sec-head">
+      <span class="sec-num">03</span><h2>Pásame la información aquí</h2>
+      <p>Solo llena los campos y sube el archivo de calificaciones: la app arma el resumen con materia, NRC, componente, Final o Parcial y cada puntaje de 0 a 100. Cópialo y pégamelo en el chat. Lo que cargues vive solo en esta pestaña.</p>
+    </div>
+
+    <div class="tool">
+      <div class="tool-head">
+        <h3>Datos para la captura</h3>
+        <p>1) Llena los campos del curso y el componente &nbsp;•&nbsp; 2) Sube el archivo de calificaciones &nbsp;•&nbsp; 3) Revisa la lista &nbsp;•&nbsp; 4) Copia el resumen y pégamelo en el chat</p>
+      </div>
+      <div class="form">
+        <div>
+          <label for="cursoRapido">Curso rápido — periodo 202660, “No iniciado”</label>
+          <select id="cursoRapido">
+            <option value="">— Elige un curso para llenar materia y NRC —</option>
+            <option value="51993" data-materia="Simulación" data-curso="IIND 4403" data-sec="01">Simulación — IIND 4403 — Sec 01 — NRC 51993</option>
+            <option value="53055" data-materia="Practicum de ing industrial II" data-curso="INT 4408" data-sec="04">Practicum de ing industrial II — INT 4408 — Sec 04 — NRC 53055</option>
+            <option value="52995" data-materia="Diseño por computadora" data-curso="IMEC 1401" data-sec="04">Diseño por computadora — IMEC 1401 — Sec 04 — NRC 52995</option>
+            <option value="52017" data-materia="Simulación" data-curso="IIND 4403" data-sec="02">Simulación — IIND 4403 — Sec 02 — NRC 52017</option>
+          </select>
+        </div>
+
+        <div class="row3">
+          <div><label for="materia">Materia (nombre exacto en SIU)</label><input id="materia" placeholder="Ej. Diseño por computadora" autocomplete="off"></div>
+          <div><label for="grupo">NRC</label><input id="grupo" placeholder="Ej. 52995" autocomplete="off" inputmode="numeric"></div>
+          <div><label for="periodo">Periodo</label><input id="periodo" value="202660" autocomplete="off"></div>
+        </div>
+
+        <div class="row3">
+          <div><label for="componente">Componente — clave</label><input id="componente" placeholder="Ej. PAIF, AEF, ASM, ES, TAM" autocomplete="off"></div>
+          <div><label for="incluido">Incluido en</label><select id="incluido"><option>Final</option><option>Parcial</option></select></div>
+          <div><label for="descComp">Descripción del componente (opcional)</label><input id="descComp" placeholder="Ej. Proyecto Aplicativo/Integrador 1" autocomplete="off"></div>
+        </div>
+        <p id="asmHint" style="display:none;margin:-4px 0 0;padding:12px 14px;border-radius:12px;background:var(--amber-soft);color:var(--amber);font-size:14.5px;font-weight:600">⚠️ <strong>ASM — Requisito de asistencia mínima:</strong> se captura en base 100. Pon <strong>100</strong> si el alumno cumplió la asistencia mínima y <strong>50</strong> si no la cumplió. No uses 10 ni 5.</p>
+
+        <div>
+          <label>Archivo de calificaciones</label>
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Subir archivo de calificaciones">
+            <div class="dz-icon">📎</div>
+            <p class="dz-title">Sube aquí tu archivo de calificaciones</p>
+            <p class="dz-sub">Haz clic en este espacio o arrastra el archivo hasta aquí.<br>De preferencia <b>CSV</b>; también acepto Excel (.xlsx, .xls) o texto (.txt). La calificación debe venir en escala <b>0 a 100</b>, como la pide SIU.</p>
+            <p class="dz-file" id="dzFile" style="display:none"></p>
+          </div>
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.txt" style="display:none">
+          <span class="import-msg" id="importMsg" style="margin-top:8px"></span>
+        </div>
+
+        <details class="alt-load">
+          <summary>¿No tienes archivo? Pega la lista o agrega alumnos uno por uno</summary>
+          <div style="display:grid;gap:14px;margin-top:14px">
+            <div>
+              <label for="pegar">Lista de calificaciones — pégala aquí (una por renglón)</label>
+              <textarea id="pegar" placeholder="Pega tu lista, un alumno por renglón. Formatos que entiendo:&#10;García Tovar, Saúl A. — 85&#10;00481656, Femat Ruiz, Jean M., 92&#10;ID 00623029  Vargas Fernández, Benjamín A.  0"></textarea>
+              <div class="import-actions" style="margin-top:10px">
+                <button class="btn-small" id="importBtn" type="button">Importar lista pegada</button>
+              </div>
+            </div>
+            <div class="add-row">
+              <div><label for="alumno">Alumno — nombre o ID (uno por uno)</label><input id="alumno" placeholder="Ej. Apellido Nombre — o ID 00481656" autocomplete="off"></div>
+              <div><label for="calif">Puntaje (0–100)</label><input id="calif" type="number" min="0" max="100" step="1" placeholder="0 – 100" inputmode="decimal"></div>
+              <button class="btn-small" id="addBtn" type="button">+ Agregar</button>
+            </div>
+            <p style="margin:0;font-size:13px;color:var(--muted)">¿NP o sin derecho? Escribe el puntaje como <b>0</b> y acláralo en el nombre, ej. “Pérez Ana — NP”. Revisaremos esos casos antes de Guardar.</p>
+            <p style="margin:0;font-size:13px;color:var(--muted)">Si el componente es <b>ASM</b> (asistencia mínima), los únicos valores son <b>100</b> (cumplió) o <b>50</b> (no cumplió): es base 100, no 10 ni 5.</p>
+          </div>
+        </details>
+
+        <div id="empty" class="empty">Todavía no hay alumnos. Sube el archivo de calificaciones en el espacio de arriba.</div>
+        <div id="tableWrap" style="display:none;overflow-x:auto">
+          <table>
+            <thead><tr><th style="width:52px">#</th><th>Alumno / ID</th><th style="text-align:right">Puntaje</th><th style="width:52px"></th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="stTotal">0</b><span>Alumnos</span></div>
+          <div class="stat"><b id="stAvg">—</b><span>Promedio</span></div>
+          <div class="stat"><b id="stFail">0</b><span>Menor a 60</span></div>
+          <div class="stat"><b id="stMiss">—</b><span>Estado</span></div>
+        </div>
+
+        <div class="tool-actions">
+          <button class="btn btn-primary" id="copyBtn" type="button" style="flex:1;min-width:220px">📋 Copiar resumen para Abi</button>
+          <button class="btn btn-secondary" id="clearBtn" type="button">Limpiar lista</button>
+        </div>
+        <div class="toast" id="toast">✅ Copiado. Ahora pégalo en el chat y dime: “Captura esto en SIU”.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FORMAT + NOTES -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">04</span><h2>Si prefieres, mándamelo así</h2>
+      <p>La lista, de preferencia en <strong>CSV</strong> (Excel también sirve), y estos datos por materia y componente. Con eso no hay margen de error contra los nombres de SIU.</p>
+    </div>
+    <div class="two">
+      <div>
+        <div class="format-box" id="templateText">CAPTURA SIU — Por favor captura esto:
+
+Materia:
+NRC:
+Periodo: 202660
+Componente (clave):
+Incluido en: Final / Parcial
+
+Alumnos (puntaje de 0 a 100):
+1. [Nombre o ID] — [Puntaje]
+2. [Nombre o ID] — [Puntaje]
+3. [Nombre o ID] — [Puntaje]
+
+Observaciones: [NP, puntos extra, etc.]
+
+⚠️ Introduce las calificaciones y espera
+mi APROBACIÓN antes de dar Guardar.
+Al final verifica que “Calificaciones
+restantes” quede en 0.</div>
+        <button class="btn btn-secondary" id="copyTpl" type="button" style="margin-top:12px;width:100%">Copiar esta plantilla</button>
+      </div>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="note"><h4>✅ Antes de Guardar, revisaré contigo</h4><ul><li>Que el periodo sea 202660 y el NRC, el correcto</li><li>Que la clave del componente y su Final / Parcial coincidan con SIU</li><li>Que el total de alumnos coincida con tu lista (ej. 27 en Diseño Sec 04)</li><li>Puntajes en 0, NP o menores a 60</li><li>Si el componente es ASM: que cada puntaje sea solo 100 (cumplió) o 50 (no cumplió), en base 100</li><li>Que ninguna casilla de Puntaje quede vacía</li></ul></div>
+        <div class="note"><h4>🔎 Después de Guardar</h4><p style="margin:0">Regreso al Libro de calificaciones de la materia y verifico que <strong>“Calificaciones restantes”</strong> del componente sea <strong>0</strong>. Te confirmo con materia, NRC y componente capturados.</p></div>
+        <div class="note"><h4>❌ Lo que no haré</h4><ul><li>Dar Guardar sin tu aprobación explícita</li><li>Cambiar un puntaje por mi cuenta</li><li>Capturar en un curso, NRC o componente distinto al que confirmaste</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>Captura SIU</strong> — Dr. Victor Cruz M. • Universidad Anáhuac Mayab</span>
+    <a href="https://siu.anahuacmayab.mx/" target="_blank" rel="noopener" style="font-weight:800;padding:10px 6px">Abrir SIU ↗</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var rows=[];
+  var materia=document.getElementById('materia'), grupo=document.getElementById('grupo'), periodo=document.getElementById('periodo');
+  var componente=document.getElementById('componente'), incluido=document.getElementById('incluido'), descComp=document.getElementById('descComp');
+  var alumno=document.getElementById('alumno'), calif=document.getElementById('calif');
+  var tbody=document.getElementById('tbody'), empty=document.getElementById('empty'), wrap=document.getElementById('tableWrap');
+  var toast=document.getElementById('toast'), importMsg=document.getElementById('importMsg');
+
+  function fmt(g){ return (g % 1 === 0) ? String(g) : (Math.round(g*10)/10).toString(); }
+  function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  function render(){
+    tbody.innerHTML='';
+    rows.forEach(function(r,i){
+      var tr=document.createElement('tr');
+      var fail = r.grade < 60;
+      tr.innerHTML='<td style="color:var(--muted)">'+(i+1)+'</td><td>'+escapeHtml(r.name)+'</td><td class="grade '+(fail?'fail':'')+'">'+fmt(r.grade)+'</td><td><button class="del" aria-label="Quitar alumno" data-i="'+i+'">×</button></td>';
+      tbody.appendChild(tr);
+    });
+    var has=rows.length>0;
+    empty.style.display=has?'none':'block';
+    wrap.style.display=has?'block':'none';
+    document.getElementById('stTotal').textContent=rows.length;
+    if(has){
+      var avg=rows.reduce(function(s,r){return s+r.grade},0)/rows.length;
+      document.getElementById('stAvg').textContent=fmt(Math.round(avg*10)/10);
+      document.getElementById('stFail').textContent=rows.filter(function(r){return r.grade<60}).length;
+      document.getElementById('stMiss').textContent='Listo';
+    } else {
+      document.getElementById('stAvg').textContent='—';
+      document.getElementById('stFail').textContent='0';
+      document.getElementById('stMiss').textContent='—';
+    }
+    tbody.querySelectorAll('.del').forEach(function(b){
+      b.addEventListener('click',function(){ rows.splice(parseInt(b.getAttribute('data-i'),10),1); render(); });
+    });
+  }
+
+  function showImport(msg,isErr){
+    importMsg.textContent=msg;
+    importMsg.className='import-msg show'+(isErr?' err':'');
+  }
+
+  /* Aviso ASM: 100 si cumplió asistencia mínima, 50 si no (base 100) */
+  var asmHint=document.getElementById('asmHint');
+  function checkAsm(){
+    var isAsm = componente.value.trim().toUpperCase()==='ASM';
+    asmHint.style.display = isAsm ? 'block' : 'none';
+  }
+  componente.addEventListener('input',checkAsm);
+  componente.addEventListener('change',checkAsm);
+
+  /* Curso rápido: llena materia y NRC */
+  document.getElementById('cursoRapido').addEventListener('change',function(){
+    var opt=this.options[this.selectedIndex];
+    if(!opt.value) return;
+    materia.value=opt.getAttribute('data-materia')||'';
+    grupo.value=opt.value;
+  });
+
+  /* Agregar uno por uno */
+  function add(){
+    var name=alumno.value.trim(); var g=parseFloat(calif.value);
+    if(!name){ alumno.focus(); return; }
+    if(isNaN(g) || g<0 || g>100){ calif.focus(); calif.select(); return; }
+    rows.push({name:name, grade:g});
+    alumno.value=''; calif.value=''; alumno.focus(); render();
+  }
+  document.getElementById('addBtn').addEventListener('click',add);
+  [alumno,calif].forEach(function(el){ el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); add(); }})});
+
+  /* Importar lista pegada: un alumno por renglón, puntaje al final */
+  function parseLine(line){
+    line=line.replace(/^\s*\d+[.)]\s*/,'').trim();
+    if(!line) return null;
+    var m=line.match(/(\d+(?:[.,]\d+)?)\s*$/);
+    if(!m) return null;
+    var g=parseFloat(m[1].replace(',','.'));
+    if(isNaN(g)||g<0||g>100) return null;
+    var name=line.slice(0,m.index).replace(/[\s,;\t—–-]+$/,'').replace(/\s{2,}/g,' ').trim();
+    if(!name) return null;
+    if(/calificaci|puntaje|alumno|nombre/i.test(name) && rows.length===0 && /puntaje|calificaci/i.test(name)) return null;
+    return {name:name, grade:g};
+  }
+  function importText(text){
+    var added=0, skipped=0;
+    text.split(/\r?\n/).forEach(function(line){
+      if(!line.trim()) return;
+      var r=parseLine(line);
+      if(r){ rows.push(r); added++; } else { skipped++; }
+    });
+    render();
+    if(added){ showImport('✅ Se importaron '+added+' alumno(s)'+(skipped?(' • '+skipped+' renglón(es) no se reconocieron, revísalos'):''), false); }
+    else { showImport('⚠️ No reconocí ninguna calificación. Revisa que cada renglón traiga nombre y puntaje de 0 a 100 al final.', true); }
+    return added;
+  }
+  document.getElementById('importBtn').addEventListener('click',function(){
+    var t=document.getElementById('pegar').value;
+    if(!t.trim()){ document.getElementById('pegar').focus(); return; }
+    importText(t);
+  });
+
+  /* Archivo CSV / Excel — zona de subida (clic o arrastrar) */
+  var fileInput=document.getElementById('fileInput');
+  var dropzone=document.getElementById('dropzone');
+  var dzFile=document.getElementById('dzFile');
+  dropzone.addEventListener('click',function(){ fileInput.click(); });
+  dropzone.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }});
+  ['dragover','dragenter'].forEach(function(ev){ dropzone.addEventListener(ev,function(e){ e.preventDefault(); dropzone.classList.add('drag'); }); });
+  ['dragleave','drop'].forEach(function(ev){ dropzone.addEventListener(ev,function(e){ e.preventDefault(); dropzone.classList.remove('drag'); }); });
+  dropzone.addEventListener('drop',function(e){ var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if(f) handleFile(f); });
+  fileInput.addEventListener('change',function(){ var f=fileInput.files && fileInput.files[0]; if(f) handleFile(f); fileInput.value=''; });
+  function handleFile(f){
+    dzFile.textContent='📄 Archivo cargado: '+f.name;
+    dzFile.style.display='block';
+    var name=(f.name||'').toLowerCase();
+    if(/\.(xlsx|xls)$/.test(name)){
+      if(typeof XLSX==='undefined'){ showImport('⚠️ No se pudo cargar el lector de Excel. Pega la lista en el cuadro de arriba o guarda el archivo como CSV.', true); fileInput.value=''; return; }
+      var reader=new FileReader();
+      reader.onload=function(e){
+        try{
+          var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+          var ws=wb.Sheets[wb.SheetNames[0]];
+          var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+          var added=0;
+          aoa.forEach(function(cells){
+            if(!cells) return;
+            var grade=null, nameParts=[];
+            cells.forEach(function(c){
+              if(typeof c==='number' && c>=0 && c<=100){ grade=c; }
+              else if(typeof c==='string' && c.trim()){ nameParts.push(c.trim()); }
+              else if(typeof c==='number'){ nameParts.push(String(c)); }
+            });
+            if(grade===null || !nameParts.length) return;
+            var nm=nameParts.join(' — ');
+            if(/calificaci|puntaje/i.test(nm) && !/\d/.test(nm)) return;
+            rows.push({name:nm, grade:grade}); added++;
+          });
+          render();
+          if(added){ showImport('✅ Se importaron '+added+' alumno(s) desde '+f.name+'. Revisa la lista antes de copiar el resumen.', false); }
+          else { showImport('⚠️ No encontré calificaciones en el archivo. Revisa que traiga nombre y puntaje de 0 a 100.', true); }
+        }catch(err){ showImport('⚠️ No pude leer ese Excel. Pega la lista o guárdalo como CSV.', true); }
+        fileInput.value='';
+      };
+      reader.readAsArrayBuffer(f);
+    } else {
+      var r2=new FileReader();
+      r2.onload=function(e){ importText(String(e.target.result||'')); };
+      r2.readAsText(f);
+    }
+  }
+
+  document.getElementById('clearBtn').addEventListener('click',function(){ rows=[]; render(); toast.classList.remove('show'); importMsg.className='import-msg'; dzFile.style.display='none'; dzFile.textContent=''; });
+
+  function copyText(text,msg){
+    function done(){ toast.textContent=msg; toast.classList.add('show'); setTimeout(function(){toast.classList.remove('show')},4500); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); }); } else fallback();
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+  }
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    if(!rows.length){ alumno.focus(); return; }
+    var lines=[];
+    lines.push('CAPTURA SIU — Por favor captura esto:');
+    lines.push('');
+    lines.push('Materia: '+(materia.value.trim()||'(sin especificar)'));
+    lines.push('NRC: '+(grupo.value.trim()||'(sin especificar)'));
+    lines.push('Periodo: '+(periodo.value.trim()||'202660'));
+    var comp=(componente.value.trim()||'(sin especificar)');
+    if(descComp.value.trim()) comp+=' — '+descComp.value.trim();
+    lines.push('Componente (clave): '+comp);
+    lines.push('Incluido en: '+incluido.value);
+    if(componente.value.trim().toUpperCase()==='ASM'){
+      var fuera=rows.filter(function(r){return r.grade!==100 && r.grade!==50}).length;
+      lines.push('ASM en base 100: 100 = cumplió la asistencia mínima, 50 = no cumplió.'+(fuera?(' ⚠️ Hay '+fuera+' puntaje(s) que no son 100 ni 50 — revísalos conmigo antes de capturar.'):''));
+    }
+    lines.push('');
+    lines.push('Alumnos ('+rows.length+') — puntaje de 0 a 100:');
+    rows.forEach(function(r,i){ lines.push((i+1)+'. '+r.name+' — '+fmt(r.grade)); });
+    var avg=rows.reduce(function(s,r){return s+r.grade},0)/rows.length;
+    lines.push('');
+    lines.push('Promedio: '+(Math.round(avg*100)/100)+'  •  Menores a 60: '+rows.filter(function(r){return r.grade<60}).length);
+    lines.push('');
+    lines.push('⚠️ Introduce las calificaciones y espera mi APROBACIÓN antes de dar Guardar. Al final regresa al Libro de calificaciones y verifica que “Calificaciones restantes” sea 0. Si SIU pide Microsoft Authenticator, avísame.');
+    copyText(lines.join('\n'),'✅ Copiado. Ahora pégalo en el chat y dime: “Captura esto en SIU”.');
+  });
+  document.getElementById('copyTpl').addEventListener('click',function(){
+    copyText(document.getElementById('templateText').innerText,'✅ Plantilla copiada. Rellénala y pégamela en el chat.');
+  });
+  render();
+})();
+</script>
+</body>
+</html>
