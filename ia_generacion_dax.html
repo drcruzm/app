@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA para DAX Dr. Cruz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8F8F2;
+  --paper-deep:#EFEEE3;
+  --ink:#1E2420;
+  --ink-soft:#576156;
+  --green:#2F5233;
+  --green-deep:#1F3823;
+  --green-pale:#E3EEDD;
+  --green-line:rgba(47,82,51,0.24);
+  --red:#A13D2D;
+  --red-pale:#F6E9DD;
+  --code-bg:#16201A;
+  --code-text:#BEE3C4;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:880px;margin:0 auto;padding:56px 24px 90px;}
+h1,h2,h3{font-family:'Spectral',serif;color:var(--green-deep);margin:0;font-weight:600;}
+p{margin:12px 0 0;}
+code,.mono{font-family:'IBM Plex Mono',monospace;}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--green);
+  border:1px solid var(--green-line);
+  display:inline-block;
+  padding:5px 11px;
+  border-radius:4px;
+}
+h1{font-size:32px;line-height:1.25;margin-top:16px;}
+.lede{font-size:16.5px;color:var(--ink-soft);max-width:600px;}
+
+/* Ciclo de trabajo en el encabezado */
+.flow{margin-top:34px;}
+.flow-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.flow-tile{
+  border-radius:4px;
+  padding:9px 6px 8px;
+  text-align:center;
+  font-family:'IBM Plex Mono',monospace;
+  background:var(--green);color:var(--green-pale);
+}
+.flow-tile .n{display:block;font-size:10px;opacity:.75;letter-spacing:.08em;}
+.flow-tile .w{display:block;font-size:12.5px;text-transform:lowercase;letter-spacing:.02em;margin-top:2px;}
+.flow-tile.human{background:var(--red-pale);color:var(--red);border:1px solid rgba(161,61,45,.35);}
+.flow-caption{font-size:13.5px;color:var(--ink-soft);margin-top:14px;max-width:620px;}
+
+.section{margin-top:62px;}
+.section h2{font-size:21px;display:flex;align-items:baseline;gap:12px;}
+.section h2 .num{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink-soft);border:1px solid var(--green-line);border-radius:4px;padding:2px 7px;}
+.section > p:first-of-type{margin-top:16px;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0;}
+.stat{background:var(--paper-deep);border-radius:8px;padding:14px 14px 12px;}
+.stat .label{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.04em;}
+.stat .value{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500;margin-top:4px;color:var(--green-deep);}
+.stat .t{font-size:13.5px;line-height:1.5;margin-top:6px;color:var(--ink);}
+
+.tag-label{font-size:12.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.04em;margin:18px 0 8px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--green-pale);color:var(--green-deep);padding:4px 10px;border-radius:4px;}
+.tag.warn{background:var(--red-pale);color:var(--red);}
+
+.callout{border-left:3px solid var(--green);background:var(--green-pale);padding:13px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:14.5px;}
+.callout.warn{border-left-color:var(--red);background:var(--red-pale);}
+.callout strong{color:var(--green-deep);}
+.callout.warn strong{color:var(--red);}
+
+pre.code{
+  background:var(--code-bg);color:var(--code-text);
+  font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.7;
+  padding:18px 20px;border-radius:8px;overflow-x:auto;margin:16px 0 0;
+  white-space:pre;
+}
+pre.code.bad{border-left:4px solid var(--red);}
+pre.code.fix{border-left:4px solid var(--green);}
+.verdict{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;display:inline-block;margin-top:16px;padding:3px 9px;border-radius:4px;}
+.verdict.no{background:var(--red-pale);color:var(--red);}
+.verdict.si{background:var(--green-pale);color:var(--green-deep);}
+.verdict + pre.code{margin-top:8px;}
+
+/* Tarjeta de prompt */
+.prompt-card{
+  background:var(--paper-deep);
+  border:1px solid var(--green-line);
+  border-radius:8px;
+  padding:14px 16px 15px;
+  margin:16px 0 0;
+}
+.prompt-card .chip{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--green-deep);background:var(--green-pale);
+  display:inline-block;padding:2px 8px;border-radius:4px;
+}
+.prompt-card.bad .chip{color:var(--red);background:var(--red-pale);}
+.prompt-card .q{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink);}
+.prompt-card .q em{font-style:normal;background:rgba(47,82,51,.10);border-radius:3px;padding:0 3px;}
+
+/* Diagrama del modelo */
+.schema{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin:22px 0 0;}
+.schema .box{background:var(--paper-deep);border:1px solid var(--green-line);border-radius:8px;padding:12px 14px;min-width:180px;flex:1;}
+.schema .box.dashed{background:transparent;border-style:dashed;}
+.schema .box .bt{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--green-deep);}
+.schema .box .bd{font-size:12.5px;color:var(--ink-soft);margin-top:5px;line-height:1.5;}
+.schema .rel{display:flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--green);white-space:nowrap;}
+
+.measure{margin:26px 0;padding-bottom:22px;border-bottom:1px solid var(--green-line);}
+.measure:last-child{border-bottom:none;}
+.measure h3{font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.measure h3 .fn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;color:var(--green-deep);background:var(--green-pale);border-radius:4px;padding:2px 8px;letter-spacing:.03em;}
+.measure p{font-size:14.5px;color:var(--ink-soft);}
+.measure .real{margin-top:10px;font-size:13.5px;color:var(--green-deep);}
+.measure .real .tag-arrow{font-family:'IBM Plex Mono',monospace;color:var(--green);margin-right:4px;}
+
+.table-wrap{overflow-x:auto;margin-top:18px;}
+table.results{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12.8px;min-width:620px;}
+table.results th{text-align:left;font-family:'Inter',sans-serif;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.03em;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--green);white-space:nowrap;}
+table.results td{padding:7px 10px;border-bottom:1px solid var(--green-line);white-space:nowrap;}
+table.results td.wrapcell{white-space:normal;font-family:'Inter',sans-serif;font-size:13.5px;}
+table.results td.dim{color:var(--ink-soft);}
+.pos{color:var(--green);font-weight:500;}
+.neg{color:var(--red);font-weight:500;}
+.bar-wrap{width:70px;height:7px;background:var(--green-line);border-radius:4px;overflow:hidden;}
+.bar{height:100%;background:var(--green);}
+.bar.prev{background:#9FB39A;}
+.table-note{font-size:13px;color:var(--ink-soft);margin-top:10px;}
+
+footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--green-line);font-size:13.5px;color:var(--ink-soft);}
+footer .stamp{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);margin-top:14px;}
+footer ul{margin:10px 0 0;padding-left:18px;}
+footer li{margin-bottom:6px;}
+
+@media(max-width:620px){
+  .page{padding:36px 16px 70px;}
+  h1{font-size:25px;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .flow-tile .w{font-size:10.5px;}
+  .schema{flex-direction:column;}
+  .schema .rel{justify-content:center;}
+  .bar-wrap{width:42px;}
+}
+@media print{
+  body{background:#fff;}
+  pre.code{background:#1a1a1a !important;color:#d8f5dc !important;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <span class="eyebrow">Dr. Víctor Cruz Morales</span>
+    <h1>Generar código DAX con IA(y no creerle a ciegas)</h1>
+    <p class="lede">Ejemplos construidos sobre <code>Contoso_Mini.xlsx</code></p>
+
+    <div class="flow">
+      <div class="flow-grid">
+        <div class="flow-tile"><span class="n">01</span><span class="w">contexto</span></div>
+        <div class="flow-tile"><span class="n">02</span><span class="w">prompt</span></div>
+        <div class="flow-tile"><span class="n">03</span><span class="w">código</span></div>
+        <div class="flow-tile human"><span class="n">04</span><span class="w">verificar</span></div>
+        <div class="flow-tile"><span class="n">05</span><span class="w">iterar</span></div>
+      </div>
+      <p class="flow-caption">El método no es el prompt: es el ciclo completo. <br> La IA puede escribir los pasos 03 y 05 contigo, pero el paso 04 —comparar el resultado contra una cifra que tú ya conoces— es el único que no se puede delegar. Por eso está en otro color.</p>
+    </div>
+  </header>
+
+  <div style="margin-top:24px;">
+    <a id="dl-btn-1"
+       download="Contoso_Mini.xlsx"
+       style="display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding:10px 18px;border-radius:6px;text-decoration:none;letter-spacing:.02em;transition:opacity .15s;"
+       onmouseover="this.style.opacity='.82'" onmouseout="this.style.opacity='1'">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Descargar Contoso_Mini.xlsx
+    </a>
+    <p style="font-size:12px;color:var(--ink-soft);margin:7px 0 0;">Dataset del ejemplo · 376 filas · 2 hojas: Ventas y Producto · ene 2024 – jun 2025</p>
+  </div>
+  <script>
+    (function(){
+      var a = document.getElementById('dl-btn-1');
+      a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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';
+    })();
+  </script>
+
+  <section class="section">
+    <h2><span class="num">01</span> Qué hace bien la IA con DAX — y qué no</h2>
+    <p>Un modelo de lenguaje (ChatGPT, Claude, Copilot dentro de Power BI) ha leído más DAX del que cualquiera de nosotros escribirá en su vida.<br> Eso lo hace excelente para lo mecánico: recordar sintaxis, proponer el patrón correcto, traducir un error críptico a español.<br> Pero hay algo que ningún modelo puede hacer:
+      <br> <strong>ver tu modelo de datos</strong>.<br> No conoce tus tablas, ni tus relaciones, ni sabe si "ventas" significa bruto o neto en tu empresa.<br> Todo lo que no le digas, lo va a inventar — con total seguridad en el tono.</p>
+
+    <p class="tag-label">Pídele con confianza</p>
+    <div class="tag-row">
+      <span class="tag">sintaxis y patrones</span><span class="tag">variantes de una medida</span><span class="tag">explicar código ajeno</span><span class="tag">traducir mensajes de error</span><span class="tag">comentar línea por línea</span>
+    </div>
+    <p class="tag-label">No le delegues nunca</p>
+    <div class="tag-row">
+      <span class="tag warn">conocer tu modelo</span><span class="tag warn">validar las cifras</span><span class="tag warn">la definición de negocio</span>
+    </div>
+
+    <div class="callout">
+      <strong>La idea central de esta práctica:</strong> como la IA no ve tu modelo, <em>el prompt es el modelo</em>. Un buen prompt de DAX lleva dentro las tablas, las columnas, la relación y la granularidad. Un mal prompt obliga al modelo a adivinar todo eso — y adivina con confianza.
+    </div>
+    <div class="callout warn">
+      <strong>Regla del diplomado:</strong> nunca pegues datos reales de una empresa en un chat de IA. Describe el <em>esquema</em> (nombres de tablas, columnas y tipos), no las filas. Para practicar y para pedir ayuda, usa datasets públicos o sintéticos como el de esta página. Si trabajas con información de tu organización, revisa primero su política de uso de IA.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">02</span> El modelo: Contoso Mini</h2>
+    <p>Contoso es la empresa ficticia de electrónica que Microsoft usa en toda su documentación de Power BI. La versión completa (ContosoRetailDW) tiene millones de filas; aquí trabajamos con una miniatura de dos tablas, lo bastante pequeña para que cada cifra de esta página se pueda comprobar a mano — que es exactamente el punto. Los mismos prompts funcionan igual sobre el Contoso completo.</p>
+
+    <div class="schema">
+      <div class="box">
+        <div class="bt">Producto</div>
+        <div class="bd">10 filas · dimensión<br>IdProducto, Producto, Categoría, Marca, PrecioLista, CostoUnitario</div>
+      </div>
+      <div class="rel">1&nbsp;⟶&nbsp;∗</div>
+      <div class="box">
+        <div class="bt">Ventas</div>
+        <div class="bd">376 filas · hechos<br>IdVenta, Fecha, IdProducto, Cantidad, PrecioUnitario, DescuentoUnitario, CostoUnitario</div>
+      </div>
+      <div class="rel">∗&nbsp;⟵&nbsp;1</div>
+      <div class="box dashed">
+        <div class="bt">Calendario</div>
+        <div class="bd">se crea en DAX con <code>CALENDAR</code>, como en la práctica de inteligencia de tiempo</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Filas de ventas</div><div class="value">376</div></div>
+      <div class="stat"><div class="label">Rango de fechas</div><div class="value">ene 24 – jun 25</div></div>
+      <div class="stat"><div class="label">Ventas netas</div><div class="value">$17.14M</div></div>
+      <div class="stat"><div class="label">Margen</div><div class="value">30.6%</div></div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Un detalle a propósito:</strong> la tabla Ventas <em>no tiene columna de importe</em>. Cada fila solo trae Cantidad, PrecioUnitario, DescuentoUnitario y CostoUnitario. Eso obliga a usar iteradores (<code>SUMX</code>)… y es la trampa número uno en la que cae la IA cuando no se le dice. Lo veremos con cifras en la sección 05.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">03</span> Anatomía del prompt</h2>
+    <p>Compara estos dos prompts que piden lo mismo. El primero es el que todos escribimos la primera vez:</p>
+
+    <div class="prompt-card bad">
+      <span class="chip">Prompt débil</span>
+      <p class="q">«dame el dax para calcular las ventas»</p>
+    </div>
+    <p>Con eso, el modelo tiene que adivinar: ¿cómo se llama la tabla?, ¿existe una columna de importe?, ¿ventas brutas o netas del descuento?, ¿medida o columna calculada? Adivinará las cuatro cosas, te dará código que compila… sobre un modelo que no es el tuyo.</p>
+
+    <div class="prompt-card">
+      <span class="chip">Prompt completo</span>
+      <p class="q">«<em>Actúa como desarrollador experto en DAX para Power BI.</em> <em>Mi modelo tiene dos tablas: 'Ventas' (IdVenta, Fecha, IdProducto, Cantidad, PrecioUnitario, DescuentoUnitario, CostoUnitario; una fila por línea de venta) y 'Producto' (IdProducto, Producto, Categoría, Marca), relacionadas por IdProducto de uno a varios. No existe columna de importe total.</em> <em>Escribe una medida llamada Ventas Netas que sume, fila por fila, Cantidad × (PrecioUnitario − DescuentoUnitario).</em> <em>Devuelve solo el código DAX, con un comentario breve por línea.</em>»</p>
+    </div>
+    <p>Las partes marcadas son los cuatro ingredientes, siempre en este orden: <strong>rol</strong> (experto en DAX), <strong>modelo de datos</strong> (tablas, columnas, relación, granularidad — la parte más larga y la más importante), <strong>tarea precisa</strong> (nombre de la medida y la fórmula en palabras) y <strong>formato de salida</strong> (solo código, con comentarios). Escribir el segundo prompt toma dos minutos; corregir lo que produce el primero toma veinte.</p>
+
+    <div class="callout">
+      <strong>Truco de flujo:</strong> escribe el bloque del modelo de datos una sola vez, guárdalo, y pégalo al inicio de cada conversación sobre ese archivo. En Power BI puedes obtenerlo casi gratis: Vista de modelo → selecciona las tablas y transcribe nombres y tipos.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">04</span> Seis prompts, seis funciones clave</h2>
+    <p>Cada ejemplo sigue el ciclo del encabezado: el prompt que se le dio a la IA (asumiendo que el bloque del modelo de datos ya está pegado en la conversación), el código que devuelve un modelo bien instruido, y la <strong>cifra verificada</strong> contra el dataset descargable — el paso 04 ya hecho, para que puedas reproducirlo.</p>
+
+    <div class="measure">
+      <h3>Ventas Netas y Margen % <span class="fn">SUMX</span> <span class="fn">DIVIDE</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Recuerda que Ventas no tiene columna de importe. Escribe tres medidas: Ventas Netas (cantidad por precio menos descuento, fila por fila), Costo Total (cantidad por costo unitario) y Margen % con división segura.»</p>
+      </div>
+<pre class="code">Ventas Netas =
+SUMX(
+    Ventas,
+    Ventas[Cantidad] * ( Ventas[PrecioUnitario] - Ventas[DescuentoUnitario] )
+)
+
+Costo Total =
+SUMX( Ventas, Ventas[Cantidad] * Ventas[CostoUnitario] )
+
+Margen % =
+DIVIDE( [Ventas Netas] - [Costo Total], [Ventas Netas] )</pre>
+      <p><code>SUMX</code> recorre la tabla fila por fila y evalúa la expresión en cada una; es la respuesta correcta cuando el importe no existe como columna. <code>DIVIDE</code> devuelve blanco en lugar de reventar con <code>#DIV/0!</code> si algún contexto queda sin ventas. Nota cómo Margen % reutiliza las otras dos medidas en vez de repetir los <code>SUMX</code> — pídele eso explícitamente a la IA: tiende a copiar y pegar expresiones.</p>
+      <p class="real"><span class="tag-arrow">→</span>con el dataset: Ventas Netas = $17,139,259 · Costo Total = $11,893,480 · Margen % = 30.6%.</p>
+    </div>
+
+    <div class="measure">
+      <h3>Ventas de una categoría <span class="fn">CALCULATE</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Usando la medida [Ventas Netas] que ya existe, crea una medida que la calcule solo para la categoría Audio. Recuerda que Categoría vive en la tabla Producto.»</p>
+      </div>
+<pre class="code">Ventas Netas Audio =
+CALCULATE( [Ventas Netas], Producto[Categoría] = "Audio" )</pre>
+      <p><code>CALCULATE</code> es la función más importante de DAX: re-ejecuta una medida bajo un contexto de filtro modificado. Que el filtro esté en Producto y las ventas en otra tabla funciona <em>solo</em> gracias a la relación 1 → ∗ — por eso el bloque del modelo de datos en el prompt no es decorativo.</p>
+      <p class="real"><span class="tag-arrow">→</span>con el dataset: $677,613 — apenas el 4.0% del negocio. Los audífonos y bocinas venden muchas unidades, pero baratas.</p>
+    </div>
+
+    <div class="measure">
+      <h3>Solo los tickets grandes <span class="fn">FILTER</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Necesito las ventas netas contando únicamente las transacciones cuyo importe neto de línea sea de $50,000 o más. Ojo: ese importe no existe como columna, se calcula fila por fila.»</p>
+      </div>
+<pre class="code">Netas Tickets Grandes =
+CALCULATE(
+    [Ventas Netas],
+    FILTER(
+        Ventas,
+        Ventas[Cantidad] * ( Ventas[PrecioUnitario] - Ventas[DescuentoUnitario] ) &gt;= 50000
+    )
+)</pre>
+      <p>Aquí el filtro simple del ejemplo anterior ya no alcanza: la condición compara columnas entre sí, fila por fila, y eso exige <code>FILTER</code> sobre la tabla. Es el criterio para decidir entre ambas formas — y una buena pregunta de examen: ¿por qué la IA usó <code>FILTER</code> aquí y no en el ejemplo de Audio?</p>
+      <p class="real"><span class="tag-arrow">→</span>con el dataset: 148 transacciones concentran $12,693,491 — el 74.1% del ingreso. Clásico Pareto.</p>
+    </div>
+
+    <div class="measure">
+      <h3>Participación sobre el total <span class="fn">ALL</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Crea la medida % del Total: la participación de [Ventas Netas] del contexto actual sobre el total de todos los productos, ignorando cualquier filtro que venga de la tabla Producto.»</p>
+      </div>
+<pre class="code">% del Total =
+DIVIDE(
+    [Ventas Netas],
+    CALCULATE( [Ventas Netas], ALL( Producto ) )
+)</pre>
+      <p>El denominador usa <code>ALL(Producto)</code> para quitar los filtros de esa tabla y obtener el gran total; el numerador respeta el contexto de la fila del visual. Puesta en una matriz por categoría:</p>
+      <div class="table-wrap">
+      <table class="results">
+        <thead><tr><th>Categoría</th><th>Ventas Netas</th><th>% del Total</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Computadoras</td><td>$5,405,055</td><td>31.5%</td><td><div class="bar-wrap"><div class="bar" style="width:100%"></div></div></td></tr>
+          <tr><td>Celulares</td><td>$5,325,711</td><td>31.1%</td><td><div class="bar-wrap"><div class="bar" style="width:99%"></div></div></td></tr>
+          <tr><td>TV y Video</td><td>$4,006,546</td><td>23.4%</td><td><div class="bar-wrap"><div class="bar" style="width:74%"></div></div></td></tr>
+          <tr><td>Cámaras</td><td>$1,724,334</td><td>10.1%</td><td><div class="bar-wrap"><div class="bar" style="width:32%"></div></div></td></tr>
+          <tr><td>Audio</td><td>$677,613</td><td>4.0%</td><td><div class="bar-wrap"><div class="bar" style="width:13%"></div></div></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="table-note">Verificación instantánea: los cinco porcentajes deben sumar 100.0% — y suman. Cuando un % del total generado por IA no cierra en 100, casi siempre usó <code>ALLSELECTED</code> donde iba <code>ALL</code>, o al revés. Pregúntale la diferencia: la explica muy bien.</p>
+    </div>
+
+    <div class="measure">
+      <h3>Acumulados y comparación anual <span class="fn">TOTALYTD</span> <span class="fn">SAMEPERIODLASTYEAR</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Ya tengo una tabla Calendario marcada como tabla de fechas y relacionada con Ventas[Fecha]. Dame acumulado del año, ventas del mismo periodo del año anterior y % de crecimiento YoY, reutilizando [Ventas Netas].»</p>
+      </div>
+<pre class="code">Netas YTD =
+TOTALYTD( [Ventas Netas], Calendario[Fecha] )
+
+Netas Año Anterior =
+CALCULATE( [Ventas Netas], SAMEPERIODLASTYEAR( Calendario[Fecha] ) )
+
+% Crecimiento YoY =
+DIVIDE( [Ventas Netas] - [Netas Año Anterior], [Netas Año Anterior] )</pre>
+      <div class="callout warn">
+        <strong>El error silencioso que la IA comete aquí:</strong> si no le dices que existe Calendario, escribirá <code>TOTALYTD([Ventas Netas], Ventas[Fecha])</code> — directo sobre la tabla de hechos. A veces da números que <em>parecen</em> correctos, y falla justo cuando dejas de mirar. La tabla de fechas dedicada, contigua y marcada no es opcional: es toda la práctica anterior en una frase.
+      </div>
+      <div class="table-wrap">
+      <table class="results">
+        <thead><tr><th>Mes</th><th>Ventas Netas</th><th>Netas YTD</th><th>Año anterior</th><th>Crecimiento</th><th>Tendencia</th></tr></thead>
+        <tbody>
+          <tr><td>ene 2025</td><td>$1,041,966</td><td>$1,041,966</td><td>$665,042</td><td class="pos">+56.7%</td><td><div class="bar-wrap"><div class="bar" style="width:79%"></div></div></td></tr>
+          <tr><td>feb 2025</td><td>$1,206,126</td><td>$2,248,092</td><td>$860,981</td><td class="pos">+40.1%</td><td><div class="bar-wrap"><div class="bar" style="width:92%"></div></div></td></tr>
+          <tr><td>mar 2025</td><td>$1,085,033</td><td>$3,333,125</td><td>$695,164</td><td class="pos">+56.1%</td><td><div class="bar-wrap"><div class="bar" style="width:82%"></div></div></td></tr>
+          <tr><td>abr 2025</td><td>$676,486</td><td>$4,009,611</td><td>$760,265</td><td class="neg">−11.0%</td><td><div class="bar-wrap"><div class="bar" style="width:51%"></div></div></td></tr>
+          <tr><td>may 2025</td><td>$1,318,008</td><td>$5,327,619</td><td>$479,843</td><td class="pos">+174.7%</td><td><div class="bar-wrap"><div class="bar" style="width:100%"></div></div></td></tr>
+          <tr><td>jun 2025</td><td>$1,092,717</td><td>$6,420,336</td><td>$956,223</td><td class="pos">+14.3%</td><td><div class="bar-wrap"><div class="bar" style="width:83%"></div></div></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="table-note">Dos anzuelos para la discusión en clase: abril de 2025 es el único mes en rojo (−11.0%) — ¿de qué categoría viene la caída? Y el +174.7% de mayo no significa un mayo extraordinario: significa que mayo de 2024 fue pésimo ($479,843, el peor mes del dataset). El denominador cuenta la mitad de la historia — y ninguna IA te va a advertir eso sola.</p>
+    </div>
+
+    <div class="measure">
+      <h3>Ranking de productos <span class="fn">RANKX</span></h3>
+      <div class="prompt-card">
+        <span class="chip">Prompt</span>
+        <p class="q">«Medida de ranking: posición de cada producto por [Ventas Netas], del más vendido al menos vendido, para usarse en una tabla con Producto[Producto] en las filas.»</p>
+      </div>
+<pre class="code">Ranking Producto =
+RANKX( ALL( Producto[Producto] ), [Ventas Netas] )</pre>
+      <p>El <code>ALL</code> dentro de <code>RANKX</code> es obligatorio: sin él, cada fila del visual solo "ve" su propio producto y todos empatan en el lugar 1. Es el error de <code>RANKX</code> más frecuente — humano o artificial.</p>
+      <div class="table-wrap">
+      <table class="results">
+        <thead><tr><th>#</th><th>Producto</th><th>Ventas Netas</th><th>Unidades</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Laptop Fabrikam Pro 15</td><td>$4,198,502</td><td>198</td><td><div class="bar-wrap"><div class="bar" style="width:100%"></div></div></td></tr>
+          <tr><td>2</td><td>Smartphone Fabrikam F5</td><td>$3,431,845</td><td>255</td><td><div class="bar-wrap"><div class="bar" style="width:82%"></div></div></td></tr>
+          <tr><td>3</td><td>Pantalla Adventure Works 55"</td><td>$2,985,408</td><td>192</td><td><div class="bar-wrap"><div class="bar" style="width:71%"></div></div></td></tr>
+          <tr><td>4</td><td>Smartphone Contoso C30</td><td>$1,893,866</td><td>259</td><td><div class="bar-wrap"><div class="bar" style="width:45%"></div></div></td></tr>
+          <tr><td>5</td><td>Desktop Proseware X500</td><td>$1,206,553</td><td>72</td><td><div class="bar-wrap"><div class="bar" style="width:29%"></div></div></td></tr>
+          <tr><td>6</td><td>Proyector Proseware P80</td><td>$1,021,138</td><td>112</td><td><div class="bar-wrap"><div class="bar" style="width:24%"></div></div></td></tr>
+          <tr><td>7</td><td>Videocámara A. Datum 4K</td><td>$977,419</td><td>81</td><td><div class="bar-wrap"><div class="bar" style="width:23%"></div></div></td></tr>
+          <tr><td>8</td><td>Cámara Contoso Zoom 40</td><td>$746,915</td><td>85</td><td><div class="bar-wrap"><div class="bar" style="width:18%"></div></div></td></tr>
+          <tr><td>9</td><td>Audífonos Contoso BT-200</td><td>$382,538</td><td>262</td><td><div class="bar-wrap"><div class="bar" style="width:9%"></div></div></td></tr>
+          <tr><td>10</td><td>Bocina Litware Home S10</td><td>$295,075</td><td>130</td><td><div class="bar-wrap"><div class="bar" style="width:7%"></div></div></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="table-note">Mira la columna de unidades: los audífonos son <em>el producto que más piezas vende</em> (262) y el penúltimo en ingreso. Si el prompt hubiera dicho solo "ranking de ventas", la IA habría elegido la métrica por ti. Un ranking depende por completo de la medida — y elegir la medida es decisión de negocio, no de sintaxis.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">05</span> Cuando la IA se equivoca: tres casos reales</h2>
+    <p>Estos tres códigos salen de sesiones reales con prompts vagos. Los tres se ven razonables. Dos compilan sin quejarse. Por eso el paso de verificar existe.</p>
+
+    <div class="measure">
+      <h3>La multiplicación de totales</h3>
+      <div class="prompt-card bad">
+        <span class="chip">Prompt que lo provocó</span>
+        <p class="q">«calcula las ventas brutas (precio por cantidad)»</p>
+      </div>
+      <span class="verdict no">✗ compila y da un número — equivocado</span>
+<pre class="code bad">Ventas Brutas =
+SUM( Ventas[PrecioUnitario] ) * SUM( Ventas[Cantidad] )</pre>
+      <p>Suma <em>todos</em> los precios, suma <em>todas</em> las cantidades, y multiplica los dos totales. Con el dataset da <strong>$6,617,124,104</strong> — 373 veces el valor real. En una tarjeta de Power BI, "6.6 mil millones" se ve tan sólido como cualquier otro número. La corrección es el <code>SUMX</code> del ejemplo 1:</p>
+      <span class="verdict si">✓ corregido</span>
+<pre class="code fix">Ventas Brutas =
+SUMX( Ventas, Ventas[Cantidad] * Ventas[PrecioUnitario] )</pre>
+      <p class="real"><span class="tag-arrow">→</span>valor correcto: $17,732,354. El prompt vago nunca dijo "fila por fila" — y la IA no tenía cómo saber que no existía una columna de importe.</p>
+    </div>
+
+    <div class="measure">
+      <h3>La función que no existe</h3>
+      <div class="prompt-card bad">
+        <span class="chip">Prompt que lo provocó</span>
+        <p class="q">«dame una fórmula tipo excel para las ventas netas»</p>
+      </div>
+      <span class="verdict no">✗ ni siquiera compila</span>
+<pre class="code bad">Ventas Netas =
+SUMPRODUCT( Ventas[Cantidad], Ventas[PrecioUnitario] - Ventas[DescuentoUnitario] )</pre>
+      <p><code>SUMPRODUCT</code> es de Excel; en DAX no existe. Pedir algo "tipo excel" empuja al modelo hacia el vocabulario equivocado — DAX y Excel comparten aspecto, no funciones. La reparación es un buen hábito general: <strong>pega el mensaje de error textual de vuelta en el chat</strong>. Con el error enfrente, el modelo casi siempre se corrige solo y llega al <code>SUMX</code> correcto. Y como vacuna en el prompt: «usa únicamente funciones DAX válidas».</p>
+    </div>
+
+    <div class="measure">
+      <h3>La columna desnuda dentro de una medida</h3>
+      <div class="prompt-card bad">
+        <span class="chip">Prompt que lo provocó</span>
+        <p class="q">«medida del margen unitario en porcentaje»</p>
+      </div>
+      <span class="verdict no">✗ error: "no se puede determinar un valor único"</span>
+<pre class="code bad">Margen Unitario % =
+DIVIDE( Ventas[PrecioUnitario] - Ventas[CostoUnitario], Ventas[PrecioUnitario] )</pre>
+      <p>Una medida se evalúa sobre <em>muchas</em> filas a la vez; escribir <code>Ventas[PrecioUnitario]</code> a secas no dice cuál de las 376 filas usar. Es la confusión medida-vs-columna, el error conceptual más común del curso. La salida es envolver la expresión en un iterador que sí tiene contexto de fila:</p>
+      <span class="verdict si">✓ corregido</span>
+<pre class="code fix">Margen Unitario % (promedio) =
+AVERAGEX(
+    Ventas,
+    DIVIDE( Ventas[PrecioUnitario] - Ventas[CostoUnitario], Ventas[PrecioUnitario] )
+)</pre>
+      <p class="real"><span class="tag-arrow">→</span>con el dataset: 35.9% de margen unitario promedio. Ojo: no es lo mismo que el Margen % global (30.6%) — el promedio simple de porcentajes no pondera por importe. Otra decisión de negocio que la IA no puede tomar por ti.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">06</span> El protocolo de verificación</h2>
+    <p>Cuatro pasos, en orden, cada vez que aceptes una medida generada por IA. Toman menos de dos minutos y con este dataset ya tienes las cifras de control:</p>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Paso 1</div><div class="value">Compila</div><div class="t">Pégala en Power BI. Si marca error, devuélvele a la IA el mensaje <em>textual</em>, no una paráfrasis.</div></div>
+      <div class="stat"><div class="label">Paso 2</div><div class="value">Cifra de control</div><div class="t">Compárala sin filtros contra un número que ya conozcas: aquí, Ventas Netas debe dar $17,139,259.</div></div>
+      <div class="stat"><div class="label">Paso 3</div><div class="value">Rebana</div><div class="t">Agrega un segmentador y valida un subconjunto a mano: la categoría Audio debe dar $677,613.</div></div>
+      <div class="stat"><div class="label">Paso 4</div><div class="value">Fila de total</div><div class="t">Revisa el total de la tabla: rankings y porcentajes suelen romperse justo ahí.</div></div>
+    </div>
+
+    <div class="callout">
+      <strong>Y un quinto paso que casi nadie usa:</strong> pídele a la IA la prueba, no solo el código — «Explícame esta medida línea por línea y proponme un caso de prueba pequeño para comprobar que es correcta». Si la explicación no coincide con lo que pediste, encontraste el error antes de que llegara al reporte.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><span class="num">07</span> Práctica: tu turno con el ciclo completo</h2>
+    <p>Descarga <code>Contoso_Mini.xlsx</code>, cárgalo en Power BI y resuelve las cuatro medidas siguientes <em>escribiendo tú el prompt</em> (con el bloque del modelo de datos incluido). La entrega son tres cosas: el prompt, el DAX resultante y la cifra. Si tu número no coincide exactamente con la columna de la derecha, el error está en el prompt o en la medida — ambos se corrigen iterando, nunca copiando.</p>
+
+    <div class="table-wrap">
+    <table class="results">
+      <thead><tr><th>#</th><th>Medida que debes obtener</th><th>Cifra a la que debes llegar</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="wrapcell">Ventas Netas de la marca Fabrikam</td><td>$7,630,347 · 44.5% del total</td></tr>
+        <tr><td>2</td><td class="wrapcell">% del Total de la categoría Computadoras</td><td>31.5%</td></tr>
+        <tr><td>3</td><td class="wrapcell">Ventas Netas solo de las filas que tuvieron descuento</td><td>$6,564,301 · 144 filas</td></tr>
+        <tr><td>4</td><td class="wrapcell">% de crecimiento YoY de mayo 2025 — más una frase que explique por qué ese número engaña</td><td>+174.7%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="table-note">Pista para la 4: la respuesta numérica está en la tabla de la sección 04; la frase que la acompaña vale más puntos que la medida.</p>
+  </section>
+
+  <footer>
+    <p>Tres ideas para llevarse de esta práctica:</p>
+    <ul>
+      <li>La IA acelera la sintaxis, no sustituye el criterio: un prompt sin modelo de datos produce código para el modelo de otra persona, y la verificación contra una cifra conocida sigue siendo trabajo tuyo.</li>
+      <li>Nunca pegues datos reales o confidenciales en un chat de IA — describe el esquema, no las filas — y respeta la política de uso de IA de tu organización.</li>
+      <li>Guarda tus prompts buenos junto con el DAX que produjeron: un prompt validado es material de estudio reutilizable, igual que una medida bien comentada.</li>
+    </ul>
+    <p class="stamp">Generado a partir de Contoso_Mini.xlsx · 376 filas · ene 2024 – jun 2025 · todas las cifras de esta página fueron calculadas y verificadas en Python antes de publicarse</p>
+  </footer>
+
+</div>
+</body>
+</html>
