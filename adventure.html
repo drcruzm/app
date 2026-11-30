@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdventureWorks · DAX avanzado</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#08162b;--panel:#0f2748;--panel2:#12315c;--line:#1f4170;--teal:#14b8a6;--teal2:#5eead4;--amber:#f59e0b;--text:#e6eef8;--muted:#9fb3c8;--red:#f87171;--green:#34d399;--sky:#7dd3fc;
+--head:'Space Grotesk','Segoe UI',system-ui,sans-serif;--body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55;font-size:15px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;max-width:1300px;margin:0 auto;padding:22px}
+#toc{position:sticky;top:22px;align-self:start;display:flex;flex-direction:column;gap:2px;font-family:var(--head);font-size:13px}
+#toc .t{color:var(--teal2);font-weight:700;letter-spacing:.08em;font-size:11px;text-transform:uppercase;margin-bottom:8px}
+#toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line);transition:.15s;cursor:pointer}
+#toc a:hover{color:var(--text)}
+#toc a.on{color:var(--amber);border-left-color:var(--amber);background:rgba(245,158,11,.08)}
+#btnPres{margin-top:12px;background:var(--amber);color:#1a1200;border:0;border-radius:8px;padding:9px 10px;font-family:var(--head);font-weight:700;font-size:12px;cursor:pointer}
+#btnPres:disabled{opacity:.35;cursor:not-allowed}
+h1,h2,h3{font-family:var(--head)}
+.hero{padding:34px 0 26px}
+.eyebrow{color:var(--teal2);font-family:var(--head);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.hero h1{font-size:clamp(26px,4vw,42px);line-height:1.12;margin:8px 0 12px}
+.hero h1 em{color:var(--amber);font-style:normal}
+.lead{color:var(--muted);max-width:780px;margin-bottom:14px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--teal);border-radius:16px;padding:30px 18px;background:rgba(20,184,166,.06);cursor:pointer;text-align:center;transition:.2s}
+.drop:hover,.drop.over{background:rgba(20,184,166,.15);border-color:var(--amber)}
+.drop .di{font-size:28px;color:var(--teal2)}
+.sm{font-size:12px;color:var(--muted)}
+.status{margin-top:10px;font-size:13px;color:var(--teal2);min-height:18px}
+.status.err{color:var(--red)}
+body:not(.loaded) #app{display:none}
+section.slide{margin-bottom:60px;scroll-margin-top:70px}
+section.slide>h2{font-size:26px;margin-bottom:6px;display:flex;align-items:baseline;gap:12px}
+.num{color:var(--amber);font-size:14px;border:1px solid var(--amber);border-radius:6px;padding:1px 7px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--teal2)}
+code{font-family:var(--mono);font-size:12.5px;color:var(--amber)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kv{font-family:var(--head);font-size:22px;font-weight:700;color:var(--teal2);margin-top:2px}
+.kv.amb{color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+pre.code{position:relative;background:#06101f;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#d7e3f2;white-space:pre}
+pre.code code{color:inherit;font-size:inherit}
+pre.code .cp{position:absolute;top:6px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer}
+.c{color:#6b839c;font-style:italic}.s{color:#86efac}.k{color:var(--teal2);font-weight:700}.f{color:var(--amber)}.m{color:var(--sky)}.n{color:#fda4af}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:14px 0}
+.ctrls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ctrls label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--text);font-size:13px;padding-bottom:6px}
+select,input[type=number]{background:#06101f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:var(--body);font-size:13px;min-width:140px}
+input[type=range]{accent-color:var(--amber);min-width:160px}
+.cw{position:relative;height:300px;margin-top:10px}
+.tw{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;font-family:var(--head);font-size:12px;color:var(--teal2)}
+td{padding:7px 10px;border-top:1px solid var(--line)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--green)}.dn{color:var(--red)}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:default}
+button.chip{cursor:pointer}
+.chip.hi{background:rgba(52,211,153,.15);color:var(--green);border-color:var(--green)}
+.chip.md{background:rgba(245,158,11,.15);color:var(--amber);border-color:var(--amber)}
+.chip.lo{background:rgba(248,113,113,.15);color:var(--red);border-color:var(--red)}
+.pill{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer;margin:0 6px 6px 0}
+.pill.on{background:var(--teal);color:#032a26;border-color:var(--teal);font-weight:700}
+.pill.ai{border-color:var(--amber);color:var(--amber)}
+.hrow{display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;padding:5px 0;font-size:13px;cursor:pointer}
+.hrow:hover .hl{color:var(--amber)}
+.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb{background:#06101f;border-radius:6px;height:14px;overflow:hidden}
+.hb i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:6px}
+.hb i.neg{background:linear-gradient(90deg,#b45309,var(--amber))}
+.hv{text-align:right;color:var(--muted);font-size:12px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--amber);padding:6px 12px;margin:10px 0;background:rgba(245,158,11,.06);border-radius:0 8px 8px 0}
+.warn{color:var(--amber);font-size:13px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-family:var(--head);font-weight:600}
+summary small{color:var(--muted);font-weight:400;margin-left:8px}
+.star{display:grid;grid-template-areas:". date ." "prod fact cust" ". terr .";gap:10px;max-width:560px;margin:16px 0;text-align:center}
+.star div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:var(--head);font-size:13px}
+.star .f{grid-area:fact;background:var(--teal);color:#032a26;font-weight:700;border-color:var(--teal)}
+.star .dt{grid-area:date}.star .pr{grid-area:prod}.star .cu{grid-area:cust}.star .te{grid-area:terr}
+.star small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.narr{font-size:15px;line-height:1.7}
+.narr b{color:var(--amber)}
+#presBar{display:none}
+body.pres{font-size:17px}
+body.pres #toc,body.pres #hero{display:none}
+body.pres .layout{display:block;max-width:1100px}
+body.pres section.slide{display:none;margin-bottom:0}
+body.pres section.slide.active{display:block;min-height:80vh;padding-bottom:70px}
+body.pres #presBar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:center;align-items:center;gap:14px;background:rgba(6,16,31,.95);border-top:1px solid var(--line);padding:10px;z-index:60}
+#presBar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:var(--head)}
+#presBar button.x{background:var(--amber);color:#1a1200;border:0;font-weight:700}
+@media(max-width:900px){
+ .layout{display:block;padding:12px}
+ #toc{position:sticky;top:0;z-index:40;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:12px;gap:6px;align-items:center}
+ #toc .t{display:none}
+ #toc a{white-space:nowrap;border-left:0;border-bottom:2px solid var(--line);padding:6px 9px}
+ #toc a.on{border-bottom-color:var(--amber)}
+ #btnPres{margin:0 0 0 6px;white-space:nowrap}
+ .hrow{grid-template-columns:100px 1fr 90px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="toc">
+ <div class="t">Contenido</div>
+ <a href="#hero">Carga</a><a href="#modelo">01 Modelo</a><a href="#medidas">02 Medidas base</a><a href="#calculate">03 CALCULATE</a><a href="#var">04 VAR · tiempo</a><a href="#segmento">05 VAR + SWITCH</a><a href="#pareto">06 Pareto ABC</a><a href="#ranking">07 RANKX · TOPN</a><a href="#avanzadas">08 Funciones avanzadas</a><a href="#ia">09 Visuales de IA</a><a href="#retos">10 Retos</a>
+ <button id="btnPres" disabled title="Carga el archivo primero">▶ Modo presentación</button>
+</nav>
+<main>
+<section id="hero" class="hero">
+ <div class="eyebrow">Diplomado Power BI · DAX</div>
+ <h1>AdventureWorks: <em>CALCULATE</em>, <em>VAR</em> y funciones avanzadas</h1>
+ <p class="lead">Carga <b>AdventureWorks_DAX_Practica.xlsx</b>. Ninguna cifra viene incrustada: todo se calcula en tu navegador desde el archivo, replicando la lógica de cada medida DAX que se muestra.</p>
+ <label id="drop" class="drop" for="file">
+  <div class="di">⬆</div>
+  <div><b>Arrastra el .xlsx aquí</b> o haz clic para elegirlo</div>
+  <div class="sm">Hojas esperadas: FactSales · DimProduct · DimCustomer · DimDate · DimTerritory</div>
+  <input id="file" type="file" accept=".xlsx,.xls" hidden>
+ </label>
+ <div id="upStatus" class="status"></div>
+</section>
+
+<div id="app">
+
+<section class="slide" id="modelo">
+ <h2><span class="num">01</span>Modelo y datos</h2>
+ <p class="lead">Esquema en estrella: los filtros fluyen de las dimensiones hacia <code>FactSales</code>. Entender esa dirección es la base para razonar el contexto de filtro en CALCULATE.</p>
+ <div class="kgrid" id="mdl"></div>
+ <p class="warn" id="mdlWarn"></p>
+ <div class="star">
+  <div class="dt">DimDate<small>Date</small></div>
+  <div class="pr">DimProduct<small>ProductKey</small></div>
+  <div class="f">FactSales<small style="color:#064e46">hechos</small></div>
+  <div class="cu">DimCustomer<small>CustomerKey</small></div>
+  <div class="te">DimTerritory<small>TerritoryKey</small></div>
+ </div>
+<pre class="code" data-nohl><code>FactSales[OrderDate]    → DimDate[Date]              (muchos a uno)
+FactSales[ProductKey]   → DimProduct[ProductKey]     (muchos a uno)
+FactSales[CustomerKey]  → DimCustomer[CustomerKey]   (muchos a uno)
+FactSales[TerritoryKey] → DimTerritory[TerritoryKey] (muchos a uno)</code></pre>
+ <div class="note">Marca <b>DimDate</b> como tabla de fechas (Herramientas de tabla → Marcar como tabla de fechas). Sin eso, DATEADD, TOTALYTD y SAMEPERIODLASTYEAR no son confiables.</div>
+</section>
+
+<section class="slide" id="medidas">
+ <h2><span class="num">02</span>Medidas base</h2>
+ <p class="lead">Todo lo demás se construye sobre estas medidas. Valores calculados con todo el archivo (sin filtros).</p>
+ <div class="kgrid" id="kpis"></div>
+<pre class="code"><code>Total Ventas  = SUM(FactSales[SalesAmount])
+Total Costo   = SUM(FactSales[TotalCost])
+Utilidad      = [Total Ventas] - [Total Costo]
+Margen %      = DIVIDE([Utilidad], [Total Ventas])
+Pedidos       = DISTINCTCOUNT(FactSales[OrderNumber])
+Ticket Prom   = DIVIDE([Total Ventas], [Pedidos])
+
+// Iterador: misma utilidad, evaluada fila por fila
+Utilidad SUMX = SUMX(FactSales, FactSales[SalesAmount] - FactSales[TotalCost])</code></pre>
+ <div class="note">Usa <b>DIVIDE</b> en lugar de <code>/</code>: devuelve BLANK ante división entre cero y evita errores en los visuales.</div>
+</section>
+
+<section class="slide" id="calculate">
+ <h2><span class="num">03</span>CALCULATE: modificar el contexto de filtro</h2>
+ <p class="lead">Simula una segmentación de categoría en el reporte y compara qué pasa cuando CALCULATE <b>sobrescribe</b>, <b>quita</b> o <b>intersecta</b> filtros.</p>
+ <div class="ctrls">
+  <label>Segmentación en el reporte (categoría)<select id="cSlicer"></select></label>
+  <label>Filtro de categoría en CALCULATE<select id="cCat"></select></label>
+  <label>Filtro de país en CALCULATE<select id="cCountry"></select></label>
+  <label class="ck"><input type="checkbox" id="cAll"> REMOVEFILTERS(DimProduct)</label>
+  <label class="ck"><input type="checkbox" id="cKeep"> KEEPFILTERS</label>
+ </div>
+ <pre class="code"><code id="cDax"></code></pre>
+ <div class="kgrid" id="cRes"></div>
+ <div class="note" id="cNote"></div>
+ <div class="cw"><canvas id="cCatChart"></canvas></div>
+</section>
+
+<section class="slide" id="var">
+ <h2><span class="num">04</span>VAR / RETURN: crecimiento y acumulados</h2>
+ <p class="lead">Las variables se calculan <b>una sola vez</b>, hacen la fórmula legible y evitan repetir expresiones costosas. Aquí: crecimiento contra el periodo previo con DATEADD.</p>
+ <div class="ctrls"><label>Granularidad<select id="tGran"><option value="m">Mes (DATEADD −1 MONTH)</option><option value="d">Día (DATEADD −1 DAY)</option></select></label></div>
+ <pre class="code"><code id="tDax"></code></pre>
+ <div class="cw"><canvas id="tChart"></canvas></div>
+ <div class="tw"><table id="tTable"></table></div>
+ <div class="note" id="tNote"></div>
+</section>
+
+<section class="slide" id="segmento">
+ <h2><span class="num">05</span>VAR + SWITCH(TRUE()): clasificar el margen</h2>
+ <p class="lead">Compara el margen de cada subcategoría contra el margen global (<code>REMOVEFILTERS</code> dentro de una variable) y clasifícalo con SWITCH(TRUE()).</p>
+ <div class="ctrls"><label>Tolerancia: <b id="sTolV">10%</b><input type="range" id="sTol" min="2" max="30" value="10"></label></div>
+ <pre class="code"><code id="sDax"></code></pre>
+ <div class="cw"><canvas id="sChart"></canvas></div>
+ <div class="tw"><table id="sTable"></table></div>
+</section>
+
+<section class="slide" id="pareto">
+ <h2><span class="num">06</span>Pareto ABC con tablas virtuales</h2>
+ <p class="lead">Clasifica productos por su contribución acumulada. Combina VAR, FILTER y ALLSELECTED para construir el acumulado sin columnas físicas.</p>
+ <div class="ctrls">
+  <label>Clase A hasta (%)<input type="number" id="pA" value="80" min="10" max="95"></label>
+  <label>Clase B hasta (%)<input type="number" id="pB" value="95" min="50" max="99"></label>
+ </div>
+ <pre class="code"><code id="pDax"></code></pre>
+ <div class="kgrid" id="pSum"></div>
+ <div class="cw"><canvas id="pChart"></canvas></div>
+ <div class="note"><code>ProductName</code> se repite entre productos distintos (misma descripción, diferente <code>ProductKey</code>). Por eso el Pareto agrupa por <b>ProductKey</b>.</div>
+</section>
+
+<section class="slide" id="ranking">
+ <h2><span class="num">07</span>RANKX y TOPN</h2>
+ <p class="lead">Ranking dinámico y concentración de ventas del Top N sobre la dimensión que elijas.</p>
+ <div class="ctrls">
+  <label>Dimensión<select id="rDim"></select></label>
+  <label>Top N: <b id="rNV">3</b><input type="range" id="rN" min="1" max="10" value="3"></label>
+ </div>
+ <pre class="code"><code id="rDax"></code></pre>
+ <div class="kgrid" id="rSum"></div>
+ <div class="cw"><canvas id="rChart"></canvas></div>
+ <div class="tw"><table id="rTable"></table></div>
+</section>
+
+<section class="slide" id="avanzadas">
+ <h2><span class="num">08</span>Funciones avanzadas aplicadas al modelo</h2>
+ <p class="lead">Patrones listos para pegar en Power BI Desktop (vista de modelado o DAX query view).</p>
+ <details open><summary>Medida dinámica <small>SELECTEDVALUE + SWITCH</small></summary>
+<pre class="code"><code>Medida Dinámica =
+SWITCH(
+    SELECTEDVALUE(ParamMedida[Medida], "Ventas"),
+    "Ventas",   [Total Ventas],
+    "Utilidad", [Utilidad],
+    "Margen",   [Margen %],
+    [Total Ventas]
+)</code></pre>
+ <p class="sm">ParamMedida es una tabla desconectada (Especificar datos) con una columna «Medida». Úsala en una segmentación para que el usuario cambie la métrica del visual.</p></details>
+ <details><summary>Texto dinámico <small>CONCATENATEX + TOPN</small></summary>
+<pre class="code"><code>Top 3 Subcategorías =
+CONCATENATEX(
+    TOPN(3, VALUES(DimProduct[ProductSubcategory]), [Total Ventas], DESC),
+    DimProduct[ProductSubcategory] &amp; " (" &amp; FORMAT([Total Ventas], "$#,##0") &amp; ")",
+    " · ",
+    [Total Ventas], DESC
+)</code></pre>
+ <p class="sm">Ideal para títulos dinámicos y para alimentar un Smart Narrative.</p></details>
+ <details><summary>Segmentación de clientes <small>ADDCOLUMNS + PERCENTILEX.INC</small></summary>
+<pre class="code"><code>Clientes VIP =
+VAR Clientes = ADDCOLUMNS(VALUES(DimCustomer[CustomerKey]), "@Ventas", [Total Ventas])
+VAR Corte    = PERCENTILEX.INC(Clientes, [@Ventas], 0.9)
+RETURN
+    COUNTROWS(FILTER(Clientes, [@Ventas] &gt;= Corte))</code></pre>
+ <p class="sm">La tabla virtual vive solo durante la evaluación de la medida: no ocupa memoria en el modelo.</p></details>
+ <details><summary>Inteligencia de tiempo <small>TOTALYTD · SAMEPERIODLASTYEAR · DATESINPERIOD</small></summary>
+<pre class="code"><code>Ventas YTD          = TOTALYTD([Total Ventas], DimDate[Date])
+Ventas FYTD         = TOTALYTD([Total Ventas], DimDate[Date], "6/30")
+Ventas Año Anterior = CALCULATE([Total Ventas], SAMEPERIODLASTYEAR(DimDate[Date]))
+Var YoY %           = DIVIDE([Total Ventas] - [Ventas Año Anterior], [Ventas Año Anterior])
+Ventas 3M           =
+    CALCULATE(
+        [Total Ventas],
+        DATESINPERIOD(DimDate[Date], MAX(DimDate[Date]), -3, MONTH)
+    )</code></pre>
+ <p class="sm">DimDate trae <code>FiscalYear</code> con año fiscal que inicia en julio; por eso FYTD usa cierre «6/30».</p></details>
+ <details><summary>Iterador con contexto <small>AVERAGEX + ALLSELECTED</small></summary>
+<pre class="code"><code>Ventas vs Promedio =
+VAR Actual   = [Total Ventas]
+VAR Promedio = AVERAGEX(ALLSELECTED(DimProduct[ProductSubcategory]), [Total Ventas])
+RETURN
+    DIVIDE(Actual - Promedio, Promedio)</code></pre></details>
+ <details><summary>Tablas calculadas y consultas <small>SUMMARIZECOLUMNS + CALCULATETABLE</small></summary>
+<pre class="code"><code>Ventas Bikes EEUU =
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        DimTerritory[Region],
+        "Ventas", [Total Ventas],
+        "Margen", [Margen %]
+    ),
+    DimProduct[ProductCategory] = "Bikes",
+    DimTerritory[Country] = "United States"
+)</code></pre>
+ <p class="sm">Pruébala en la vista de consulta DAX con <code>EVALUATE</code> antes del nombre.</p></details>
+</section>
+
+<section class="slide" id="ia">
+ <h2><span class="num">09</span>Visuales de inteligencia artificial</h2>
+ <p class="lead">Cada bloque trae la configuración exacta de campos para este modelo y una <b>simulación didáctica</b> con tus datos. Power BI usa algoritmos más sofisticados; aquí se ilustra la lógica.</p>
+
+ <h3>Key Influencers (influenciadores clave)</h3>
+ <div class="card">
+  <p class="sm"><b>Configuración:</b> Analizar → columna calculada <code>Venta Alta</code> (valor «Alta»). Explicar por → <code>ProductCategory</code>, <code>ProductSubcategory</code>, <code>Country</code>, <code>Region</code>, <code>Occupation</code>, <code>Education</code>, <code>TotalChildren</code>.</p>
+<pre class="code"><code>Venta Alta =
+VAR Umbral = PERCENTILE.INC(FactSales[SalesAmount], 0.75)
+RETURN IF(FactSales[SalesAmount] &gt;= Umbral, "Alta", "Normal")</code></pre>
+  <div class="ctrls"><label>Objetivo<select id="kiT"><option value="venta">Venta alta (percentil 75)</option><option value="margen">Margen de línea ≥ margen global</option></select></label></div>
+  <div id="kiOut"></div>
+  <div class="note">Simulación por <b>lift</b> (tasa en el segmento ÷ tasa global), mínimo de filas por segmento. Power BI ajusta un modelo de aprendizaje automático que controla el efecto conjunto de las variables.</div>
+ </div>
+
+ <h3>Decomposition Tree (árbol de descomposición)</h3>
+ <div class="card">
+  <p class="sm"><b>Configuración:</b> Analizar → <code>[Total Ventas]</code>. Explicar por → Continent, Country, Region, ProductCategory, ProductSubcategory, Occupation. Prueba «Valor alto/bajo» (división con IA) en el menú del «+».</p>
+  <div id="trCrumb" style="margin:8px 0"></div>
+  <div id="trDims" style="margin:8px 0"></div>
+  <div id="trBars"></div>
+  <div class="note">Clic en una barra para profundizar. «Sugerir» elige la dimensión donde un solo miembro concentra más ventas (aproximación; Power BI usa un criterio estadístico propio).</div>
+ </div>
+
+ <h3>Detección de anomalías</h3>
+ <div class="card">
+  <p class="sm"><b>Configuración:</b> gráfico de líneas con eje <code>DimDate[Date]</code> (continuo) y valor <code>[Total Ventas]</code> → panel Análisis → Buscar anomalías → ajusta la sensibilidad → «Explicaciones posibles».</p>
+  <div class="ctrls"><label>Sensibilidad: <b id="aSV">50</b><input type="range" id="aS" min="0" max="100" value="50"></label></div>
+  <div class="cw"><canvas id="aChart"></canvas></div>
+  <div id="aMsg" class="sm"></div>
+  <div class="note">Simulación con z-score (desviaciones estándar de la media diaria). Mayor sensibilidad = umbral más bajo = más puntos marcados.</div>
+ </div>
+
+ <h3>Smart Narrative (narrativa inteligente)</h3>
+ <div class="card">
+  <p class="sm"><b>Configuración:</b> Insertar → Narrativa inteligente (sobre la página o sobre un visual). Con «+ Valor» agrega medidas como <code>[Margen %]</code> o <code>[Top 3 Subcategorías]</code> al texto.</p>
+  <p class="narr" id="narr"></p>
+  <div class="note">Texto generado con tus datos. En Power BI se actualiza solo al filtrar la página.</div>
+ </div>
+
+ <div class="g2">
+  <div class="card"><h3 style="margin-top:0">Preguntas y respuestas (Q&amp;A)</h3>
+   <p class="sm">Preguntas útiles: «total sales by product category», «gross margin by country», «top 5 regions by total sales».</p>
+   <p class="sm"><b>Setup:</b> en Configuración de Q&amp;A agrega sinónimos: Total Ventas → ingresos, facturación, revenue; Utilidad → ganancia, profit; ProductCategory → línea. Verifica el soporte de idioma de tu versión; si falla en español, entrena con términos en inglés.</p></div>
+  <div class="card"><h3 style="margin-top:0">Pronóstico y «Explicar el aumento»</h3>
+   <p class="sm"><b>Forecast:</b> línea con eje continuo de fecha → Análisis → Pronóstico: longitud 14 días, confianza 95%, estacionalidad 7 (días por ciclo).</p>
+   <p class="sm"><b>Explicar el aumento:</b> clic derecho sobre un punto de una línea o barra → Analizar → Explicar el aumento/disminución. Funciona mejor con varias dimensiones relacionadas.</p></div>
+ </div>
+</section>
+
+<section class="slide" id="retos">
+ <h2><span class="num">10</span>Retos para los alumnos</h2>
+ <p class="lead">Cada reto tiene su solución oculta. Pídeles que la escriban antes de abrirla.</p>
+ <details><summary>Reto 1 · Ventas del último mes con datos <small>CALCULATE + REMOVEFILTERS</small></summary>
+<pre class="code"><code>Ventas Último Mes =
+VAR UltimaFecha = CALCULATE(MAX(FactSales[OrderDate]), REMOVEFILTERS(DimDate))
+VAR Inicio      = DATE(YEAR(UltimaFecha), MONTH(UltimaFecha), 1)
+RETURN
+    CALCULATE(
+        [Total Ventas],
+        REMOVEFILTERS(DimDate),
+        DimDate[Date] &gt;= Inicio,
+        DimDate[Date] &lt;= UltimaFecha
+    )</code></pre></details>
+ <details><summary>Reto 2 · Brecha de margen Bikes vs Accessories <small>VAR</small></summary>
+<pre class="code"><code>Brecha Margen =
+VAR MargenBikes = CALCULATE([Margen %], DimProduct[ProductCategory] = "Bikes")
+VAR MargenAcc   = CALCULATE([Margen %], DimProduct[ProductCategory] = "Accessories")
+RETURN
+    MargenBikes - MargenAcc</code></pre></details>
+ <details><summary>Reto 3 · % de ventas internacionales <small>CALCULATE con &lt;&gt;</small></summary>
+<pre class="code"><code>% Ventas Internacionales =
+VAR Total = [Total Ventas]
+VAR Intl  = CALCULATE([Total Ventas], DimTerritory[Country] &lt;&gt; "United States")
+RETURN
+    DIVIDE(Intl, Total)</code></pre></details>
+ <details><summary>Reto 4 · % de ventas de clientes con ingreso alto <small>filtro entre tablas</small></summary>
+<pre class="code"><code>% Ventas Ingreso Alto =
+DIVIDE(
+    CALCULATE([Total Ventas], DimCustomer[AnnualIncome] &gt;= 100000),
+    [Total Ventas]
+)</code></pre></details>
+ <details><summary>Reto 5 · Promedio móvil de 3 meses <small>DATESINPERIOD</small></summary>
+<pre class="code"><code>Promedio Móvil 3M =
+VAR Fin = MAX(DimDate[Date])
+RETURN
+    DIVIDE(
+        CALCULATE([Total Ventas], DATESINPERIOD(DimDate[Date], Fin, -3, MONTH)),
+        3
+    )</code></pre></details>
+ <div class="note"><b>Para reflexionar:</b> ¿en qué reto cambia el resultado si quitas el <code>REMOVEFILTERS</code> o cambias el <code>&lt;&gt;</code> por <code>KEEPFILTERS</code>? Pruébalo con una segmentación de año activa.</div>
+</section>
+
+</div><!-- /app -->
+</main>
+</div>
+
+<div id="presBar"><button id="pPrev">◀</button><span id="pCount" class="sm"></span><button id="pNext">▶</button><button class="x" id="pExit">Salir</button></div>
+
+<script>
+Chart.defaults.color='#9fb3c8';Chart.defaults.borderColor='rgba(159,179,200,.15)';
+Chart.defaults.font.family="'IBM Plex Sans','Segoe UI',sans-serif";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>(n==null||!isFinite(n))?'—':'$'+Math.round(n).toLocaleString('en-US');
+const pctF=(n,d=1)=>(n==null||!isFinite(n))?'—':(n*100).toFixed(d)+'%';
+const pad=n=>String(n).padStart(2,'0');
+const sum=(rows,f=r=>r.sales)=>{let s=0;for(const r of rows)s+=f(r);return s};
+const groupSum=(rows,key,f=r=>r.sales)=>{const m=new Map();for(const r of rows){const k=key(r);m.set(k,(m.get(k)||0)+f(r))}return m};
+const margin=rows=>{const v=sum(rows);return v?(v-sum(rows,r=>r.cost))/v:null};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const uniq=(rows,f)=>[...new Set(rows.map(f))].sort();
+function mk(id,cfg){const old=Chart.getChart(id);if(old)old.destroy();return new Chart(document.getElementById(id),cfg)}
+
+/* ---------- resaltado DAX ---------- */
+function hl(src){
+ const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const re=/(\/\/[^\n]*)|("[^"]*")|(\b(?:VAR|RETURN)\b)|(\b[A-Z][A-Z0-9\.]+(?=\())|(\[[^\]]+\])|(\b\d+(?:\.\d+)?\b)/g;
+ let out='',last=0,m;
+ while((m=re.exec(src))){out+=e(src.slice(last,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'f':m[5]?'m':'n';out+='<span class="'+c+'">'+e(m[0])+'</span>';last=m.index+m[0].length}
+ return out+e(src.slice(last));
+}
+function setCode(id,txt){const el=document.getElementById(id);el.dataset.raw=txt;el.innerHTML=hl(txt)}
+async function copyTxt(t,btn){try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove()}btn.textContent='✓ Copiado';setTimeout(()=>btn.textContent='Copiar',1200)}
+function decorateCode(){
+ $$('pre.code').forEach(p=>{
+  const c=p.querySelector('code');
+  if(!c.dataset.raw&&c.textContent){c.dataset.raw=c.textContent;if(!p.hasAttribute('data-nohl'))c.innerHTML=hl(c.dataset.raw)}
+  if(!p.querySelector('.cp')){const b=document.createElement('button');b.className='cp';b.textContent='Copiar';b.onclick=()=>copyTxt(c.dataset.raw||c.textContent,b);p.appendChild(b)}
+ });
+}
+
+/* ---------- fechas ---------- */
+function dayKey(v){
+ if(v==null||v==='')return null;
+ if(v instanceof Date){const t=new Date(v.getTime()+43200000);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+ if(typeof v==='number')return new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,10);
+ const s=String(v);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ const d=new Date(s);return isNaN(d)?null:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+const addDays=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const prevMonth=k=>{let[y,m]=k.split('-').map(Number);m--;if(m===0){m=12;y--}return y+'-'+pad(m)};
+
+/* ---------- carga ---------- */
+let D=null;
+const drop=$('#drop'),fileIn=$('#file'),st=$('#upStatus');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+fileIn.addEventListener('change',e=>{if(e.target.files[0])handleFile(e.target.files[0])});
+
+async function handleFile(file){
+ st.className='status';st.textContent='Leyendo '+file.name+'…';
+ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  const sh=n=>{const w=wb.Sheets[n];if(!w)throw new Error('No encontré la hoja "'+n+'"');return XLSX.utils.sheet_to_json(w,{defval:null})};
+  const F=sh('FactSales'),P=sh('DimProduct'),C=sh('DimCustomer'),T=sh('DimTerritory');
+  const pm=new Map(P.map(p=>[+p.ProductKey,p])),cm=new Map(C.map(c=>[+c.CustomerKey,c])),tm=new Map(T.map(t=>[+t.TerritoryKey,t]));
+  const rows=[],names=new Map();let noCust=0;
+  for(const f of F){
+   const d=dayKey(f.OrderDate);if(!d)continue;
+   const p=pm.get(+f.ProductKey)||{},c=cm.get(+f.CustomerKey),t=tm.get(+f.TerritoryKey)||{};
+   if(!c)noCust++;
+   const pk=+f.ProductKey;
+   if(!names.has(pk))names.set(pk,(p.ProductName||'Producto')+' · '+pk);
+   rows.push({d,ym:d.slice(0,7),order:f.OrderNumber,pk,sales:+f.SalesAmount||0,cost:+f.TotalCost||0,
+    cat:p.ProductCategory||'(sin producto)',sub:p.ProductSubcategory||'(sin producto)',
+    country:t.Country||'(sin territorio)',region:t.Region||'(sin territorio)',continent:t.Continent||'(sin territorio)',
+    occ:c?c.Occupation:'(sin cliente)',edu:c?c.Education:'(sin cliente)',kids:c?('Hijos: '+c.TotalChildren):'(sin cliente)'});
+  }
+  if(!rows.length)throw new Error('FactSales no tiene filas con OrderDate válido');
+  D={rows,names,nProd:P.length,nCust:C.length,nTerr:T.length,noCust};
+  st.textContent='✓ '+file.name+' cargado: '+rows.length.toLocaleString('en-US')+' filas en FactSales';
+  document.body.classList.add('loaded');
+  $('#btnPres').disabled=false;$('#btnPres').title='';
+  initAll();
+  document.getElementById('modelo').scrollIntoView({behavior:'smooth'});
+ }catch(err){st.className='status err';st.textContent='✗ '+err.message}
+}
+
+function initAll(){
+ renderModelo();renderKPIs();initCalc();initTime();initSeg();initPareto();initRank();initKI();initTree();initAnom();renderNarr();decorateCode();
+}
+
+/* ---------- 01 / 02 ---------- */
+function renderModelo(){
+ const r=D.rows;let mn='9999',mx='0000';for(const x of r){if(x.d<mn)mn=x.d;if(x.d>mx)mx=x.d}
+ D.mn=mn;D.mx=mx;
+ $('#mdl').innerHTML=[['FactSales',r.length],['Productos',D.nProd],['Clientes',D.nCust],['Territorios',D.nTerr],['Desde',mn],['Hasta',mx]]
+  .map(([a,b])=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv">'+(typeof b==='number'?b.toLocaleString('en-US'):b)+'</div></div>').join('');
+ $('#mdlWarn').textContent=D.noCust?('⚠ '+D.noCust.toLocaleString('en-US')+' filas de FactSales no encuentran su cliente en DimCustomer; se muestran como "(sin cliente)".'):'';
+}
+function renderKPIs(){
+ const r=D.rows,v=sum(r),c=sum(r,x=>x.cost),o=new Set(r.map(x=>x.order)).size;
+ $('#kpis').innerHTML=[['Total Ventas',money(v)],['Total Costo',money(c)],['Utilidad',money(v-c)],['Margen %',pctF(v?(v-c)/v:null)],['Pedidos',o.toLocaleString('en-US')],['Ticket Prom',money(o?v/o:null)]]
+  .map(([a,b])=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv amb">'+b+'</div></div>').join('');
+}
+
+/* ---------- 03 CALCULATE ---------- */
+function fillSel(id,vals,first){$(id).innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+v+'</option>').join('')}
+function initCalc(){
+ const cats=uniq(D.rows,r=>r.cat),cs=uniq(D.rows,r=>r.country);
+ fillSel('#cSlicer',cats,'Todas las categorías');fillSel('#cCat',cats,'Sin filtro');fillSel('#cCountry',cs,'Sin filtro');
+ $('#cAll').checked=false;$('#cKeep').checked=false;
+ ['#cSlicer','#cCat','#cCountry','#cAll','#cKeep'].forEach(s=>$(s).onchange=runCalc);
+ runCalc();
+}
+function runCalc(){
+ const sl=$('#cSlicer').value,cc=$('#cCat').value,cp=$('#cCountry').value,all=$('#cAll').checked,keep=$('#cKeep').checked;
+ let cat=sl||null,country=null,empty=false;const mods=[];
+ if(all){cat=null;mods.push('REMOVEFILTERS(DimProduct)')}
+ if(cc){
+  if(keep){mods.push('KEEPFILTERS(DimProduct[ProductCategory] = "'+cc+'")');if(cat&&cat!==cc)empty=true;else cat=cc}
+  else{mods.push('DimProduct[ProductCategory] = "'+cc+'"');cat=cc}
+ }
+ if(cp){mods.push('DimTerritory[Country] = "'+cp+'"');country=cp}
+ const ctxRows=D.rows.filter(r=>!sl||r.cat===sl);
+ const res=empty?[]:D.rows.filter(r=>(!cat||r.cat===cat)&&(!country||r.country===country));
+ const tot=sum(D.rows),vCtx=sum(ctxRows),vRes=sum(res);
+ setCode('cDax','Ventas CALCULATE =\nCALCULATE(\n    [Total Ventas]'+mods.map(m=>',\n    '+m).join('')+'\n)');
+ $('#cRes').innerHTML=[['Visual sin CALCULATE',money(vCtx)],['Resultado de la medida',money(vRes)],['% del gran total',pctF(tot?vRes/tot:null)]]
+  .map(([a,b],i)=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv'+(i===1?' amb':'')+'">'+b+'</div></div>').join('');
+ let note='CALCULATE aplica los filtros sobre el contexto actual.';
+ if(sl&&cc&&!keep)note='Sin KEEPFILTERS, el filtro «'+cc+'» <b>reemplaza</b> la segmentación «'+sl+'» sobre la misma columna.';
+ if(sl&&cc&&keep)note=sl===cc?'KEEPFILTERS intersecta: «'+sl+'» ∩ «'+cc+'» es «'+sl+'».':'KEEPFILTERS intersecta: «'+sl+'» ∩ «'+cc+'» no tiene elementos y la medida devuelve BLANK.';
+ if(all&&sl&&!cc)note='REMOVEFILTERS elimina la segmentación de categoría: la medida ignora «'+sl+'».';
+ $('#cNote').innerHTML=note;
+ const cats=uniq(D.rows,r=>r.cat);
+ const base=groupSum(D.rows,r=>r.cat),withC=groupSum(country?D.rows.filter(r=>r.country===country):D.rows,r=>r.cat);
+ const ds=[{label:'Todas las ventas',data:cats.map(c=>base.get(c)||0),backgroundColor:'#14b8a6'}];
+ if(country)ds.push({label:'Con DimTerritory[Country] = "'+country+'"',data:cats.map(c=>withC.get(c)||0),backgroundColor:'#f59e0b'});
+ mk('cCatChart',{type:'bar',data:{labels:cats,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'Ventas por categoría'}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}}}}});
+}
+
+/* ---------- 04 VAR · tiempo ---------- */
+function initTime(){
+ const months=new Set(D.rows.map(r=>r.ym)).size;
+ $('#tGran').value=months<3?'d':'m';$('#tGran').onchange=runTime;runTime();
+}
+function runTime(){
+ const g=$('#tGran').value,U=g==='m'?'MONTH':'DAY';
+ const m=groupSum(D.rows,r=>g==='m'?r.ym:r.d),keys=[...m.keys()].sort();
+ let acc=0;const tb=keys.map(k=>{const cur=m.get(k),pk=g==='m'?prevMonth(k):addDays(k,-1),prev=m.has(pk)?m.get(pk):null;acc+=cur;return{k,cur,prev,chg:prev?(cur-prev)/prev:null,acc}});
+ setCode('tDax','Crecimiento % =\nVAR VentasActual  = [Total Ventas]\nVAR VentasPrevias = CALCULATE([Total Ventas], DATEADD(DimDate[Date], -1, '+U+'))\nVAR Cambio        = VentasActual - VentasPrevias\nRETURN\n    IF(NOT ISBLANK(VentasPrevias), DIVIDE(Cambio, VentasPrevias))\n\nVentas Acumuladas =\nCALCULATE(\n    [Total Ventas],\n    FILTER(ALL(DimDate[Date]), DimDate[Date] <= MAX(DimDate[Date]))\n)');
+ mk('tChart',{type:'bar',data:{labels:tb.map(t=>t.k),datasets:[
+  {type:'bar',label:'Ventas',data:tb.map(t=>t.cur),backgroundColor:'#14b8a6',order:2},
+  {type:'line',label:'Acumuladas',data:tb.map(t=>t.acc),borderColor:'#f59e0b',backgroundColor:'#f59e0b',yAxisID:'y2',pointRadius:keys.length>60?0:3,tension:.25,order:1}]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},y2:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxTicksLimit:14}}}}});
+ $('#tTable').innerHTML='<thead><tr><th>Periodo</th><th class="r">VentasActual</th><th class="r">VentasPrevias</th><th class="r">Crecimiento %</th><th class="r">Acumuladas</th></tr></thead><tbody>'+
+  tb.map(t=>'<tr><td>'+t.k+'</td><td class="r">'+money(t.cur)+'</td><td class="r">'+(t.prev==null?'<span class="sm">BLANK</span>':money(t.prev))+'</td><td class="r '+(t.chg==null?'':t.chg>=0?'up':'dn')+'">'+(t.chg==null?'—':(t.chg>=0?'▲ ':'▼ ')+pctF(Math.abs(t.chg)))+'</td><td class="r">'+money(t.acc)+'</td></tr>').join('')+'</tbody>';
+ $('#tNote').innerHTML='El primer periodo (o cualquiera sin periodo previo con datos) devuelve BLANK: el <code>IF(NOT ISBLANK())</code> evita mostrar un crecimiento engañoso.'+(g==='d'?' Con pocos meses de datos conviene analizar por día.':'');
+}
+
+/* ---------- 05 VAR + SWITCH ---------- */
+function initSeg(){$('#sTol').oninput=runSeg;runSeg()}
+function runSeg(){
+ const tol=+$('#sTol').value/100;$('#sTolV').textContent=Math.round(tol*100)+'%';
+ const g=margin(D.rows);
+ const subs=[...groupSum(D.rows,r=>r.sub)].map(([k,v])=>{const rs=D.rows.filter(r=>r.sub===k),c=sum(rs,r=>r.cost),mg=v?(v-c)/v:null;
+  const cls=mg==null?'—':mg>=g*(1+tol)?'Alto':mg>=g*(1-tol)?'Medio':'Bajo';return{k,v,u:v-c,mg,cls}}).sort((a,b)=>b.mg-a.mg);
+ setCode('sDax','Clasificación Margen =\nVAR Margen       = [Margen %]\nVAR MargenGlobal = CALCULATE([Margen %], REMOVEFILTERS(DimProduct))\nVAR Tolerancia   = '+tol.toFixed(2)+'\nRETURN\nSWITCH(\n    TRUE(),\n    ISBLANK(Margen), BLANK(),\n    Margen >= MargenGlobal * (1 + Tolerancia), "Alto",\n    Margen >= MargenGlobal * (1 - Tolerancia), "Medio",\n    "Bajo"\n)');
+ const col={Alto:'#34d399',Medio:'#f59e0b',Bajo:'#f87171','—':'#9fb3c8'};
+ mk('sChart',{type:'bar',data:{labels:subs.map(s=>s.k),datasets:[{label:'Margen %',data:subs.map(s=>s.mg*100),backgroundColor:subs.map(s=>col[s.cls])}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Margen % por subcategoría · global '+pctF(g)}},scales:{x:{ticks:{callback:v=>v+'%'}}}}});
+ const cc={Alto:'hi',Medio:'md',Bajo:'lo','—':''};
+ $('#sTable').innerHTML='<thead><tr><th>Subcategoría</th><th class="r">Ventas</th><th class="r">Utilidad</th><th class="r">Margen %</th><th class="r">vs global</th><th>Clase</th></tr></thead><tbody>'+
+  subs.map(s=>'<tr><td>'+s.k+'</td><td class="r">'+money(s.v)+'</td><td class="r">'+money(s.u)+'</td><td class="r">'+pctF(s.mg)+'</td><td class="r">'+(s.mg==null||g==null?'—':((s.mg-g)*100>=0?'+':'')+((s.mg-g)*100).toFixed(1)+' pp')+'</td><td><span class="chip '+cc[s.cls]+'">'+s.cls+'</span></td></tr>').join('')+'</tbody>';
+}
+
+/* ---------- 06 Pareto ---------- */
+function initPareto(){$('#pA').onchange=runPareto;$('#pB').onchange=runPareto;runPareto()}
+function runPareto(){
+ let A=+$('#pA').value/100,B=+$('#pB').value/100;if(!(A>0&&A<1))A=.8;if(!(B>A&&B<1))B=Math.min(.99,A+.1);
+ const arr=[...groupSum(D.rows,r=>r.pk)].map(([k,v])=>({k,v,name:D.names.get(k)||String(k)})).sort((a,b)=>b.v-a.v);
+ const tot=sum(arr,o=>o.v);let acc=0;
+ arr.forEach(o=>{const before=acc;acc+=o.v;o.p=acc/tot;o.cls=tot&&before/tot<A?'A':before/tot<B?'B':'C'});
+ setCode('pDax','Clase ABC =\nVAR VentasProd   = [Total Ventas]\nVAR Total        = CALCULATE([Total Ventas], ALLSELECTED(DimProduct[ProductKey]))\nVAR Acumulado    = CALCULATE(\n                       [Total Ventas],\n                       FILTER(ALLSELECTED(DimProduct[ProductKey]), [Total Ventas] >= VentasProd)\n                   )\nVAR AcumAnterior = Acumulado - VentasProd\nVAR PctAnterior  = DIVIDE(AcumAnterior, Total)\nRETURN\nSWITCH(\n    TRUE(),\n    PctAnterior < '+A.toFixed(2)+', "A",\n    PctAnterior < '+B.toFixed(2)+', "B",\n    "C"\n)');
+ $('#pSum').innerHTML=['A','B','C'].map(c=>{const g=arr.filter(o=>o.cls===c);return '<div class="kpi"><div class="kl">Clase '+c+'</div><div class="kv amb">'+g.length+' productos</div><div class="sm">'+pctF(arr.length?g.length/arr.length:null,0)+' del catálogo · '+pctF(tot?sum(g,o=>o.v)/tot:null,0)+' de ventas</div></div>'}).join('');
+ const top=arr.slice(0,20),cc={A:'#14b8a6',B:'#f59e0b',C:'#6b839c'};
+ mk('pChart',{type:'bar',data:{labels:top.map(o=>o.name.length>18?o.name.slice(0,17)+'…':o.name),datasets:[
+  {type:'bar',label:'Ventas',data:top.map(o=>o.v),backgroundColor:top.map(o=>cc[o.cls]),order:2},
+  {type:'line',label:'% acumulado',data:top.map(o=>o.p*100),borderColor:'#e6eef8',yAxisID:'y2',pointRadius:2,tension:.2,order:1}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'Top 20 productos por ventas (de '+arr.length+')'}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},y2:{position:'right',min:0,max:100,grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}},x:{ticks:{maxRotation:60,minRotation:45,font:{size:10}}}}}});
+}
+
+/* ---------- 07 Ranking ---------- */
+const DIMS={region:['Región','DimTerritory[Region]',r=>r.region],country:['País','DimTerritory[Country]',r=>r.country],continent:['Continente','DimTerritory[Continent]',r=>r.continent],cat:['Categoría','DimProduct[ProductCategory]',r=>r.cat],sub:['Subcategoría','DimProduct[ProductSubcategory]',r=>r.sub],occ:['Ocupación','DimCustomer[Occupation]',r=>r.occ],edu:['Educación','DimCustomer[Education]',r=>r.edu]};
+function initRank(){
+ $('#rDim').innerHTML=Object.entries(DIMS).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');
+ $('#rDim').onchange=runRank;$('#rN').oninput=runRank;runRank();
+}
+function runRank(){
+ const d=DIMS[$('#rDim').value],n=+$('#rN').value;$('#rNV').textContent=n;
+ const arr=[...groupSum(D.rows,d[2])].sort((a,b)=>b[1]-a[1]);const tot=sum(arr,x=>x[1]);
+ let rank=0,prev=null;const rk=arr.map(([k,v])=>{if(v!==prev){rank++;prev=v}return{k,v,rank}});
+ setCode('rDax','Ranking = RANKX(ALLSELECTED('+d[1]+'), [Total Ventas], , DESC, DENSE)\n\nVentas Top N =\nCALCULATE(\n    [Total Ventas],\n    TOPN('+n+', ALLSELECTED('+d[1]+'), [Total Ventas], DESC)\n)\n\n% Top N = DIVIDE([Ventas Top N], CALCULATE([Total Ventas], ALLSELECTED('+d[1]+')))');
+ const topV=sum(rk.filter(x=>x.rank<=n),x=>x.v);
+ $('#rSum').innerHTML=[['Ventas Top '+n,money(topV)],['% Top '+n,pctF(tot?topV/tot:null)],['Miembros',rk.length]].map(([a,b],i)=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv'+(i===1?' amb':'')+'">'+b+'</div></div>').join('');
+ mk('rChart',{type:'bar',data:{labels:rk.map(x=>x.k),datasets:[{label:'Ventas',data:rk.map(x=>x.v),backgroundColor:rk.map(x=>x.rank<=n?'#14b8a6':'#2c4a73')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Ventas por '+d[0].toLowerCase()+' (Top '+n+' resaltado)'}},scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxRotation:50,minRotation:0}}}}});
+ $('#rTable').innerHTML='<thead><tr><th class="r">Rank</th><th>'+d[0]+'</th><th class="r">Ventas</th><th class="r">% del total</th></tr></thead><tbody>'+rk.map(x=>'<tr><td class="r">'+x.rank+'</td><td>'+x.k+(x.rank<=n?' <span class="chip hi">Top '+n+'</span>':'')+'</td><td class="r">'+money(x.v)+'</td><td class="r">'+pctF(tot?x.v/tot:null)+'</td></tr>').join('')+'</tbody>';
+}
+
+/* ---------- 09 IA ---------- */
+function initKI(){$('#kiT').onchange=runKI;runKI()}
+function runKI(){
+ const rows=D.rows,t=$('#kiT').value;let flag,desc;
+ if(t==='venta'){const v=rows.map(r=>r.sales).sort((a,b)=>a-b),thr=v[Math.floor(.75*(v.length-1))];flag=r=>r.sales>=thr;desc='Venta alta = línea con SalesAmount ≥ '+money(thr)+' (percentil 75)'}
+ else{const g=margin(rows);flag=r=>r.sales>0&&(r.sales-r.cost)/r.sales>=g;desc='Margen alto = margen de la línea ≥ margen global ('+pctF(g)+')'}
+ const base=rows.filter(flag).length/rows.length;
+ const dims=[['Categoría',r=>r.cat],['Subcategoría',r=>r.sub],['País',r=>r.country],['Región',r=>r.region],['Ocupación',r=>r.occ],['Educación',r=>r.edu],['Hijos',r=>r.kids]];
+ const res=[],minN=Math.max(30,rows.length*0.01);
+ for(const[dn,f]of dims){const m=new Map();for(const r of rows){const k=f(r);let o=m.get(k);if(!o){o={n:0,h:0};m.set(k,o)}o.n++;if(flag(r))o.h++}
+  for(const[k,o]of m){if(o.n>=minN&&!String(k).startsWith('(sin')){const rate=o.h/o.n;res.push({dn,k,n:o.n,rate,lift:base?rate/base:0})}}}
+ res.sort((a,b)=>b.lift-a.lift);
+ const pos=res.slice(0,6),neg=res.slice(-3).reverse(),mx=Math.max(...pos.map(x=>x.lift),1);
+ const row=(x,ng)=>'<div class="hrow" style="cursor:default"><span class="hl" title="'+x.dn+': '+x.k+'">'+x.dn+': '+x.k+'</span><span class="hb"><i class="'+(ng?'neg':'')+'" style="width:'+Math.min(100,x.lift/mx*100)+'%"></i></span><span class="hv">×'+x.lift.toFixed(2)+' · '+pctF(x.rate,0)+'</span></div>';
+ $('#kiOut').innerHTML='<p class="sm" style="margin-bottom:6px">'+desc+' · tasa global '+pctF(base)+' · segmentos con ≥ '+Math.round(minN)+' filas</p><div class="sm" style="color:var(--teal2);margin:6px 0 2px">Aumentan la probabilidad</div>'+pos.map(x=>row(x,false)).join('')+'<div class="sm" style="color:var(--amber);margin:10px 0 2px">La reducen</div>'+neg.map(x=>row(x,true)).join('');
+}
+
+const TD={continent:['Continente',r=>r.continent],country:['País',r=>r.country],region:['Región',r=>r.region],cat:['Categoría',r=>r.cat],sub:['Subcategoría',r=>r.sub],occ:['Ocupación',r=>r.occ],edu:['Educación',r=>r.edu]};
+let path=[],split='continent',curM=[];
+function initTree(){path=[];split='continent';renderTree()}
+function renderTree(){
+ const rows=D.rows.filter(r=>path.every(p=>TD[p.d][1](r)===p.v)),used=path.map(p=>p.d),avail=Object.keys(TD).filter(k=>!used.includes(k));
+ if(!avail.includes(split))split=avail[0]||null;
+ $('#trCrumb').innerHTML='<button class="chip" data-i="-1">Total Ventas '+money(sum(D.rows))+'</button>'+path.map((p,i)=>' › <button class="chip" data-i="'+i+'">'+TD[p.d][0]+': '+p.v+'</button>').join('');
+ $('#trDims').innerHTML=avail.map(k=>'<button class="pill '+(k===split?'on':'')+'" data-d="'+k+'">'+TD[k][0]+'</button>').join('')+(avail.length?'<button class="pill ai" id="trAI">✨ Sugerir (IA aprox.)</button>':'');
+ if(!split){$('#trBars').innerHTML='<p class="sm">Ya no quedan dimensiones por dividir. Ventas del nodo: <b>'+money(sum(rows))+'</b>.</p>';return}
+ const tot=sum(rows);curM=[...groupSum(rows,TD[split][1])].sort((a,b)=>b[1]-a[1]).slice(0,12);const mx=curM[0]?curM[0][1]:1;
+ $('#trBars').innerHTML=curM.map(([k,v],j)=>'<div class="hrow" data-j="'+j+'"><span class="hl" title="'+k+'">'+k+'</span><span class="hb"><i style="width:'+(v/mx*100)+'%"></i></span><span class="hv">'+money(v)+' · '+pctF(tot?v/tot:null,0)+'</span></div>').join('');
+}
+$('#ia').addEventListener('click',e=>{
+ const ch=e.target.closest('#trCrumb .chip');if(ch){path=path.slice(0,+ch.dataset.i+1);renderTree();return}
+ const pl=e.target.closest('#trDims .pill');if(pl){
+  if(pl.id==='trAI'){const rows=D.rows.filter(r=>path.every(p=>TD[p.d][1](r)===p.v)),tot=sum(rows),used=path.map(p=>p.d);let best=null,bs=-1;
+   Object.keys(TD).filter(k=>!used.includes(k)).forEach(k=>{const m=[...groupSum(rows,TD[k][1])];const top=Math.max(...m.map(x=>x[1]));if(m.length>1&&tot&&top/tot>bs){bs=top/tot;best=k}});if(best)split=best}
+  else split=pl.dataset.d;renderTree();return}
+ const hr=e.target.closest('#trBars .hrow');if(hr&&split){const m=curM[+hr.dataset.j];if(m){path.push({d:split,v:m[0]});renderTree()}}
+});
+
+function initAnom(){$('#aS').oninput=runAnom;runAnom()}
+function runAnom(){
+ const s=+$('#aS').value;$('#aSV').textContent=s;const k=4-s*0.025;
+ const m=groupSum(D.rows,r=>r.d),keys=[...m.keys()].sort(),vals=keys.map(x=>m.get(x));
+ if(keys.length<8){$('#aMsg').textContent='Se necesitan al menos 8 días con ventas para esta simulación.';mk('aChart',{type:'line',data:{labels:[],datasets:[]}});return}
+ const mean=avg(vals),sd=Math.sqrt(avg(vals.map(v=>(v-mean)**2))),z=vals.map(v=>sd?(v-mean)/sd:0),an=z.map(x=>Math.abs(x)>k);
+ mk('aChart',{type:'line',data:{labels:keys,datasets:[
+  {label:'Ventas diarias',data:vals,borderColor:'#14b8a6',backgroundColor:'#14b8a6',pointBackgroundColor:an.map(a=>a?'#f59e0b':'#14b8a6'),pointRadius:an.map(a=>a?7:2),tension:.2},
+  {label:'Media + '+k.toFixed(1)+'σ',data:keys.map(()=>mean+k*sd),borderColor:'#f59e0b',borderDash:[6,4],pointRadius:0},
+  {label:'Media − '+k.toFixed(1)+'σ',data:keys.map(()=>mean-k*sd),borderColor:'#f59e0b',borderDash:[6,4],pointRadius:0}]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>'$'+(v/1000).toFixed(0)+'k'}},x:{ticks:{maxTicksLimit:12}}}}});
+ const list=keys.map((d,i)=>an[i]?d+' ('+(z[i]>0?'+':'')+z[i].toFixed(1)+'σ, '+money(vals[i])+')':null).filter(Boolean);
+ $('#aMsg').innerHTML=list.length?'<b>'+list.length+' anomalía(s):</b> '+list.join(' · '):'Sin anomalías con esta sensibilidad. Súbela para ver más puntos marcados.';
+}
+
+function renderNarr(){
+ const r=D.rows,v=sum(r),mg=margin(r),o=new Set(r.map(x=>x.order)).size;
+ const top=f=>[...groupSum(r,f)].sort((a,b)=>b[1]-a[1])[0];
+ const[c1,vc]=top(x=>x.cat),[p1,vp]=top(x=>x.country),[s1,vs]=top(x=>x.sub),[d1,vd]=top(x=>x.d);
+ $('#narr').innerHTML='Entre <b>'+D.mn+'</b> y <b>'+D.mx+'</b> se registraron <b>'+o.toLocaleString('en-US')+'</b> pedidos por <b>'+money(v)+'</b>, con un margen de <b>'+pctF(mg)+'</b>. La categoría líder es <b>'+c1+'</b> ('+pctF(vc/v,0)+' de las ventas) y la subcategoría con más ingresos es <b>'+s1+'</b>. El país con mayor venta es <b>'+p1+'</b> ('+pctF(vp/v,0)+'). El mejor día fue <b>'+d1+'</b> con <b>'+money(vd)+'</b>.';
+}
+
+/* ---------- navegación, spy y presentación ---------- */
+$$('#toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#toc a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+$$('#hero,#app .slide').forEach(s=>io.observe(s));
+let pi=0;const slides=()=>$$('#app .slide');
+function showSlide(i){const s=slides();pi=Math.max(0,Math.min(s.length-1,i));s.forEach((x,j)=>x.classList.toggle('active',j===pi));$('#pCount').textContent=(pi+1)+' / '+s.length;window.scrollTo(0,0);setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}
+function setPres(on){document.body.classList.toggle('pres',on);if(on)showSlide(0);else{slides().forEach(s=>s.classList.remove('active'));setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}}
+$('#btnPres').onclick=()=>setPres(true);$('#pExit').onclick=()=>setPres(false);$('#pPrev').onclick=()=>showSlide(pi-1);$('#pNext').onclick=()=>showSlide(pi+1);
+document.addEventListener('keydown',e=>{
+ if(!document.body.classList.contains('pres'))return;
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();showSlide(pi+1)}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();showSlide(pi-1)}
+ else if(e.key==='Escape')setPres(false);
+});
+decorateCode();
+</script>
+</body>
+</html>
