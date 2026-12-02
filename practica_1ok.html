@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 1 DAX · Columnas Calculadas vs. Medidas | Power BI</title>
+  <style>
+    :root {
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --pbi-gold: #f2c811;
+      --pbi-amber: #d97706;
+      --pbi-amber-soft: #fef3c7;
+      --pbi-amber-border: #fcd34d;
+
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --blue-200: #bfdbfe;
+
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-50: #ecfdf5;
+      --emerald-200: #a7f3d0;
+
+      --purple-600: #7c3aed;
+      --purple-50: #f5f3ff;
+      --purple-200: #ddd6fe;
+
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --rose-200: #fecdd3;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-50);
+      color: var(--navy-800);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Top Sticky Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--pbi-gold);
+      color: var(--white);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f2c811, #d97706);
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(242, 200, 17, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.32rem 0.58rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: rgba(242, 200, 17, 0.16);
+      color: var(--pbi-gold);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .sep-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 0.22rem 0.3rem 0.22rem 0.65rem;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .sep-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sep-btn.active {
+      background: var(--pbi-gold);
+      color: var(--navy-900);
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .progress-bar-mini {
+      width: 66px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill-mini {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pbi-gold), #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #293548 100%);
+      color: var(--white);
+      padding: 3.1rem 1.25rem 3.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(242, 200, 17, 0.18) 0%, rgba(242, 200, 17, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .badge-gold {
+      background: rgba(242, 200, 17, 0.18);
+      color: var(--pbi-gold);
+      border: 1px solid rgba(242, 200, 17, 0.45);
+    }
+
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 0.9rem;
+      max-width: 920px;
+    }
+
+    .hero h1 span {
+      color: var(--pbi-gold);
+    }
+
+    .hero-subtitle {
+      font-size: 1.07rem;
+      color: #cbd5e1;
+      max-width: 850px;
+      margin-bottom: 1.75rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .meta-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .meta-label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .meta-value a {
+      color: var(--pbi-gold);
+      text-decoration: none;
+    }
+
+    .meta-value a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 4rem;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 3rem;
+      scroll-margin-top: 82px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--slate-200);
+    }
+
+    .section-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--navy-900);
+      color: var(--pbi-gold);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title-group h2 {
+      font-size: 1.5rem;
+      color: var(--navy-900);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .section-title-group p {
+      font-size: 0.92rem;
+      color: var(--slate-500);
+      margin-top: 0.15rem;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.25rem;
+      margin: 1rem 0;
+      border-left: 4px solid;
+      font-size: 0.95rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout-info {
+      background: var(--blue-50);
+      border-color: var(--blue-600);
+      color: #1e3a8a;
+    }
+
+    .callout-warn {
+      background: var(--pbi-amber-soft);
+      border-color: var(--pbi-amber);
+      color: #78350f;
+    }
+
+    .callout-success {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+      color: #064e3b;
+    }
+
+    .callout-danger {
+      background: var(--rose-50);
+      border-color: var(--rose-600);
+      color: #881337;
+    }
+
+    /* Pill Tags */
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-col {
+      background: var(--purple-50);
+      color: var(--purple-600);
+      border: 1px solid var(--purple-200);
+    }
+
+    .tag-meas {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+    }
+
+    .tag-date {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-200);
+    }
+
+    .tag-num {
+      background: var(--pbi-amber-soft);
+      color: #92400e;
+      border: 1px solid var(--pbi-amber-border);
+    }
+
+    .tag-txt {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-300);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      margin: 0.85rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    th {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--slate-50);
+    }
+
+    tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    code.inline {
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      background: var(--slate-100);
+      color: #0f172a;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      font-size: 0.86em;
+      border: 1px solid var(--slate-200);
+    }
+
+    /* DAX Code Blocks */
+    .dax-block {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 0.85rem 0;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dax-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.9rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .dax-lang {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .dax-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-col { background: #a78bfa; }
+    .dot-meas { background: #34d399; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--pbi-gold);
+      color: var(--navy-900);
+      border-color: var(--pbi-gold);
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald-600);
+      color: var(--white);
+      border-color: var(--emerald-600);
+    }
+
+    .dax-code {
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .kw { color: #60a5fa; font-weight: 600; }
+    .fn { color: #facc15; font-weight: 600; }
+    .str { color: #86efac; }
+    .tbl { color: #c4b5fd; }
+    .num { color: #fb923c; }
+    .sep { color: #f8fafc; }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow-sm);
+      border-top: 4px solid var(--navy-800);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .exercise-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .exercise-card.type-col {
+      border-top-color: var(--purple-600);
+    }
+
+    .exercise-card.type-meas {
+      border-top-color: var(--emerald-600);
+    }
+
+    .exercise-card.type-lab {
+      border-top-color: var(--pbi-amber);
+    }
+
+    .exercise-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+
+    .exercise-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      background: var(--slate-100);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .check-label:hover {
+      border-color: var(--emerald-600);
+    }
+
+    .check-label input {
+      accent-color: var(--emerald-600);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .check-label.done {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-color: var(--emerald-200);
+    }
+
+    .step-list {
+      margin: 0.65rem 0 0.65rem 1.25rem;
+    }
+
+    .step-list li {
+      margin-bottom: 0.38rem;
+    }
+
+    /* Comparison Boxes */
+    .compare-box {
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      border: 2px solid;
+    }
+
+    .compare-col {
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+      border-color: var(--purple-200);
+    }
+
+    .compare-meas {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+      border-color: var(--emerald-200);
+    }
+
+    .compare-box h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .compare-col h3 { color: var(--purple-600); }
+    .compare-meas h3 { color: var(--emerald-700); }
+
+    .fn-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .fn-chip {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .fn-chip-col {
+      background: var(--purple-50);
+      color: var(--purple-600);
+      border: 1px solid var(--purple-200);
+    }
+
+    .fn-chip-meas {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+    }
+
+    /* Interactive Decision Helper */
+    .decision-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .decision-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .decision-btn {
+      text-align: left;
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--navy-800);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .decision-btn:hover,
+    .decision-btn.active {
+      border-color: var(--navy-900);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .decision-result {
+      margin-top: 0.85rem;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: var(--slate-100);
+      border-left: 4px solid var(--navy-900);
+      display: none;
+    }
+
+    .decision-result.show {
+      display: block;
+    }
+
+    /* Details / Hints */
+    details.hint {
+      margin-top: 0.75rem;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.95rem;
+    }
+
+    details.hint summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--blue-700);
+      list-style: none;
+    }
+
+    details.hint summary::before {
+      content: "▸ ";
+    }
+
+    details.hint[open] summary::before {
+      content: "▾ ";
+    }
+
+    details.hint .hint-body {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--navy-700);
+    }
+
+    /* Interactive Quiz */
+    .quiz-item {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--blue-600);
+      background: var(--blue-50);
+    }
+
+    .quiz-opt input {
+      margin-top: 0.25rem;
+      accent-color: var(--blue-600);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .quiz-feedback.ok {
+      display: block;
+      background: var(--emerald-50);
+      color: #065f46;
+      border: 1px solid var(--emerald-200);
+    }
+
+    .quiz-feedback.bad {
+      display: block;
+      background: var(--rose-50);
+      color: #9f1239;
+      border: 1px solid var(--rose-200);
+    }
+
+    .btn-primary {
+      background: var(--navy-900);
+      color: var(--white);
+      border: none;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy-900);
+      border: 1.5px solid var(--slate-300);
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--navy-900);
+      background: var(--slate-100);
+    }
+
+    .quiz-score {
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 700;
+      display: none;
+    }
+
+    /* Mockup Wireframe */
+    .wireframe {
+      background: var(--slate-100);
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .wf-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .wf-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .wf-box strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--navy-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .wf-box span {
+      font-size: 0.76rem;
+      color: var(--slate-500);
+    }
+
+    .wf-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy-900);
+      color: #cbd5e1;
+      padding: 2rem 1.25rem;
+      border-top: 3px solid var(--pbi-gold);
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .footer-inner a {
+      color: var(--pbi-gold);
+      text-decoration: none;
+    }
+
+    /* Print Styles */
+    @media print {
+      .navbar, .copy-btn, .btn-primary, .btn-secondary, .decision-buttons {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        font-size: 11pt;
+      }
+      .card, .exercise-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .hero {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de navegación superior -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon">DAX</span>
+        <span>Práctica 1 · Power BI</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#contexto">1. Dataset</a></li>
+        <li><a href="#conceptos">2. Conceptos</a></li>
+        <li><a href="#columnas">3. Columnas</a></li>
+        <li><a href="#medidas">4. Medidas</a></li>
+        <li><a href="#laboratorio">5. Laboratorio</a></li>
+        <li><a href="#retos">6. Retos</a></li>
+        <li><a href="#quiz">7. Quiz</a></li>
+        <li><a href="#rubrica">8. Rúbrica</a></li>
+      </ul>
+      <div class="nav-controls">
+        <div class="sep-toggle" title="Cambia el separador de argumentos según la configuración regional de tu Power BI Desktop">
+          <span>Separador DAX:</span>
+          <button type="button" class="sep-btn active" id="sep-comma" onclick="setSeparator(',')">,</button>
+          <button type="button" class="sep-btn" id="sep-semi" onclick="setSeparator(';')">;</button>
+        </div>
+        <div class="progress-pill" title="Avance de ejercicios completados">
+          <span id="progress-text">0% completado</span>
+          <div class="progress-bar-mini">
+            <div class="progress-fill-mini" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Encabezado principal -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="badge badge-gold">Práctica 1 · Fundamentos de DAX</span>
+        <span class="badge badge-blue">Power BI Desktop</span>
+        <span class="badge badge-emerald">Funciones de Agregación y Clasificación</span>
+      </div>
+      <h1>Columnas Calculadas <span>vs.</span> Medidas en DAX</h1>
+      <p class="hero-subtitle">
+        Guía práctica paso a paso para dominar la diferencia conceptual y técnica entre una <strong>Columna Calculada</strong> y una <strong>Medida</strong> utilizando únicamente funciones básicas de DAX (agregación y clasificación lógica) directamente sobre la tabla original <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">'Sales_Data'</code> (lista para copiar y pegar sin renombrar columnas ni tablas).
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-label">Archivo y Tabla Original</div>
+          <div class="meta-value">adventure 202-22.xlsx · Sales_Data</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Nivel y Alcance</div>
+          <div class="meta-value">Inicial · Sin CALCULATE ni iteradores</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Tiempo Estimado</div>
+          <div class="meta-value">90 – 120 minutos</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Docente / Contacto</div>
+          <div class="meta-value">Dr. Víctor Cruz · <a href="mailto:victor.cruz@anahuac.mx">victor.cruz@anahuac.mx</a></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- SECCIÓN 1: OBJETIVOS Y DATASET -->
+    <section id="contexto" class="section">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title-group">
+          <h2>Objetivos y Exploración del Dataset</h2>
+          <p>Carga <code class="inline">adventure 202-22.xlsx</code> conservando exactamente el nombre original de la tabla y sus columnas en inglés.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🎯 Objetivos de Aprendizaje</div>
+          <ul class="step-list">
+            <li><strong>Distinguir con claridad</strong> cuándo crear una <strong>Columna Calculada</strong> y cuándo crear una <strong>Medida</strong> en Power BI.</li>
+            <li>Aplicar <strong>funciones básicas de clasificación y lógica</strong> (<code class="inline">IF</code>, <code class="inline">SWITCH</code>, <code class="inline">&&</code>, <code class="inline">DATEDIFF</code>, <code class="inline">YEAR</code>) en columnas calculadas para segmentar registros fila por fila.</li>
+            <li>Construir indicadores dinámicos con <strong>funciones básicas de agregación</strong> (<code class="inline">SUM</code>, <code class="inline">AVERAGE</code>, <code class="inline">MIN</code>, <code class="inline">MAX</code>, <code class="inline">COUNTROWS</code>, <code class="inline">DISTINCTCOUNT</code> y <code class="inline">DIVIDE</code>) en medidas.</li>
+            <li>Comprobar visualmente en un reporte cómo las <strong>columnas clasifican/filtran</strong> y las <strong>medidas recalculan dinámicamente</strong> ante cada filtro.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🛠️ Paso 0: Carga Directa del Archivo en Power BI</div>
+          <ol class="step-list">
+            <li>Abre <strong>Power BI Desktop</strong> y selecciona <em>Obtener datos &rarr; Libro de Excel</em>.</li>
+            <li>Selecciona el archivo <code class="inline">adventure 202-22.xlsx</code> y selecciona la tabla <code class="inline">Sales_Data</code>.</li>
+            <li><strong>No renombres la tabla ni las columnas:</strong> mantén el nombre original <code class="inline">Sales_Data</code> para poder copiar y pegar directamente cada fórmula DAX de esta guía.</li>
+            <li>Haz clic en <strong>Cargar</strong> (o entra a <em>Transformar datos</em> solo para confirmar que <code class="inline">OrderDate</code> y <code class="inline">StockDate</code> sean tipo <strong>Fecha</strong>, <code class="inline">OrderNumber</code> sea <strong>Texto</strong> y el resto sean <strong>Número entero</strong>).</li>
+            <li><em>Tip regional:</em> Si tu Power BI usa punto y coma (<code class="inline">;</code>) como separador de argumentos en lugar de coma (<code class="inline">,</code>), cambia el selector <strong>Separador DAX</strong> en la barra superior antes de copiar.</li>
+          </ol>
+          <div style="margin-top:0.85rem;">
+            <label class="check-label"><input type="checkbox" data-task="paso0" /> Paso 0 completado</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Diccionario de Datos — Tabla <code class="inline">Sales_Data</code></div>
+        <p style="font-size:0.93rem; color:var(--slate-600); margin-bottom:0.75rem;">
+          Cada fila de la tabla representa una <strong>línea de producto dentro de una orden de venta</strong> (una misma orden <code class="inline">OrderNumber</code> puede aparecer en varias filas si el cliente compró varios productos distintos). En todas las fórmulas DAX de esta guía la tabla se referencia entre comillas simples como <code class="inline">'Sales_Data'</code> junto con sus nombres de columnas originales.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Columna Original</th>
+                <th>Tipo de Dato</th>
+                <th>Descripción</th>
+                <th>Ejemplos Reales del Archivo</th>
+                <th>Uso Analítico Principal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="inline">OrderDate</code></td>
+                <td><span class="tag tag-date">Fecha</span></td>
+                <td>Fecha en que se registró el pedido de venta.</td>
+                <td><code class="inline">1/1/2020</code>, <code class="inline">12/11/2021</code></td>
+                <td>Extraer año/mes y calcular tiempos de rotación.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">StockDate</code></td>
+                <td><span class="tag tag-date">Fecha</span></td>
+                <td>Fecha en que el artículo ingresó al inventario disponible.</td>
+                <td><code class="inline">9/21/2019</code>, <code class="inline">11/25/2021</code></td>
+                <td>Comparar con <code class="inline">OrderDate</code> (días en inventario).</td>
+              </tr>
+              <tr>
+                <td><code class="inline">OrderNumber</code></td>
+                <td><span class="tag tag-txt">Texto</span></td>
+                <td>Identificador del pedido (puede repetirse si tiene varias líneas).</td>
+                <td><code class="inline">SO45080</code>, <code class="inline">SO59762</code></td>
+                <td>Contar órdenes únicas con <code class="inline">DISTINCTCOUNT</code>.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">ProductKey</code></td>
+                <td><span class="tag tag-num">Entero</span></td>
+                <td>Clave numérica única de cada producto vendido.</td>
+                <td><code class="inline">332</code>, <code class="inline">312</code>, <code class="inline">478</code></td>
+                <td>Contar catálogo activo con <code class="inline">DISTINCTCOUNT</code>.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">CustomerKey</code></td>
+                <td><span class="tag tag-num">Entero</span></td>
+                <td>Clave numérica del cliente que realiza la compra.</td>
+                <td><code class="inline">14657</code>, <code class="inline">29255</code>, <code class="inline">12839</code></td>
+                <td>Medir base de clientes únicos atendidos.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">TerritoryKey</code></td>
+                <td><span class="tag tag-num">Entero</span></td>
+                <td>Código de territorio comercial (valores del 1 al 10).</td>
+                <td><code class="inline">1</code>, <code class="inline">4</code>, <code class="inline">9</code>, <code class="inline">10</code></td>
+                <td>Agrupar/segmentar ventas por zona o territorio.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">OrderLineItem</code></td>
+                <td><span class="tag tag-num">Entero</span></td>
+                <td>Número consecutivo de partida dentro de la misma orden (1 a 8).</td>
+                <td><code class="inline">1</code>, <code class="inline">2</code>, <code class="inline">4</code>, <code class="inline">8</code></td>
+                <td>Clasificar complejidad o tamaño de canasta.</td>
+              </tr>
+              <tr>
+                <td><code class="inline">OrderQuantity</code></td>
+                <td><span class="tag tag-num">Entero</span></td>
+                <td>Unidades vendidas en esa línea específica (valores 1, 2 o 3).</td>
+                <td><code class="inline">1</code>, <code class="inline">2</code>, <code class="inline">3</code></td>
+                <td>Sumar/promediar unidades y clasificar volumen.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: MARCO CONCEPTUAL -->
+    <section id="conceptos" class="section">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title-group">
+          <h2>Marco Conceptual: Columna Calculada vs. Medida</h2>
+          <p>La regla de oro de DAX antes de escribir tu primera fórmula.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">💡 Regla de Oro para Principiantes en DAX</div>
+        Usa una <strong>Columna Calculada</strong> cuando necesites <strong>etiquetar, clasificar o transformar cada fila individual</strong> para luego usar ese resultado como <em>filtro, segmentador, eje o leyenda</em>. Usa una <strong>Medida</strong> cuando necesites <strong>resumir o agregar valores</strong> (totales, promedios, conteos, razones) que deben recalcularse dinámicamente según los filtros del reporte.
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.25rem;">
+        <div class="compare-box compare-col">
+          <h3>🟣 Columna Calculada</h3>
+          <p style="font-size:0.93rem;">
+            Agrega físicamente una nueva columna a tu tabla <code class="inline">Sales_Data</code>. Evalúa la fórmula <strong>fila por fila</strong> (<em>Contexto de Fila</em>) en el momento en que se cargan o actualizan los datos.
+          </p>
+          <p style="font-size:0.88rem; color:var(--slate-600); margin-top:0.5rem;">
+            <strong>Analogía en Excel:</strong> Escribir una fórmula en la columna I y arrastrarla hacia abajo hasta la última fila.
+          </p>
+          <div class="fn-chips">
+            <span class="fn-chip fn-chip-col">IF()</span>
+            <span class="fn-chip fn-chip-col">SWITCH()</span>
+            <span class="fn-chip fn-chip-col">&& / ||</span>
+            <span class="fn-chip fn-chip-col">DATEDIFF()</span>
+            <span class="fn-chip fn-chip-col">YEAR()</span>
+            <span class="fn-chip fn-chip-col">MONTH()</span>
+          </div>
+        </div>
+
+        <div class="compare-box compare-meas">
+          <h3>🟢 Medida (Measure)</h3>
+          <p style="font-size:0.93rem;">
+            No agrega filas ni columnas físicas a la tabla. Es una fórmula dinámica que se calcula <strong>al instante</strong> según los filtros activos en cada visual (<em>Contexto de Filtro</em>).
+          </p>
+          <p style="font-size:0.88rem; color:var(--slate-600); margin-top:0.5rem;">
+            <strong>Analogía en Excel:</strong> Un cálculo dentro del área de <em>Valores</em> de una Tabla Dinámica que cambia al filtrar.
+          </p>
+          <div class="fn-chips">
+            <span class="fn-chip fn-chip-meas">SUM()</span>
+            <span class="fn-chip fn-chip-meas">AVERAGE()</span>
+            <span class="fn-chip fn-chip-meas">MIN()</span>
+            <span class="fn-chip fn-chip-meas">MAX()</span>
+            <span class="fn-chip fn-chip-meas">COUNTROWS()</span>
+            <span class="fn-chip fn-chip-meas">DISTINCTCOUNT()</span>
+            <span class="fn-chip fn-chip-meas">DIVIDE()</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚖️ Tabla Comparativa Directa</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterio</th>
+                <th>Columna Calculada</th>
+                <th>Medida</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>¿Cómo se evalúa?</strong></td>
+                <td>Fila por fila (<em>Contexto de Fila</em>).</td>
+                <td>Sobre un conjunto filtrado de filas (<em>Contexto de Filtro</em>).</td>
+              </tr>
+              <tr>
+                <td><strong>¿Cuándo se calcula?</strong></td>
+                <td>Al actualizar el modelo de datos (Refresh).</td>
+                <td>En tiempo real cada vez que el usuario interactúa con un filtro o visual.</td>
+              </tr>
+              <tr>
+                <td><strong>Consumo de recursos</strong></td>
+                <td>Ocupa memoria RAM y aumenta el tamaño del archivo <code class="inline">.pbix</code>.</td>
+                <td>No ocupa espacio de almacenamiento; consume CPU brevemente al renderizar.</td>
+              </tr>
+              <tr>
+                <td><strong>¿Dónde se coloca en visuales?</strong></td>
+                <td><strong>Ejes, Leyendas, Filas/Columnas de Matriz, Segmentadores (Slicers) y Filtros.</strong></td>
+                <td><strong>Área de Valores</strong> en tarjetas KPI, gráficos, tablas y matrices.</td>
+              </tr>
+              <tr>
+                <td><strong>¿Se ve en la Vista de Datos?</strong></td>
+                <td>Sí, aparece como una columna más con un valor en cada registro.</td>
+                <td>No, solo existe su definición (icono de calculadora) y se ve al llevarla a un visual.</td>
+              </tr>
+              <tr>
+                <td><strong>Uso ideal en Práctica 1</strong></td>
+                <td>Clasificaciones (<code class="inline">IF</code>, <code class="inline">SWITCH</code>), banderas lógicas y diferencias entre fechas de la misma fila.</td>
+                <td>Agregaciones (<code class="inline">SUM</code>, <code class="inline">AVERAGE</code>, <code class="inline">MIN</code>, <code class="inline">MAX</code>, <code class="inline">COUNTROWS</code>, <code class="inline">DISTINCTCOUNT</code>) y ratios (<code class="inline">DIVIDE</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Asistente interactivo de decisión -->
+      <div class="decision-box">
+        <div class="card-title">🧭 Asistente Interactivo: ¿Columna Calculada o Medida?</div>
+        <p style="font-size:0.92rem; color:var(--slate-600);">
+          Haz clic en cada necesidad de negocio para ver qué objeto DAX corresponde y qué función básica usar:
+        </p>
+        <div class="decision-buttons">
+          <button type="button" class="decision-btn" onclick="showDecision('d1', this)">
+            1. Quiero un segmentador (Slicer) para filtrar entre "Fast" y "Slow" según días en inventario.
+          </button>
+          <button type="button" class="decision-btn" onclick="showDecision('d2', this)">
+            2. Quiero una tarjeta KPI que muestre el total de unidades vendidas según el año filtrado.
+          </button>
+          <button type="button" class="decision-btn" onclick="showDecision('d3', this)">
+            3. Quiero saber cuántos clientes distintos compraron en cada territorio.
+          </button>
+          <button type="button" class="decision-btn" onclick="showDecision('d4', this)">
+            4. Quiero etiquetar cada fila donde el pedido fue de 1 unidad y tardó &gt;90 días en stock.
+          </button>
+        </div>
+        <div id="decision-output" class="decision-result"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PARTE A - COLUMNAS CALCULADAS -->
+    <section id="columnas" class="section">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title-group">
+          <h2>Parte A · Columnas Calculadas (Clasificación y Lógica Fila por Fila)</h2>
+          <p>En Power BI Desktop: ve a la <strong>Vista de Datos</strong>, selecciona la tabla <code class="inline">Sales_Data</code> y haz clic en <strong>Nueva columna</strong>.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">📋 Listo para Copiar y Pegar</div>
+        Cada recuadro contiene <strong>exactamente una fórmula DAX</strong> usando la referencia de tabla <code class="inline">'Sales_Data'</code> con comillas simples y los nombres originales de las columnas. Crea las columnas en orden (A1 antes de A4 y A5.1, ya que reutilizan <code class="inline">DaysInInventory</code>).
+      </div>
+
+      <!-- Ejercicio A1 -->
+      <article class="exercise-card type-col">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-col">Columna Calculada · A1</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Días en Inventario (<code class="inline">DaysInInventory</code> con <code class="inline">DATEDIFF</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="a1" /> Completado</label>
+        </div>
+        <p><strong>Problema de negocio:</strong> Calcular cuántos días transcurrieron desde que el producto entró a inventario (<code class="inline">StockDate</code>) hasta que se vendió (<code class="inline">OrderDate</code>) en cada línea de pedido.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna: DaysInInventory</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">DaysInInventory =
+<span class="fn">DATEDIFF</span>(<span class="tbl">'Sales_Data'</span>[StockDate]<span class="sep">,</span> <span class="tbl">'Sales_Data'</span>[OrderDate]<span class="sep">,</span> <span class="kw">DAY</span>)</pre>
+        </div>
+        <p style="font-size:0.9rem; color:var(--slate-600);">
+          <strong>Verificación en Vista de Datos:</strong> Comprueba que los valores obtenidos sean números enteros positivos (en este dataset oscilan típicamente entre <strong>15 y 121 días</strong>; por ejemplo, para la orden <code class="inline">SO45080</code> del 1/1/2020 con stock del 9/21/2019, el resultado debe ser <strong>102 días</strong>).
+        </p>
+      </article>
+
+      <!-- Ejercicio A2 -->
+      <article class="exercise-card type-col">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-col">Columna Calculada · A2</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Clasificación Binaria de Volumen (<code class="inline">VolumeType</code> con <code class="inline">IF</code> simple)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="a2" /> Completado</label>
+        </div>
+        <p><strong>Problema de negocio:</strong> Clasificar cada línea de venta en dos categorías claras para analizar qué proporción de pedidos se compran de forma unitaria frente a compras múltiples.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna: VolumeType</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">VolumeType =
+<span class="fn">IF</span>(
+    <span class="tbl">'Sales_Data'</span>[OrderQuantity] &gt; <span class="num">1</span><span class="sep">,</span>
+    <span class="str">"Multiple Order"</span><span class="sep">,</span>
+    <span class="str">"Single Unit Order"</span>
+)</pre>
+        </div>
+        <p style="font-size:0.9rem; color:var(--slate-600);">
+          <strong>¿Por qué es Columna Calculada?</strong> Porque necesitas usar <code class="inline">"Multiple Order"</code> y <code class="inline">"Single Unit Order"</code> como categorías en gráficos de anillos, barras o segmentadores.
+        </p>
+      </article>
+
+      <!-- Ejercicio A3 -->
+      <article class="exercise-card type-col">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-col">Columna Calculada · A3</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Clasificación Exacta por Cantidad (<code class="inline">QuantityLabel</code> con <code class="inline">SWITCH</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="a3" /> Completado</label>
+        </div>
+        <p><strong>Problema de negocio:</strong> En <code class="inline">adventure 202-22.xlsx</code>, la columna <code class="inline">OrderQuantity</code> toma los valores 1, 2 o 3. Crea etiquetas descriptivas usando <code class="inline">SWITCH</code>, que es más limpio y legible que anidar múltiples <code class="inline">IF</code>.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna: QuantityLabel</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">QuantityLabel =
+<span class="fn">SWITCH</span>(
+    <span class="tbl">'Sales_Data'</span>[OrderQuantity]<span class="sep">,</span>
+    <span class="num">1</span><span class="sep">,</span> <span class="str">"1 Unit (Single)"</span><span class="sep">,</span>
+    <span class="num">2</span><span class="sep">,</span> <span class="str">"2 Units (Double)"</span><span class="sep">,</span>
+    <span class="num">3</span><span class="sep">,</span> <span class="str">"3 Units (Triple)"</span><span class="sep">,</span>
+    <span class="str">"Other"</span>
+)</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio A4 -->
+      <article class="exercise-card type-col">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-col">Columna Calculada · A4</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Clasificación por Rangos de Rotación (<code class="inline">RotationCategory</code> con <code class="inline">SWITCH(TRUE(), ...)</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="a4" /> Completado</label>
+        </div>
+        <p><strong>Problema de negocio:</strong> Agrupar la columna <code class="inline">DaysInInventory</code> en 4 niveles de velocidad de rotación para identificar productos estancados en almacén. Observa el prefijo numérico (<code class="inline">"1. ..."</code>) que asegura un orden lógico en los gráficos.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna: RotationCategory</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">RotationCategory =
+<span class="fn">SWITCH</span>(
+    <span class="fn">TRUE</span>()<span class="sep">,</span>
+    <span class="tbl">'Sales_Data'</span>[DaysInInventory] &lt;= <span class="num">30</span><span class="sep">,</span> <span class="str">"1. Fast (&lt;=30 days)"</span><span class="sep">,</span>
+    <span class="tbl">'Sales_Data'</span>[DaysInInventory] &lt;= <span class="num">60</span><span class="sep">,</span> <span class="str">"2. Normal (31-60 days)"</span><span class="sep">,</span>
+    <span class="tbl">'Sales_Data'</span>[DaysInInventory] &lt;= <span class="num">90</span><span class="sep">,</span> <span class="str">"3. Moderate (61-90 days)"</span><span class="sep">,</span>
+    <span class="str">"4. Slow (&gt;90 days)"</span>
+)</pre>
+        </div>
+        <p style="font-size:0.9rem; color:var(--slate-600);">
+          <strong>Clave técnica:</strong> <code class="inline">SWITCH(TRUE(), ...)</code> evalúa las condiciones de arriba hacia abajo y devuelve el resultado de la <strong>primera condición verdadera</strong>. Por eso el orden ascendente (&le;30, &le;60, &le;90) es fundamental.
+        </p>
+      </article>
+
+      <!-- Ejercicio A5 -->
+      <article class="exercise-card type-col">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-col">Columna Calculada · A5</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Clasificación Multicriterio (<code class="inline">IF</code> + <code class="inline">&&</code>), Complejidad y Año</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="a5" /> Completado</label>
+        </div>
+        <p><strong>Problema de negocio:</strong> Crea tres columnas calculadas adicionales (una a la vez): (1) <code class="inline">OperationalAlert</code> cuando una línea tardó más de 90 días en inventario <strong>Y</strong> solo vendió 1 unidad; (2) <code class="inline">LineComplexity</code> según <code class="inline">OrderLineItem</code> (1 a 8) usando <code class="inline">IF</code> anidado; y (3) <code class="inline">OrderYear</code> para segmentar por año.</p>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Columna A5.1: OperationalAlert</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">OperationalAlert =
+<span class="fn">IF</span>(
+    <span class="tbl">'Sales_Data'</span>[DaysInInventory] &gt; <span class="num">90</span> &amp;&amp; <span class="tbl">'Sales_Data'</span>[OrderQuantity] = <span class="num">1</span><span class="sep">,</span>
+    <span class="str">"Review Slow Stock"</span><span class="sep">,</span>
+    <span class="str">"Normal Operation"</span>
+)</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Columna A5.2: LineComplexity</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">LineComplexity =
+<span class="fn">IF</span>(
+    <span class="tbl">'Sales_Data'</span>[OrderLineItem] = <span class="num">1</span><span class="sep">,</span>
+    <span class="str">"1. Primary Line"</span><span class="sep">,</span>
+    <span class="fn">IF</span>(
+        <span class="tbl">'Sales_Data'</span>[OrderLineItem] &lt;= <span class="num">3</span><span class="sep">,</span>
+        <span class="str">"2. Standard Order"</span><span class="sep">,</span>
+        <span class="str">"3. Complex Order"</span>
+    )
+)</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Columna A5.3: OrderYear</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">OrderYear =
+<span class="fn">YEAR</span>(<span class="tbl">'Sales_Data'</span>[OrderDate])</pre>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECCIÓN 4: PARTE B - MEDIDAS -->
+    <section id="medidas" class="section">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title-group">
+          <h2>Parte B · Medidas Básicas (Funciones de Agregación)</h2>
+          <p>En Power BI Desktop: selecciona la tabla <code class="inline">Sales_Data</code> en el panel Datos y haz clic en <strong>Nueva medida</strong> (icono de calculadora) para cada recuadro individual.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-success">
+        <div class="callout-title">✅ Buena Práctica Profesional con Medidas</div>
+        Cada medida tiene su propio recuadro con botón <strong>Copiar DAX</strong> para pegarla directamente en la barra de fórmulas. Recuerda que las medidas <strong>no muestran resultados en la Vista de Datos</strong>: arrástralas a una <em>Tarjeta (Card)</em>, <em>Tabla</em> o <em>Gráfico</em> en la Vista de Informe y dales formato numérico desde <strong>Herramientas de medición</strong>.
+      </div>
+
+      <!-- Ejercicio B1 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medida · B1 · SUM</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Suma de Unidades Vendidas (<code class="inline">Total Units</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b1" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> Volumen total de artículos vendidos, sumando la columna <code class="inline">OrderQuantity</code> dentro del contexto de filtro activo.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Nueva Medida: Total Units</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Total Units =
+<span class="fn">SUM</span>(<span class="tbl">'Sales_Data'</span>[OrderQuantity])</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio B2 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medida · B2 · COUNTROWS</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Conteo de Líneas de Venta (<code class="inline">Total Sales Lines</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b2" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> Cantidad total de filas o líneas de detalle registradas en la tabla <code class="inline">Sales_Data</code>. <code class="inline">COUNTROWS</code> es más rápido y legible que <code class="inline">COUNT</code> cuando deseas contar registros completos de una tabla.</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Nueva Medida: Total Sales Lines</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Total Sales Lines =
+<span class="fn">COUNTROWS</span>(<span class="tbl">'Sales_Data'</span>)</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio B3 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medidas · B3 · DISTINCTCOUNT</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Conteos Únicos: Órdenes, Clientes y Productos (<code class="inline">DISTINCTCOUNT</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b3" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> Como una orden puede tener varias líneas, usar <code class="inline">COUNTROWS</code> sobrecontaría los pedidos. Crea estas 3 medidas por separado para contar valores únicos sin duplicados.</p>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.1: Total Unique Orders</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Total Unique Orders =
+<span class="fn">DISTINCTCOUNT</span>(<span class="tbl">'Sales_Data'</span>[OrderNumber])</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.2: Unique Customers</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Unique Customers =
+<span class="fn">DISTINCTCOUNT</span>(<span class="tbl">'Sales_Data'</span>[CustomerKey])</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.3: Unique Products</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Unique Products =
+<span class="fn">DISTINCTCOUNT</span>(<span class="tbl">'Sales_Data'</span>[ProductKey])</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio B4 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medidas · B4 · AVERAGE</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Promedios de Operación (<code class="inline">AVERAGE</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b4" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> Calcula el promedio de unidades por línea y el tiempo promedio de permanencia en inventario (reutilizando la columna calculada <code class="inline">DaysInInventory</code> que creaste en la Parte A).</p>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B4.1: Avg Units per Line</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Avg Units per Line =
+<span class="fn">AVERAGE</span>(<span class="tbl">'Sales_Data'</span>[OrderQuantity])</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B4.2: Avg Days in Inventory</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Avg Days in Inventory =
+<span class="fn">AVERAGE</span>(<span class="tbl">'Sales_Data'</span>[DaysInInventory])</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio B5 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medidas · B5 · MIN y MAX</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Valores Extremos de Inventario (<code class="inline">MIN</code> y <code class="inline">MAX</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b5" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> Identificar el menor y el mayor tiempo que un producto permaneció en almacén antes de venderse, dentro de cualquier territorio, año o categoría seleccionada.</p>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B5.1: Min Days in Inventory</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Min Days in Inventory =
+<span class="fn">MIN</span>(<span class="tbl">'Sales_Data'</span>[DaysInInventory])</pre>
+        </div>
+
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B5.2: Max Days in Inventory</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Max Days in Inventory =
+<span class="fn">MAX</span>(<span class="tbl">'Sales_Data'</span>[DaysInInventory])</pre>
+        </div>
+      </article>
+
+      <!-- Ejercicio B6 -->
+      <article class="exercise-card type-meas">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-meas">Medida · B6 · DIVIDE (Razón entre Medidas)</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Unidades Promedio por Orden (<code class="inline">Units per Order</code>)</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="b6" /> Completado</label>
+        </div>
+        <p><strong>Indicador:</strong> ¿Cuántas unidades compra un cliente en promedio por cada orden completa? Este es el ejemplo más importante de por qué los <strong>ratios siempre deben ser Medidas</strong>: primero agrega numerador y denominador según el filtro, y luego divide de forma segura con <code class="inline">DIVIDE</code> (evitando errores de división entre cero).</p>
+        <div class="dax-block">
+          <div class="dax-header">
+            <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Nueva Medida: Units per Order</span>
+            <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+          </div>
+          <pre class="dax-code">Units per Order =
+<span class="fn">DIVIDE</span>(
+    [Total Units]<span class="sep">,</span>
+    [Total Unique Orders]<span class="sep">,</span>
+    <span class="num">0</span>
+)</pre>
+        </div>
+        <p style="font-size:0.9rem; color:var(--slate-600);">
+          <strong>Observa la sintaxis:</strong> Al hacer referencia a otras <em>medidas</em> dentro de una fórmula DAX, se escriben únicamente entre corchetes <code class="inline">[Total Units]</code> sin anteponer el nombre de la tabla.
+        </p>
+      </article>
+    </section>
+
+    <!-- SECCIÓN 5: LABORATORIO COMPARATIVO Y DASHBOARD -->
+    <section id="laboratorio" class="section">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-title-group">
+          <h2>Parte C · Laboratorio Comparativo y Reporte Ejecutivo</h2>
+          <p>Comprueba en la práctica por qué no puedes intercambiar Columnas Calculadas y Medidas.</p>
+        </div>
+      </div>
+
+      <article class="exercise-card type-lab">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-num">Experimento 1 · Trabajo Conjunto</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Columnas para Agrupar + Medidas para Calcular</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="lab1" /> Completado</label>
+        </div>
+        <ol class="step-list">
+          <li>En la <strong>Vista de Informe</strong>, inserta un objeto visual de <strong>Tabla</strong>.</li>
+          <li>Arrastra la <em>Columna Calculada</em> <code class="inline">RotationCategory</code> al campo de Columnas de la tabla.</li>
+          <li>Arrastra las <em>Medidas</em> <code class="inline">[Total Sales Lines]</code>, <code class="inline">[Total Unique Orders]</code>, <code class="inline">[Total Units]</code>, <code class="inline">[Avg Days in Inventory]</code> y <code class="inline">[Units per Order]</code>.</li>
+          <li><strong>Analiza el resultado:</strong> Cada fila de la tabla representa una categoría creada por tu columna calculada, y las 5 medidas se recalculan automáticamente para cada categoría y para la fila <strong>Total</strong> inferior.</li>
+        </ol>
+      </article>
+
+      <article class="exercise-card type-lab">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-num">Experimento 2 · La Prueba del Error</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">¿Qué pasa si intentas usarlas al revés?</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="lab2" /> Completado</label>
+        </div>
+        <div class="callout callout-danger">
+          <div class="callout-title">🧪 Comprobación Obligatoria en Power BI Desktop</div>
+          <ol class="step-list" style="margin-bottom:0;">
+            <li>Inserta un <strong>Segmentador de datos (Slicer)</strong> e intenta arrastrar la medida <code class="inline">[Total Units]</code> a su campo. <strong>¿Qué ocurre?</strong> Power BI no te permite segmentar por una medida porque una medida no tiene valores fijos almacenados por fila.</li>
+            <li>Ahora arrastra la columna calculada <code class="inline">VolumeType</code> al mismo Segmentador. <strong>¡Funciona de inmediato!</strong> Haz clic en <em>"Multiple Order"</em> y observa cómo todas tus tarjetas y tablas se recalculan al instante.</li>
+            <li><strong>Reflexión para tu reporte:</strong> ¿Por qué <code class="inline">[Avg Units per Line]</code> (≈ 1.45) es diferente a <code class="inline">[Units per Order]</code> (≈ 2.81)? <em>Pista:</em> compara el denominador de cada cálculo (líneas de venta vs. órdenes únicas).</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="exercise-card type-lab">
+        <div class="exercise-top">
+          <div>
+            <span class="tag tag-num">Experimento 3 · Dashboard Final</span>
+            <h3 class="exercise-title" style="margin-top:0.3rem;">Construcción de la Página Ejecutiva de Práctica 1</h3>
+          </div>
+          <label class="check-label"><input type="checkbox" data-task="lab3" /> Completado</label>
+        </div>
+        <p>Diseña una página limpia y profesional llamada <strong>"Resumen DAX Básico"</strong> siguiendo esta distribución recomendada:</p>
+
+        <div class="wireframe">
+          <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-500); margin-bottom:0.6rem;">
+            📐 Estructura Visual Sugerida del Reporte (1 Página)
+          </div>
+          <div class="wf-kpis">
+            <div class="wf-box">
+              <strong>Tarjeta KPI 1</strong>
+              <span>[Total Units]</span>
+            </div>
+            <div class="wf-box">
+              <strong>Tarjeta KPI 2</strong>
+              <span>[Total Unique Orders]</span>
+            </div>
+            <div class="wf-box">
+              <strong>Tarjeta KPI 3</strong>
+              <span>[Unique Customers]</span>
+            </div>
+            <div class="wf-box">
+              <strong>Tarjeta KPI 4</strong>
+              <span>[Avg Days in Inventory]</span>
+            </div>
+            <div class="wf-box">
+              <strong>Tarjeta KPI 5</strong>
+              <span>[Units per Order]</span>
+            </div>
+          </div>
+          <div class="wf-charts">
+            <div class="wf-box" style="text-align:left;">
+              <strong>📊 Gráfico de Barras Agrupadas</strong>
+              <span><strong>Eje Y:</strong> <code class="inline">RotationCategory</code> (Columna)<br /><strong>Eje X:</strong> <code class="inline">[Total Units]</code> (Medida)</span>
+            </div>
+            <div class="wf-box" style="text-align:left;">
+              <strong>🍩 Gráfico de Anillos</strong>
+              <span><strong>Leyenda:</strong> <code class="inline">VolumeType</code> (Columna)<br /><strong>Valores:</strong> <code class="inline">[Total Sales Lines]</code> (Medida)</span>
+            </div>
+            <div class="wf-box" style="text-align:left;">
+              <strong>📋 Matriz Detallada</strong>
+              <span><strong>Filas:</strong> <code class="inline">TerritoryKey</code> | <strong>Cols:</strong> <code class="inline">LineComplexity</code><br /><strong>Valores:</strong> <code class="inline">[Total Units]</code> y <code class="inline">[Avg Days in Inventory]</code></span>
+            </div>
+            <div class="wf-box" style="text-align:left;">
+              <strong>🎛️ Panel de Segmentadores (Slicers)</strong>
+              <span><strong>Slicer 1:</strong> <code class="inline">OrderYear</code> (Columna)<br /><strong>Slicer 2:</strong> <code class="inline">OperationalAlert</code> (Columna)</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECCIÓN 6: RETOS INDEPENDIENTES -->
+    <section id="retos" class="section">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-title-group">
+          <h2>Retos Independientes (Sin Código Guiado)</h2>
+          <p>Antes de abrir la pista, decide por ti mismo si cada reto requiere una <strong>Columna Calculada</strong> o una <strong>Medida</strong>.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="exercise-top">
+            <span class="tag tag-col">Reto 1 · OrderSemester</span>
+            <label class="check-label"><input type="checkbox" data-task="reto1" /> Listo</label>
+          </div>
+          <h3 style="font-size:1.02rem; margin-bottom:0.45rem;">Semestre del Pedido</h3>
+          <p style="font-size:0.9rem; color:var(--slate-600);">
+            Clasifica cada registro como <code class="inline">"H1 (Jan-Jun)"</code> si el mes de <code class="inline">OrderDate</code> es menor o igual a 6, o <code class="inline">"H2 (Jul-Dec)"</code> en caso contrario, para poder usarlo como segmentador.
+          </p>
+          <details class="hint">
+            <summary>Ver pista</summary>
+            <div class="hint-body">
+              Es una <strong>Columna Calculada</strong> porque se usará en un segmentador. Combina <code class="inline">IF()</code> con <code class="inline">MONTH('Sales_Data'[OrderDate]) &lt;= 6</code>.
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="exercise-top">
+            <span class="tag tag-meas">Reto 2 · Inventory Range</span>
+            <label class="check-label"><input type="checkbox" data-task="reto2" /> Listo</label>
+          </div>
+          <h3 style="font-size:1.02rem; margin-bottom:0.45rem;">Amplitud (Rango) de Inventario</h3>
+          <p style="font-size:0.9rem; color:var(--slate-600);">
+            Calcula la diferencia entre el máximo y el mínimo de días en inventario para cualquier filtro activo (por ejemplo, comparar la dispersión entre territorios o años).
+          </p>
+          <details class="hint">
+            <summary>Ver pista</summary>
+            <div class="hint-body">
+              Es una <strong>Medida</strong> dinámica. Puedes restar directamente las medidas creadas en B5: <code class="inline">[Max Days in Inventory] - [Min Days in Inventory]</code>.
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="exercise-top">
+            <span class="tag tag-meas">Reto 3 · Lines per Order</span>
+            <label class="check-label"><input type="checkbox" data-task="reto3" /> Listo</label>
+          </div>
+          <h3 style="font-size:1.02rem; margin-bottom:0.45rem;">Promedio de Líneas por Orden</h3>
+          <p style="font-size:0.9rem; color:var(--slate-600);">
+            Determina cuántas líneas distintas (productos) incluye en promedio cada orden de compra, garantizando que se recalcule correctamente al filtrar por año o territorio.
+          </p>
+          <details class="hint">
+            <summary>Ver pista</summary>
+            <div class="hint-body">
+              Es una <strong>Medida</strong> de razón. Usa <code class="inline">DIVIDE([Total Sales Lines], [Total Unique Orders], 0)</code>.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: AUTOEVALUACIÓN INTERACTIVA -->
+    <section id="quiz" class="section">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-title-group">
+          <h2>Autoevaluación Interactiva</h2>
+          <p>Verifica tu dominio conceptual antes de entregar tu archivo <code class="inline">.pbix</code>.</p>
+        </div>
+      </div>
+
+      <div id="quiz-container">
+        <div class="quiz-item" data-correct="b" data-exp-ok="¡Correcto! Las columnas calculadas se evalúan fila por fila y almacenan valores fijos que pueden usarse en segmentadores, ejes y leyendas." data-exp-bad="Incorrecto. Los segmentadores (slicers) y ejes requieren valores evaluados fila por fila, lo cual corresponde a una Columna Calculada.">
+          <div class="quiz-q">1. Si necesitas agrupar tus ventas en "1. Fast", "2. Normal", "3. Moderate" y "4. Slow" para colocarlas en el eje de un gráfico de barras y en un segmentador, ¿qué debes crear?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q1" value="a" /> Una Medida con <code class="inline">SUM()</code>.</label>
+            <label class="quiz-opt"><input type="radio" name="q1" value="b" /> Una Columna Calculada con <code class="inline">SWITCH(TRUE(), ...)</code> o <code class="inline">IF()</code>.</label>
+            <label class="quiz-opt"><input type="radio" name="q1" value="c" /> Una Medida con <code class="inline">DISTINCTCOUNT()</code>.</label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-correct="c" data-exp-ok="¡Exacto! En Sales_Data un mismo OrderNumber aparece en múltiples filas cuando la orden tiene varias líneas, por eso DISTINCTCOUNT elimina duplicados." data-exp-bad="Cuidado: COUNTROWS cuenta filas/líneas, no órdenes distintas. Como una orden tiene varias líneas, debes usar DISTINCTCOUNT('Sales_Data'[OrderNumber]).">
+          <div class="quiz-q">2. En la tabla <code class="inline">Sales_Data</code>, una orden puede tener entre 1 y 8 líneas. ¿Qué función DAX devuelve el número exacto de órdenes únicas?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q2" value="a" /> <code class="inline">COUNTROWS('Sales_Data')</code></label>
+            <label class="quiz-opt"><input type="radio" name="q2" value="b" /> <code class="inline">SUM('Sales_Data'[OrderLineItem])</code></label>
+            <label class="quiz-opt"><input type="radio" name="q2" value="c" /> <code class="inline">DISTINCTCOUNT('Sales_Data'[OrderNumber])</code></label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-correct="a" data-exp-ok="¡Correcto! Las medidas no ocupan espacio en la tabla; se recalculan dinámicamente al vuelo según el contexto de filtro activo en el reporte." data-exp-bad="Revisa la tabla comparativa: las medidas no agregan columnas físicas a la tabla ni se calculan solo al actualizar; responden dinámicamente a los filtros del reporte.">
+          <div class="quiz-q">3. ¿Cuál de las siguientes afirmaciones describe correctamente a una <strong>Medida</strong> en Power BI?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q3" value="a" /> Se calcula dinámicamente según los filtros del visual y no ocupa espacio de almacenamiento en la tabla.</label>
+            <label class="quiz-opt"><input type="radio" name="q3" value="b" /> Agrega una nueva columna visible en la Vista de Datos y aumenta el tamaño del archivo <code class="inline">.pbix</code>.</label>
+            <label class="quiz-opt"><input type="radio" name="q3" value="c" /> Solo puede utilizarse dentro de segmentadores (slicers) y ejes categóricos.</label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-correct="b" data-exp-ok="¡Muy bien! DIVIDE([Total Units], [Total Unique Orders], 0) agrega primero el numerador y el denominador en el contexto filtrado y protege contra divisiones entre cero." data-exp-bad="Recuerda: los promedios/ratios ponderados deben calcularse como Medidas con DIVIDE(), agregando primero el numerador y el denominador en el contexto de filtro actual.">
+          <div class="quiz-q">4. ¿Cuál es la forma correcta en DAX básico de calcular el promedio real de unidades por orden (<code class="inline">Units per Order</code>)?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q4" value="a" /> Crear una columna calculada dividiendo <code class="inline">OrderQuantity / OrderLineItem</code> y luego sumarla.</label>
+            <label class="quiz-opt"><input type="radio" name="q4" value="b" /> Crear una medida con <code class="inline">DIVIDE([Total Units], [Total Unique Orders], 0)</code>.</label>
+            <label class="quiz-opt"><input type="radio" name="q4" value="c" /> Usar <code class="inline">MAX('Sales_Data'[OrderQuantity])</code>.</label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-correct="a" data-exp-ok="¡Correcto! SWITCH(TRUE(), ...) evalúa en orden secuencial y regresa la primera condición verdadera; es mucho más limpio que anidar múltiples IF()." data-exp-bad="Incorrecto. En DAX, SWITCH(TRUE(), ...) evalúa condiciones lógicas en orden descendente y devuelve la etiqueta de la primera condición que resulta verdadera.">
+          <div class="quiz-q">5. Al clasificar <code class="inline">DaysInInventory</code> en 4 rangos de rotación, ¿por qué conviene usar <code class="inline">SWITCH(TRUE(), ...)</code>?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q5" value="a" /> Evalúa múltiples rangos en orden secuencial de forma más limpia y legible que varios <code class="inline">IF()</code> anidados.</label>
+            <label class="quiz-opt"><input type="radio" name="q5" value="b" /> Porque <code class="inline">SWITCH</code> es una función de agregación que reemplaza a <code class="inline">SUM</code>.</label>
+            <label class="quiz-opt"><input type="radio" name="q5" value="c" /> Porque <code class="inline">IF()</code> no funciona con números enteros.</label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item" data-correct="c" data-exp-ok="¡Excelente! La medida Avg Days in Inventory agrega la columna calculada DaysInInventory usando AVERAGE(), combinando ambos mundos de manera óptima." data-exp-bad="Incorrecto. Es totalmente válido y recomendable que una Medida de agregación (como AVERAGE) utilice una Columna Calculada previa (como DaysInInventory).">
+          <div class="quiz-q">6. En la Parte B creaste la medida <code class="inline">Avg Days in Inventory = AVERAGE('Sales_Data'[DaysInInventory])</code>. ¿Qué principio de modelado ilustra esto?</div>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q6" value="a" /> Que las columnas calculadas no pueden usarse dentro de medidas.</label>
+            <label class="quiz-opt"><input type="radio" name="q6" value="b" /> Que <code class="inline">AVERAGE()</code> debe escribirse siempre como columna calculada.</label>
+            <label class="quiz-opt"><input type="radio" name="q6" value="c" /> Que una columna calculada resuelve el cálculo fila a fila y una medida agrega dinámicamente ese resultado.</label>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+        <button type="button" class="btn-primary" onclick="gradeQuiz()">Calificar Autoevaluación</button>
+        <button type="button" class="btn-secondary" onclick="resetQuiz()">Reiniciar Respuestas</button>
+      </div>
+      <div id="quiz-score" class="quiz-score"></div>
+    </section>
+
+    <!-- SECCIÓN 8: RÚBRICA Y ENTREGABLES -->
+    <section id="rubrica" class="section">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <div class="section-title-group">
+          <h2>Rúbrica de Evaluación y Entregables</h2>
+          <p>Criterios de calificación sobre 100 puntos y formato de entrega en plataforma.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterio de Evaluación</th>
+                <th>Descripción de Logro Esperado</th>
+                <th style="width:110px; text-align:center;">Puntaje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Preparación del Modelo</strong></td>
+                <td>Importación correcta de <code class="inline">adventure 202-22.xlsx</code> conservando la tabla <code class="inline">Sales_Data</code> y tipos de datos verificados sin errores.</td>
+                <td style="text-align:center;"><strong>10 pts</strong></td>
+              </tr>
+              <tr>
+                <td><strong>2. Columnas Calculadas (Parte A)</strong></td>
+                <td>Creación correcta de las 7 columnas de clasificación y fecha (<code class="inline">DATEDIFF</code>, <code class="inline">IF</code>, <code class="inline">SWITCH</code>, <code class="inline">&&</code>, <code class="inline">YEAR</code>) sin errores de sintaxis.</td>
+                <td style="text-align:center;"><strong>25 pts</strong></td>
+              </tr>
+              <tr>
+                <td><strong>3. Medidas de Agregación (Parte B)</strong></td>
+                <td>Implementación correcta y con formato numérico de las 10 medidas básicas (<code class="inline">SUM</code>, <code class="inline">COUNTROWS</code>, <code class="inline">DISTINCTCOUNT</code>, <code class="inline">AVERAGE</code>, <code class="inline">MIN</code>, <code class="inline">MAX</code>, <code class="inline">DIVIDE</code>).</td>
+                <td style="text-align:center;"><strong>25 pts</strong></td>
+              </tr>
+              <tr>
+                <td><strong>4. Laboratorio y Retos Independientes</strong></td>
+                <td>Resolución correcta de los 3 retos sin código guiado eligiendo adecuadamente entre Columna Calculada y Medida, más la respuesta escrita de reflexión del Experimento 2.</td>
+                <td style="text-align:center;"><strong>20 pts</strong></td>
+              </tr>
+              <tr>
+                <td><strong>5. Diseño del Reporte Ejecutivo</strong></td>
+                <td>Página "Resumen DAX Básico" limpia, legible, interactiva y con todos los visuales solicitados (tarjetas KPI, gráficos, matriz y segmentadores funcionando en conjunto).</td>
+                <td style="text-align:center;"><strong>20 pts</strong></td>
+              </tr>
+              <tr style="background:#eff6ff; font-weight:700;">
+                <td colspan="2">Total de la Práctica 1</td>
+                <td style="text-align:center; color:var(--navy-900);">100 pts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:1rem;">
+          <div class="callout-title">📤 Instrucciones de Entrega</div>
+          Sube a la plataforma del curso el archivo <code class="inline">Practica1_DAX_ApellidoNombre.pbix</code> junto con un documento breve (o cuadro de texto dentro de una segunda página del reporte llamada <em>"Conclusiones"</em>) respondiendo la pregunta de reflexión del <strong>Experimento 2</strong>: <em>¿por qué difieren [Avg Units per Line] y [Units per Order], y qué ventaja tiene usar una Medida en lugar de una Columna Calculada para calcular razones?</em>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+          <button type="button" class="btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar Guía en PDF</button>
+          <button type="button" class="btn-secondary" onclick="resetProgress()">↺ Reiniciar Barra de Progreso</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Práctica 1 · Fundamentos de DAX en Power BI</strong><br />
+        Columnas Calculadas vs. Medidas · Tabla: <code style="color:#facc15;">'Sales_Data'</code>
+      </div>
+      <div style="text-align:right;">
+        Dr. Víctor Cruz · Escuela de Ingeniería<br />
+        <a href="mailto:victor.cruz@anahuac.mx">victor.cruz@anahuac.mx</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Selector de separador DAX (coma o punto y coma)
+    function setSeparator(sep) {
+      document.querySelectorAll('.dax-code .sep').forEach(el => {
+        el.textContent = sep;
+      });
+      document.getElementById('sep-comma').classList.toggle('active', sep === ',');
+      document.getElementById('sep-semi').classList.toggle('active', sep === ';');
+      try { localStorage.setItem('dax_practica1_sep', sep); } catch (e) {}
+    }
+
+    (function loadSeparator() {
+      try {
+        const savedSep = localStorage.getItem('dax_practica1_sep');
+        if (savedSep === ';' || savedSep === ',') setSeparator(savedSep);
+      } catch (e) {}
+    })();
+
+    // 2. Copiar código DAX al portapapeles (1 fórmula exacta por bloque)
+    function copyCode(button) {
+      const block = button.closest('.dax-block').querySelector('.dax-code');
+      const text = block.textContent.trim();
+      const markCopied = () => {
+        const original = button.textContent;
+        button.textContent = '¡Copiado!';
+        button.classList.add('copied');
+        setTimeout(() => {
+          button.textContent = original;
+          button.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // 3. Asistente interactivo de decisión
+    const decisions = {
+      d1: {
+        type: '🟣 Columna Calculada',
+        color: '#7c3aed',
+        bg: '#f5f3ff',
+        text: 'Los segmentadores (slicers), ejes y leyendas requieren valores discretos almacenados fila por fila. Debes usar una <strong>Columna Calculada</strong> (<code class="inline">RotationCategory</code>) con <code class="inline">SWITCH(TRUE(), ...)</code> sobre <code class="inline">DaysInInventory</code>.'
+      },
+      d2: {
+        type: '🟢 Medida',
+        color: '#059669',
+        bg: '#ecfdf5',
+        text: 'Es una agregación dinámica que debe cambiar según los filtros seleccionados por el usuario. Debes crear una <strong>Medida</strong> usando <code class="inline">SUM(\'Sales_Data\'[OrderQuantity])</code>.'
+      },
+      d3: {
+        type: '🟢 Medida',
+        color: '#059669',
+        bg: '#ecfdf5',
+        text: 'Contar clientes únicos sin repetir depende del contexto de filtro (un mismo cliente puede comprar en distintos periodos). Debes crear una <strong>Medida</strong> con <code class="inline">DISTINCTCOUNT(\'Sales_Data\'[CustomerKey])</code>.'
+      },
+      d4: {
+        type: '🟣 Columna Calculada',
+        color: '#7c3aed',
+        bg: '#f5f3ff',
+        text: 'Estás evaluando dos condiciones sobre la misma fila para etiquetar cada registro individual. Debes crear una <strong>Columna Calculada</strong> (<code class="inline">OperationalAlert</code>) combinando <code class="inline">IF()</code> con el operador lógico <code class="inline">&amp;&amp;</code>.'
+      }
+    };
+
+    function showDecision(key, btn) {
+      document.querySelectorAll('.decision-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d = decisions[key];
+      const out = document.getElementById('decision-output');
+      out.style.borderLeftColor = d.color;
+      out.style.background = d.bg;
+      out.innerHTML = `<div style="font-weight:800; color:${d.color}; margin-bottom:0.3rem;">Recomendación: ${d.type}</div><div style="font-size:0.93rem;">${d.text}</div>`;
+      out.classList.add('show');
+    }
+
+    // 4. Progreso interactivo con localStorage
+    const STORAGE_KEY = 'dax_practica1_progress_v2';
+    const checkboxes = document.querySelectorAll('input[type="checkbox"][data-task]');
+
+    function loadProgress() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) { saved = {}; }
+      checkboxes.forEach(cb => {
+        if (saved[cb.dataset.task]) {
+          cb.checked = true;
+          cb.closest('.check-label').classList.add('done');
+        }
+      });
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const total = checkboxes.length;
+      const done = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${pct}% completado (${done}/${total})`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.check-label').classList.toggle('done', cb.checked);
+        const state = {};
+        checkboxes.forEach(c => { state[c.dataset.task] = c.checked; });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        updateProgressBar();
+      });
+    });
+
+    function resetProgress() {
+      checkboxes.forEach(cb => {
+        cb.checked = false;
+        cb.closest('.check-label').classList.remove('done');
+      });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      updateProgressBar();
+    }
+
+    // 5. Autoevaluación interactiva
+    function gradeQuiz() {
+      const items = document.querySelectorAll('.quiz-item');
+      let correct = 0;
+
+      items.forEach(item => {
+        const selected = item.querySelector('input[type="radio"]:checked');
+        const fb = item.querySelector('.quiz-feedback');
+        fb.classList.remove('ok', 'bad');
+
+        if (!selected) {
+          fb.textContent = 'Selecciona una opción para evaluar esta pregunta.';
+          fb.classList.add('bad');
+          return;
+        }
+        if (selected.value === item.dataset.correct) {
+          correct++;
+          fb.innerHTML = '✅ ' + item.dataset.expOk;
+          fb.classList.add('ok');
+        } else {
+          fb.innerHTML = '❌ ' + item.dataset.expBad;
+          fb.classList.add('bad');
+        }
+      });
+
+      const scoreBox = document.getElementById('quiz-score');
+      const pct = Math.round((correct / items.length) * 100);
+      let msg = pct === 100
+        ? '¡Excelente dominio de los fundamentos de DAX! Estás listo para avanzar a la Práctica 2.'
+        : pct >= 70
+          ? 'Buen resultado. Revisa la retroalimentación de las preguntas falladas antes de entregar.'
+          : 'Repasa la Sección 2 (Columna Calculada vs. Medida) y vuelve a intentarlo.';
+      scoreBox.innerHTML = `Resultado: ${correct} / ${items.length} aciertos (${pct}%) — ${msg}`;
+      scoreBox.style.display = 'block';
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('.quiz-item input[type="radio"]').forEach(r => r.checked = false);
+      document.querySelectorAll('.quiz-feedback').forEach(fb => {
+        fb.textContent = '';
+        fb.classList.remove('ok', 'bad');
+      });
+      const scoreBox = document.getElementById('quiz-score');
+      scoreBox.style.display = 'none';
+    }
+
+    // Inicializar
+    loadProgress();
+  </script>
+</body>
+</html>

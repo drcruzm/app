@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 1 DAX · Funciones Iteradoras (X), SWITCH y COUNTX | Power BI</title>
+  <style>
+    :root {
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --pbi-gold: #f2c811;
+      --pbi-amber: #d97706;
+      --pbi-amber-soft: #fef3c7;
+      --pbi-amber-border: #fcd34d;
+
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --blue-200: #bfdbfe;
+
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-50: #ecfdf5;
+      --emerald-200: #a7f3d0;
+
+      --purple-600: #7c3aed;
+      --purple-50: #f5f3ff;
+      --purple-200: #ddd6fe;
+
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+      --teal-50: #f0fdfa;
+      --teal-200: #99f6e4;
+
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+      --rose-200: #fecdd3;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-50);
+      color: var(--navy-800);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Top Sticky Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--pbi-gold);
+      color: var(--white);
+      padding: 0.6rem 1.15rem;
+    }
+
+    .navbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f2c811, #d97706);
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.84rem;
+      box-shadow: 0 2px 8px rgba(242, 200, 17, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.18rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.28rem 0.48rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: rgba(242, 200, 17, 0.16);
+      color: var(--pbi-gold);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-present {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #f2c811, #eab308);
+      color: var(--navy-900);
+      border: none;
+      border-radius: 999px;
+      padding: 0.36rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(242, 200, 17, 0.32);
+      transition: all 0.2s ease;
+    }
+
+    .btn-present:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #fde047, #f2c811);
+      box-shadow: 0 4px 14px rgba(242, 200, 17, 0.45);
+    }
+
+    .btn-present-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #f2c811, #eab308);
+      color: var(--navy-900);
+      border: none;
+      border-radius: 10px;
+      padding: 0.72rem 1.35rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(242, 200, 17, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-present-hero:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #fde047, #f2c811);
+    }
+
+    .btn-hero-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.7rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-hero-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sep-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 0.2rem 0.28rem 0.2rem 0.6rem;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .sep-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sep-btn.active {
+      background: var(--pbi-gold);
+      color: var(--navy-900);
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.3rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .progress-bar-mini {
+      width: 60px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill-mini {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pbi-gold), #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #293548 100%);
+      color: var(--white);
+      padding: 3rem 1.25rem 3.3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(242, 200, 17, 0.18) 0%, rgba(242, 200, 17, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .badge-gold {
+      background: rgba(242, 200, 17, 0.18);
+      color: var(--pbi-gold);
+      border: 1px solid rgba(242, 200, 17, 0.45);
+    }
+
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .badge-purple {
+      background: rgba(167, 139, 250, 0.2);
+      color: #ddd6fe;
+      border: 1px solid rgba(221, 214, 254, 0.35);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 0.9rem;
+      max-width: 960px;
+    }
+
+    .hero h1 span {
+      color: var(--pbi-gold);
+    }
+
+    .hero-subtitle {
+      font-size: 1.06rem;
+      color: #cbd5e1;
+      max-width: 880px;
+      margin-bottom: 1.45rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .meta-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .meta-label {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 0.2rem;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .meta-value a {
+      color: var(--pbi-gold);
+      text-decoration: none;
+    }
+
+    .meta-value a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 4rem;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 3rem;
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--slate-200);
+    }
+
+    .section-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--navy-900);
+      color: var(--pbi-gold);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title-group h2 {
+      font-size: 1.5rem;
+      color: var(--navy-900);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .section-title-group p {
+      font-size: 0.92rem;
+      color: var(--slate-500);
+      margin-top: 0.15rem;
+    }
+
+    /* Slide-only context ribbon (hidden in normal scroll mode) */
+    .slide-context-bar {
+      display: none;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Step Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .pipe-step {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-top: 3px solid var(--emerald-600);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+    }
+
+    .pipe-step-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald-700);
+      margin-bottom: 0.25rem;
+    }
+
+    .pipe-step strong {
+      display: block;
+      color: var(--navy-900);
+      font-size: 0.94rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .pipe-step p {
+      font-size: 0.85rem;
+      color: var(--slate-600);
+      line-height: 1.45;
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.25rem;
+      margin: 1rem 0;
+      border-left: 4px solid;
+      font-size: 0.95rem;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout-info { background: var(--blue-50); border-color: var(--blue-600); color: #1e3a8a; }
+    .callout-warn { background: var(--pbi-amber-soft); border-color: var(--pbi-amber); color: #78350f; }
+    .callout-success { background: var(--emerald-50); border-color: var(--emerald-600); color: #064e3b; }
+    .callout-danger { background: var(--rose-50); border-color: var(--rose-600); color: #881337; }
+    .callout-teal { background: var(--teal-50); border-color: var(--teal-600); color: #134e4a; }
+
+    /* Explicit Question Box inside exercises */
+    .question-box {
+      margin-top: 0.9rem;
+      background: #fffbeb;
+      border: 1px solid var(--pbi-amber-border);
+      border-left: 4px solid var(--pbi-amber);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.05rem;
+      font-size: 0.91rem;
+      color: #78350f;
+    }
+
+    .question-box-title {
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #92400e;
+      margin-bottom: 0.35rem;
+    }
+
+    .question-box ul,
+    .question-box ol {
+      margin-left: 1.2rem;
+    }
+
+    .question-box li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* Pill Tags */
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-col { background: var(--purple-50); color: var(--purple-600); border: 1px solid var(--purple-200); }
+    .tag-meas { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .tag-teal { background: var(--teal-50); color: var(--teal-700); border: 1px solid var(--teal-200); }
+    .tag-date { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200); }
+    .tag-num { background: var(--pbi-amber-soft); color: #92400e; border: 1px solid var(--pbi-amber-border); }
+    .tag-txt { background: var(--slate-100); color: var(--slate-600); border: 1px solid var(--slate-300); }
+    .tag-danger { background: var(--rose-50); color: var(--rose-600); border: 1px solid var(--rose-200); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      margin: 0.85rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    thead {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    th {
+      text-align: left;
+      padding: 0.78rem 0.95rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 0.72rem 0.95rem;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) { background: var(--slate-50); }
+    tbody tr:hover { background: #f1f5f9; }
+
+    code.inline {
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      background: var(--slate-100);
+      color: #0f172a;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      font-size: 0.85em;
+      border: 1px solid var(--slate-200);
+    }
+
+    /* DAX Code Blocks */
+    .dax-block {
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 0.85rem 0;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dax-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.9rem;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .dax-lang {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .dax-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-col { background: #a78bfa; }
+    .dot-meas { background: #34d399; }
+    .dot-teal { background: #2dd4bf; }
+    .dot-warn { background: #fb7185; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--pbi-gold);
+      color: var(--navy-900);
+      border-color: var(--pbi-gold);
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald-600);
+      color: var(--white);
+      border-color: var(--emerald-600);
+    }
+
+    .dax-code {
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .kw { color: #60a5fa; font-weight: 600; }
+    .fn { color: #facc15; font-weight: 600; }
+    .str { color: #86efac; }
+    .tbl { color: #c4b5fd; }
+    .num { color: #fb923c; }
+    .sep { color: #f8fafc; }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow-sm);
+      border-top: 4px solid var(--navy-800);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .exercise-card:hover { box-shadow: var(--shadow-md); }
+    .exercise-card.type-col { border-top-color: var(--purple-600); }
+    .exercise-card.type-meas { border-top-color: var(--emerald-600); }
+    .exercise-card.type-teal { border-top-color: var(--teal-600); }
+    .exercise-card.type-lab { border-top-color: var(--pbi-amber); }
+
+    .exercise-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+
+    .exercise-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      background: var(--slate-100);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .check-label:hover { border-color: var(--emerald-600); }
+    .check-label input { accent-color: var(--emerald-600); width: 15px; height: 15px; cursor: pointer; }
+    .check-label.done { background: var(--emerald-50); color: var(--emerald-700); border-color: var(--emerald-200); }
+
+    .step-list { margin: 0.65rem 0 0.65rem 1.25rem; }
+    .step-list li { margin-bottom: 0.4rem; }
+
+    /* Comparison Boxes */
+    .compare-box { border-radius: var(--radius-lg); padding: 1.3rem; border: 2px solid; }
+    .compare-col { background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%); border-color: var(--purple-200); }
+    .compare-meas { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-color: var(--emerald-200); }
+    .compare-teal { background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%); border-color: var(--teal-200); }
+
+    .compare-box h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .compare-col h3 { color: var(--purple-600); }
+    .compare-meas h3 { color: var(--emerald-700); }
+    .compare-teal h3 { color: var(--teal-700); }
+
+    .fn-chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-top: 0.8rem; }
+    .fn-chip { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.78rem; font-weight: 700; padding: 0.22rem 0.55rem; border-radius: 6px; }
+    .fn-chip-col { background: var(--purple-50); color: var(--purple-600); border: 1px solid var(--purple-200); }
+    .fn-chip-meas { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .fn-chip-teal { background: var(--teal-50); color: var(--teal-700); border: 1px solid var(--teal-200); }
+
+    /* Interactive Decision Helper */
+    .decision-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .decision-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .decision-btn {
+      text-align: left;
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--navy-800);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .decision-btn:hover,
+    .decision-btn.active {
+      border-color: var(--navy-900);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .decision-result {
+      margin-top: 0.85rem;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: var(--slate-100);
+      border-left: 4px solid var(--navy-900);
+      display: none;
+    }
+
+    .decision-result.show { display: block; }
+
+    /* Details / Hints */
+    details.hint {
+      margin-top: 0.75rem;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.95rem;
+    }
+
+    details.hint summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--blue-700); list-style: none; }
+    details.hint summary::before { content: "▸ "; }
+    details.hint[open] summary::before { content: "▾ "; }
+    details.hint .hint-body { margin-top: 0.65rem; font-size: 0.9rem; color: var(--navy-700); }
+
+    /* Interactive Quiz */
+    .quiz-item {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-q { font-weight: 700; color: var(--navy-900); margin-bottom: 0.75rem; }
+    .quiz-options { display: grid; gap: 0.5rem; }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover { border-color: var(--blue-600); background: var(--blue-50); }
+    .quiz-opt input { margin-top: 0.25rem; accent-color: var(--blue-600); }
+
+    .quiz-feedback { margin-top: 0.65rem; font-size: 0.88rem; padding: 0.6rem 0.85rem; border-radius: 6px; display: none; }
+    .quiz-feedback.ok { display: block; background: var(--emerald-50); color: #065f46; border: 1px solid var(--emerald-200); }
+    .quiz-feedback.bad { display: block; background: var(--rose-50); color: #9f1239; border: 1px solid var(--rose-200); }
+
+    .btn-primary {
+      background: var(--navy-900);
+      color: var(--white);
+      border: none;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover { background: #1e293b; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--navy-900);
+      border: 1.5px solid var(--slate-300);
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover { border-color: var(--navy-900); background: var(--slate-100); }
+
+    .quiz-score {
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 700;
+      display: none;
+    }
+
+    /* Mockup Wireframe */
+    .wireframe {
+      background: var(--slate-100);
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .wf-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .wf-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .wf-box strong { display: block; font-size: 0.82rem; color: var(--navy-900); margin-bottom: 0.25rem; }
+    .wf-box span { font-size: 0.76rem; color: var(--slate-500); }
+
+    .wf-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    /* Expected Value Chip */
+    .verify-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-top: 0.35rem;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy-900);
+      color: #cbd5e1;
+      padding: 2rem 1.25rem;
+      border-top: 3px solid var(--pbi-gold);
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .footer-inner a { color: var(--pbi-gold); text-decoration: none; }
+
+    /* ============================================================
+       MODO PRESENTACIÓN (SLIDESHOW INTERACTIVO PARA PROYECTOR)
+       ============================================================ */
+    .pres-controls {
+      display: none;
+    }
+
+    body.presentation-mode {
+      background: #0b1120;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    body.presentation-mode .navbar,
+    body.presentation-mode footer,
+    body.presentation-mode .hero-actions {
+      display: none !important;
+    }
+
+    body.presentation-mode .container {
+      max-width: 100%;
+      padding: 0;
+      margin: 0;
+    }
+
+    body.presentation-mode .section {
+      margin: 0;
+    }
+
+    body.presentation-mode .section:not(.has-active-slide) {
+      display: none !important;
+    }
+
+    body.presentation-mode .section-header {
+      display: none !important;
+    }
+
+    body.presentation-mode .slide-unit {
+      display: none !important;
+    }
+
+    body.presentation-mode .slide-unit.active-slide {
+      display: block !important;
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1240px, calc(100vw - 36px));
+      height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: var(--slate-50);
+      border-radius: 20px;
+      padding: 2rem 2.4rem 2.2rem;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      animation: slideFadeIn 0.24s ease;
+    }
+
+    /* Portada en modo presentación */
+    body.presentation-mode header.hero.slide-unit.active-slide {
+      display: flex !important;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #293548 100%);
+      padding: 3rem 3.5rem;
+      border: 2px solid rgba(242, 200, 17, 0.45);
+    }
+
+    body.presentation-mode header.hero.slide-unit.active-slide .hero-inner {
+      width: 100%;
+    }
+
+    body.presentation-mode header.hero.slide-unit.active-slide h1 {
+      font-size: clamp(2.2rem, 4.2vw, 3.35rem);
+    }
+
+    body.presentation-mode header.hero.slide-unit.active-slide .hero-subtitle {
+      font-size: 1.18rem;
+    }
+
+    /* Encabezado de contexto de cada diapositiva */
+    body.presentation-mode .slide-unit.active-slide .slide-context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid var(--slate-200);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--slate-500);
+    }
+
+    body.presentation-mode .slide-unit.active-slide .slide-context-badge {
+      background: var(--navy-900);
+      color: var(--pbi-gold);
+      padding: 0.26rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    /* Tipografía ligeramente más grande y cómoda para proyector */
+    body.presentation-mode .slide-unit.active-slide .exercise-title,
+    body.presentation-mode .slide-unit.active-slide .card-title {
+      font-size: 1.24rem;
+    }
+
+    body.presentation-mode .slide-unit.active-slide .dax-code {
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    /* Barra flotante inferior de controles de presentación */
+    body.presentation-mode .pres-controls {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 2px solid var(--pbi-gold);
+      padding: 0 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 200;
+      color: var(--white);
+    }
+
+    .pres-left,
+    .pres-center,
+    .pres-right {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .pres-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pres-btn:hover:not(:disabled) {
+      background: var(--pbi-gold);
+      color: var(--navy-900);
+      border-color: var(--pbi-gold);
+    }
+
+    .pres-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .pres-btn-exit {
+      background: rgba(225, 29, 72, 0.22);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+    }
+
+    .pres-btn-exit:hover {
+      background: var(--rose-600) !important;
+      color: var(--white) !important;
+      border-color: var(--rose-600) !important;
+    }
+
+    .pres-select {
+      background: #1e293b;
+      color: var(--white);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      max-width: 310px;
+      cursor: pointer;
+    }
+
+    .pres-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--pbi-gold);
+      min-width: 74px;
+      text-align: center;
+    }
+
+    .pres-progress-track {
+      position: fixed;
+      bottom: 64px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      z-index: 201;
+      display: none;
+    }
+
+    body.presentation-mode .pres-progress-track {
+      display: block;
+    }
+
+    .pres-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pbi-gold), #34d399);
+      transition: width 0.25s ease;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @media (max-width: 820px) {
+      .pres-select { max-width: 150px; }
+      body.presentation-mode .slide-unit.active-slide {
+        padding: 1.25rem 1.15rem;
+        width: calc(100vw - 16px);
+        top: 8px;
+        height: calc(100vh - 80px);
+      }
+      .pres-hide-sm { display: none; }
+    }
+
+    /* Print Styles */
+    @media print {
+      .navbar, .copy-btn, .btn-primary, .btn-secondary, .decision-buttons, .pres-controls, .pres-progress-track, .hero-actions {
+        display: none !important;
+      }
+      body { background: #fff; font-size: 11pt; overflow: visible !important; height: auto !important; }
+      .card, .exercise-card { box-shadow: none; break-inside: avoid; }
+      .hero { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de navegación superior -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon">DAX</span>
+        <span>Práctica 1 · Iteradores, SWITCH y COUNTX</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#contexto">1. Dataset</a></li>
+        <li><a href="#conceptos">2. Conceptos</a></li>
+        <li><a href="#switch">3. SWITCH</a></li>
+        <li><a href="#iteradores">4. Iteradores</a></li>
+        <li><a href="#countx">5. COUNTX</a></li>
+        <li><a href="#laboratorio">6. Lab</a></li>
+        <li><a href="#retos">7. Retos</a></li>
+        <li><a href="#quiz">8. Quiz</a></li>
+        <li><a href="#rubrica">9. Rúbrica</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button type="button" class="btn-present" onclick="enterPresentation(0)" title="Abrir en modo presentación de diapositivas (atajo: tecla P)">
+          🎬 Presentación
+        </button>
+        <div class="sep-toggle" title="Cambia el separador de argumentos según la configuración regional de tu Power BI Desktop">
+          <span>Sep:</span>
+          <button type="button" class="sep-btn active" id="sep-comma" onclick="setSeparator(',')">,</button>
+          <button type="button" class="sep-btn" id="sep-semi" onclick="setSeparator(';')">;</button>
+        </div>
+        <div class="progress-pill" title="Avance de ejercicios completados">
+          <span id="progress-text">0%</span>
+          <div class="progress-bar-mini">
+            <div class="progress-fill-mini" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DIAPOSITIVA 1: Encabezado principal -->
+  <header class="hero slide-unit" data-slide-title="01 · Portada: Iteradores (X), SWITCH y COUNTX">
+    <div class="hero-inner">
+      <div class="badge-row">
+        <span class="badge badge-gold">Práctica 1 · Power BI &amp; DAX</span>
+        <span class="badge badge-emerald">Iteradores: SUMX · AVERAGEX · MINX · MAXX</span>
+        <span class="badge badge-purple">SWITCH &amp; SWITCH(TRUE())</span>
+        <span class="badge badge-blue">COUNT &amp; COUNTX</span>
+      </div>
+      <h1>Funciones Iteradoras (<span>X</span>), <span>SWITCH</span> y <span>COUNTX</span> en DAX</h1>
+      <p class="hero-subtitle">
+        Guía progresiva paso a paso para dominar el cálculo fila por fila en memoria con la familia de iteradores (<code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">SUMX</code>, <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">AVERAGEX</code>, <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">MINX</code>, <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">MAXX</code>, <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">COUNTX</code>) y la clasificación múltiple con <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">SWITCH</code>, aplicados directamente sobre la tabla <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">'Orders'</code> del archivo <code style="background:rgba(255,255,255,0.12); color:#facc15; padding:0.1rem 0.4rem; border-radius:4px;">Store Data-CASE-1 .xlsx</code> sin cambiar ningún nombre original.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" class="btn-present-hero" onclick="enterPresentation(0)">
+          🎬 Iniciar Modo Presentación (Diapositivas)
+        </button>
+        <button type="button" class="btn-hero-ghost" onclick="window.print()">
+          🖨️ Imprimir / Guardar PDF
+        </button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-label">Base de Datos y Tabla Principal</div>
+          <div class="meta-value">Store Data-CASE-1 .xlsx · 'Orders' (1,952 filas)</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Funciones DAX Cubiertas</div>
+          <div class="meta-value">SWITCH, SUMX, AVERAGEX, MINX, MAXX, COUNT, COUNTX</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Tiempo Estimado</div>
+          <div class="meta-value">100 – 120 minutos</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Docente / Contacto</div>
+          <div class="meta-value">Dr. Víctor Cruz · <a href="mailto:victor.cruz@anahuac.mx">victor.cruz@anahuac.mx</a></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- SECCIÓN 1: OBJETIVOS Y DATASET -->
+    <section id="contexto" class="section">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title-group">
+          <h2>Objetivos y Exploración del Dataset (<code class="inline">Store Data-CASE-1 .xlsx</code>)</h2>
+          <p>Carga el libro de Excel manteniendo intactos los nombres originales de las tablas y columnas en inglés.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 2 -->
+      <div class="slide-unit" data-slide-title="02 · Objetivos y Paso 0: Carga en Power BI">
+        <div class="slide-context-bar">
+          <span>Sección 1 · Contexto y Preparación</span>
+          <span class="slide-context-badge">Objetivos y Paso 0</span>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🎯 Objetivos de Aprendizaje</div>
+            <ul class="step-list">
+              <li>Reemplazar condicionales <code class="inline">IF</code> anidados usando <strong><code class="inline">SWITCH</code> clásico</strong> (coincidencia exacta) y <strong><code class="inline">SWITCH(TRUE(), ...)</code></strong> (evaluación ordenada por rangos).</li>
+              <li>Comprender cómo operan las <strong>funciones iteradoras (familia "X")</strong> creando un <em>Contexto de Fila</em> en memoria para calcular expresiones al vuelo y luego agregar el resultado (<code class="inline">SUMX</code>, <code class="inline">AVERAGEX</code>, <code class="inline">MINX</code>, <code class="inline">MAXX</code>).</li>
+              <li>Distinguir entre <code class="inline">COUNT</code> (conteo de valores no vacíos en una columna) y <strong><code class="inline">COUNTX</code></strong> (conteo condicional fila por fila), dominando la regla clave de por qué <code class="inline">COUNTX</code> cuenta <code class="inline">TRUE</code>/<code class="inline">FALSE</code> y solo ignora <code class="inline">BLANK()</code>.</li>
+              <li>Demostrar con evidencia numérica por qué <code class="inline">SUM(A) * SUM(B)</code> produce resultados incorrectos frente a <code class="inline">SUMX(Tabla, A * B)</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🛠️ Paso 0: Carga Directa en Power BI Desktop</div>
+            <ol class="step-list">
+              <li>Abre <strong>Power BI Desktop</strong> y selecciona <em>Obtener datos &rarr; Libro de Excel</em>.</li>
+              <li>Elige el archivo <code class="inline">Store Data-CASE-1 .xlsx</code>. Verás tres hojas: <code class="inline">Orders</code> (1,952 registros), <code class="inline">Returns</code> (1,634 devoluciones) y <code class="inline">Users</code> (4 gerentes regionales). Marca las tres hojas (trabajaremos principalmente sobre <code class="inline">'Orders'</code>).</li>
+              <li><strong>No renombres tablas ni columnas:</strong> conserva <code class="inline">Orders</code> y todos sus nombres en inglés (presta atención a <code class="inline">CustomerName</code> sin espacio y <code class="inline">Quantity ordered new</code>).</li>
+              <li>Verifica en <em>Transformar datos</em> que <code class="inline">Order Date</code> y <code class="inline">Ship Date</code> sean tipo <strong>Fecha</strong>; <code class="inline">Discount</code>, <code class="inline">Unit Price</code>, <code class="inline">Shipping Cost</code>, <code class="inline">Product Base Margin</code>, <code class="inline">Profit</code> y <code class="inline">Sales</code> sean <strong>Número decimal</strong>; y <code class="inline">Quantity ordered new</code> sea <strong>Número entero</strong>. Luego haz clic en <strong>Cerrar y aplicar</strong>.</li>
+              <li><em>Tip regional:</em> Si tu Power BI Desktop requiere punto y coma (<code class="inline">;</code>), cambia el selector <strong>Sep: , / ;</strong> antes de copiar.</li>
+            </ol>
+            <div style="margin-top:0.85rem;">
+              <label class="check-label"><input type="checkbox" data-task="paso0" /> Paso 0 completado</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 3 -->
+      <div class="slide-unit" data-slide-title="03 · Diccionario de Datos: Tabla 'Orders'">
+        <div class="slide-context-bar">
+          <span>Sección 1 · Dataset Store Data-CASE-1 .xlsx</span>
+          <span class="slide-context-badge">Diccionario de Datos</span>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Variables Clave de la Tabla <code class="inline">'Orders'</code> (Nombres Exactos en Inglés)</div>
+          <p style="font-size:0.93rem; color:var(--slate-600); margin-bottom:0.75rem;">
+            La tabla <code class="inline">'Orders'</code> contiene <strong>1,952 líneas de pedido</strong> del primer semestre de 2015 (1/1/2015 al 6/30/2015). Usaremos exactamente estos nombres de columna sin traducirlos:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Columna Exacta en <code style="color:#facc15;">'Orders'</code></th>
+                  <th>Tipo de Dato</th>
+                  <th>Rango / Valores Reales</th>
+                  <th>Función DAX Donde la Aplicaremos</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="inline">Unit Price</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>$1.14 – $6,783.02</td>
+                  <td><code class="inline">SUMX</code>, <code class="inline">AVERAGEX</code>, <code class="inline">MINX</code>, <code class="inline">MAXX</code> (ingresos brutos/netos).</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Quantity ordered new</code></td>
+                  <td><span class="tag tag-num">Entero</span></td>
+                  <td>1 – 167 unidades</td>
+                  <td>Multiplicación fila por fila con <code class="inline">Unit Price</code> en <code class="inline">SUMX</code> / <code class="inline">AVERAGEX</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Discount</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>0.00 – 0.21 (0% a 21%)</td>
+                  <td><code class="inline">SWITCH(TRUE(), ...)</code> para rangos y cálculo de descuento en <code class="inline">SUMX</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Shipping Cost</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>$0.49 – $164.73</td>
+                  <td><code class="inline">COUNTX</code> condicional (envío &gt; 10% de <code class="inline">Sales</code>) y retos.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Sales</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>$2.25 – $45,737.33</td>
+                  <td>Referencia comercial para comparar contra <code class="inline">Gross Revenue</code> y <code class="inline">Shipping Cost</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Profit</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>-$16,476.84 a +$9,228.23</td>
+                  <td><code class="inline">SWITCH(TRUE(), ...)</code> y <code class="inline">COUNTX</code> de líneas rentables (<code class="inline">&gt; 0</code>).</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Product Base Margin</code></td>
+                  <td><span class="tag tag-num">Decimal</span></td>
+                  <td>0.35 – 0.85 (<strong>16 valores vacíos</strong>)</td>
+                  <td><code class="inline">COUNT</code> vs. <code class="inline">COUNTROWS</code> para detectar registros en blanco y reto <code class="inline">SWITCH</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Ship Mode</code></td>
+                  <td><span class="tag tag-txt">Texto</span></td>
+                  <td><code class="inline">Regular Air</code>, <code class="inline">Delivery Truck</code>, <code class="inline">Express Air</code></td>
+                  <td><code class="inline">SWITCH</code> clásico (coincidencia exacta) y <code class="inline">SUMX + SWITCH</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Order Date</code> / <code class="inline">Ship Date</code></td>
+                  <td><span class="tag tag-date">Fecha</span></td>
+                  <td>Ene–Jul 2015 (0 a 10 días de envío)</td>
+                  <td><code class="inline">DATEDIFF</code> dentro de <code class="inline">AVERAGEX</code>, <code class="inline">MAXX</code> y <code class="inline">COUNTX</code> sin columna física.</td>
+                </tr>
+                <tr>
+                  <td><code class="inline">Product Category</code> / <code class="inline">Region</code></td>
+                  <td><span class="tag tag-txt">Texto</span></td>
+                  <td>3 categorías · 4 regiones (<code class="inline">Central</code>, <code class="inline">East</code>, <code class="inline">South</code>, <code class="inline">West</code>)</td>
+                  <td>Ejes y segmentación del reporte ejecutivo y preguntas de análisis.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: MARCO CONCEPTUAL -->
+    <section id="conceptos" class="section">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title-group">
+          <h2>Marco Conceptual: Iteradores (Familia "X"), SWITCH y COUNTX</h2>
+          <p>Comprende cómo evalúa DAX fila por fila en memoria antes de escribir tus fórmulas.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 4 -->
+      <div class="slide-unit" data-slide-title="04 · Marco Conceptual: Ciclo Interno de los Iteradores (X)">
+        <div class="slide-context-bar">
+          <span>Sección 2 · Marco Conceptual</span>
+          <span class="slide-context-badge">Familia de Iteradores "X"</span>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ ¿Cómo funciona internamente cualquier función iteradora (<code class="inline">SUMX</code>, <code class="inline">AVERAGEX</code>, <code class="inline">MINX</code>, <code class="inline">MAXX</code>, <code class="inline">COUNTX</code>)?</div>
+          <p style="font-size:0.93rem; color:var(--slate-600);">
+            Todas las funciones iteradoras comparten la misma sintaxis general: <code class="inline">FUNCIONX(&lt;tabla&gt;, &lt;expresión&gt;)</code>. A diferencia de un agregador simple como <code class="inline">SUM('Orders'[Sales])</code> que solo acepta <strong>una columna</strong>, un iterador ejecuta un ciclo de 4 pasos en memoria sin crear columnas físicas en tu modelo:
+          </p>
+          <div class="pipeline">
+            <div class="pipe-step">
+              <div class="pipe-step-num">Paso 1 · Entrada</div>
+              <strong>Toma la tabla filtrada</strong>
+              <p>Recibe <code class="inline">'Orders'</code> respetando los filtros activos en el gráfico, tabla o segmentador.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">Paso 2 · Iteración</div>
+              <strong>Abre un Contexto de Fila</strong>
+              <p>Recorre la tabla una fila a la vez (fila 1, fila 2, ..., fila <em>n</em>).</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">Paso 3 · Evaluación</div>
+              <strong>Calcula la expresión</strong>
+              <p>Evalúa la fórmula (multiplicación, <code class="inline">DATEDIFF</code>, <code class="inline">IF</code>, <code class="inline">SWITCH</code>) y guarda el resultado temporal en RAM.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-num">Paso 4 · Agregación</div>
+              <strong>Resume y libera memoria</strong>
+              <p>Suma (<code class="inline">SUMX</code>), promedia (<code class="inline">AVERAGEX</code>), busca extremos (<code class="inline">MINX</code>/<code class="inline">MAXX</code>) o cuenta no-blancos (<code class="inline">COUNTX</code>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:0.5rem;">
+          <div class="compare-box compare-col">
+            <h3>🟣 SWITCH</h3>
+            <p style="font-size:0.9rem;">
+              Actúa como un interruptor de múltiples opciones que reemplaza múltiples <code class="inline">IF</code> anidados. Tiene dos modos: <strong>coincidencia exacta</strong> y <strong><code class="inline">SWITCH(TRUE(), ...)</code></strong> para rangos lógicos ordenados.
+            </p>
+            <div class="fn-chips">
+              <span class="fn-chip fn-chip-col">SWITCH(col, v1, r1, ...)</span>
+              <span class="fn-chip fn-chip-col">SWITCH(TRUE(), cond1, r1, ...)</span>
+            </div>
+          </div>
+
+          <div class="compare-box compare-meas">
+            <h3>🟢 Iteradores Numéricos</h3>
+            <p style="font-size:0.9rem;">
+              Calculan expresiones aritméticas o de fechas fila por fila al vuelo y luego agregan. Evitan saturar el modelo con columnas calculadas innecesarias y corrigen el error de multiplicar sumas.
+            </p>
+            <div class="fn-chips">
+              <span class="fn-chip fn-chip-meas">SUMX()</span>
+              <span class="fn-chip fn-chip-meas">AVERAGEX()</span>
+              <span class="fn-chip fn-chip-meas">MINX()</span>
+              <span class="fn-chip fn-chip-meas">MAXX()</span>
+            </div>
+          </div>
+
+          <div class="compare-box compare-teal">
+            <h3>🔷 COUNT vs. COUNTX</h3>
+            <p style="font-size:0.9rem;">
+              <code class="inline">COUNT</code> cuenta valores no vacíos en una sola columna. <code class="inline">COUNTX</code> evalúa una expresión por fila y cuenta todo lo que <strong>no sea <code class="inline">BLANK()</code></strong> (¡sí cuenta <code class="inline">0</code>, <code class="inline">""</code>, <code class="inline">TRUE</code> y <code class="inline">FALSE</code>!).
+            </p>
+            <div class="fn-chips">
+              <span class="fn-chip fn-chip-teal">COUNT()</span>
+              <span class="fn-chip fn-chip-teal">COUNTX()</span>
+              <span class="fn-chip fn-chip-teal">IF(..., 1, BLANK())</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 5 -->
+      <div class="slide-unit" data-slide-title="05 · Agregador vs. Iterador + Asistente Interactivo">
+        <div class="slide-context-bar">
+          <span>Sección 2 · Marco Conceptual</span>
+          <span class="slide-context-badge">Comparativa y Decisión</span>
+        </div>
+        <div class="card">
+          <div class="card-title">⚖️ Tabla Comparativa: Agregador Básico vs. Iterador (X)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operación</th>
+                  <th>Agregador Simple (Solo 1 columna)</th>
+                  <th>Iterador "X" (Tabla + Expresión fila a fila)</th>
+                  <th>Ejemplo Práctico en <code style="color:#facc15;">'Orders'</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Suma</strong></td>
+                  <td><code class="inline">SUM('Orders'[Sales])</code></td>
+                  <td><code class="inline">SUMX('Orders', &lt;expr&gt;)</code></td>
+                  <td>Multiplicar <code class="inline">Unit Price * Quantity ordered new</code> antes de sumar.</td>
+                </tr>
+                <tr>
+                  <td><strong>Promedio</strong></td>
+                  <td><code class="inline">AVERAGE('Orders'[Sales])</code></td>
+                  <td><code class="inline">AVERAGEX('Orders', &lt;expr&gt;)</code></td>
+                  <td>Promediar días de envío con <code class="inline">DATEDIFF</code> sin crear columna física.</td>
+                </tr>
+                <tr>
+                  <td><strong>Mínimo / Máximo</strong></td>
+                  <td><code class="inline">MIN(...)</code> / <code class="inline">MAX(...)</code></td>
+                  <td><code class="inline">MINX(...)</code> / <code class="inline">MAXX(...)</code></td>
+                  <td>Encontrar la línea con el mayor ingreso bruto o mayor demora de envío.</td>
+                </tr>
+                <tr>
+                  <td><strong>Conteo</strong></td>
+                  <td><code class="inline">COUNT('Orders'[Product Base Margin])</code></td>
+                  <td><code class="inline">COUNTX('Orders', IF(&lt;cond&gt;, 1, BLANK()))</code></td>
+                  <td>Contar líneas rentables o con ingreso neto &gt; $1,000 al vuelo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="decision-box">
+          <div class="card-title">🧭 Asistente Interactivo: ¿Qué función DAX debo elegir?</div>
+          <p style="font-size:0.92rem; color:var(--slate-600);">
+            Haz clic en cada requerimiento de negocio sobre la tabla <code class="inline">'Orders'</code> para verificar qué función corresponde y por qué:
+          </p>
+          <div class="decision-buttons">
+            <button type="button" class="decision-btn" onclick="showDecision('d1', this)">
+              1. Clasificar cada fila de 'Orders'[Discount] en 4 niveles para usarlos como eje de un gráfico.
+            </button>
+            <button type="button" class="decision-btn" onclick="showDecision('d2', this)">
+              2. Calcular el ingreso neto total multiplicando precio, cantidad y (1 - descuento) sin agregar columnas.
+            </button>
+            <button type="button" class="decision-btn" onclick="showDecision('d3', this)">
+              3. Obtener el promedio de días entre Order Date y Ship Date al vuelo según la región filtrada.
+            </button>
+            <button type="button" class="decision-btn" onclick="showDecision('d4', this)">
+              4. Contar cuántas líneas tuvieron un costo de envío superior al 10% de sus ventas (Sales).
+            </button>
+          </div>
+          <div id="decision-output" class="decision-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PARTE A - FUNCION SWITCH -->
+    <section id="switch" class="section">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title-group">
+          <h2>Parte A · Clasificación con <code class="inline">SWITCH</code> (Clásico y <code class="inline">SWITCH(TRUE())</code>)</h2>
+          <p>En Power BI Desktop: ve a la <strong>Vista de Datos</strong>, selecciona <code class="inline">'Orders'</code> y haz clic en <strong>Nueva columna</strong>.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 6 -->
+      <div class="slide-unit" data-slide-title="06 · Parte A · SWITCH Clásico (A1: ShipModeTier)">
+        <div class="slide-context-bar">
+          <span>Sección 3 · Parte A — Función SWITCH</span>
+          <span class="slide-context-badge">Modo Clásico · Coincidencia Exacta</span>
+        </div>
+        <div class="callout callout-warn">
+          <div class="callout-title">⚠️ Regla Crítica de <code class="inline">SWITCH(TRUE(), ...)</code></div>
+          DAX evalúa las condiciones <strong>de arriba hacia abajo</strong> y se detiene en la <strong>primera condición verdadera</strong>. Al evaluar rangos con <code class="inline">&gt;=</code> o <code class="inline">&gt;</code>, coloca siempre la condición más restrictiva (el límite superior) primero. Si colocas <code class="inline">&gt; 0</code> al principio, atrapará también a los descuentos altos y nunca llegará a las reglas inferiores.
+        </div>
+
+        <article class="exercise-card type-col">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-col">Columna Calculada · A1 · SWITCH Clásico (Coincidencia Exacta)</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Nivel de Servicio Logístico (<code class="inline">ShipModeTier</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="a1" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> La columna <code class="inline">'Orders'[Ship Mode]</code> contiene tres textos exactos (<code class="inline">"Express Air"</code>, <code class="inline">"Regular Air"</code> y <code class="inline">"Delivery Truck"</code>). Utiliza el <strong>modo clásico de <code class="inline">SWITCH</code></strong> para asignar una etiqueta de nivel logístico clara con ordenamiento numérico para tus gráficos.</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna en 'Orders': ShipModeTier</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">ShipModeTier =
+<span class="fn">SWITCH</span>(
+    <span class="tbl">'Orders'</span>[Ship Mode]<span class="sep">,</span>
+    <span class="str">"Express Air"</span><span class="sep">,</span> <span class="str">"1. Priority Air"</span><span class="sep">,</span>
+    <span class="str">"Regular Air"</span><span class="sep">,</span> <span class="str">"2. Standard Air"</span><span class="sep">,</span>
+    <span class="str">"Delivery Truck"</span><span class="sep">,</span> <span class="str">"3. Heavy Freight"</span><span class="sep">,</span>
+    <span class="str">"Other Mode"</span>
+)</pre>
+          </div>
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas de verificación (A1)</div>
+            <ol>
+              <li>En la <strong>Vista de Datos</strong>, despliega el filtro de la columna <code class="inline">ShipModeTier</code>: ¿aparece algún registro clasificado como <code class="inline">"Other Mode"</code>? ¿Para qué sirve incluir ese resultado alternativo al final de <code class="inline">SWITCH</code>?</li>
+              <li>Si llegaran nuevos datos con el valor <code class="inline">"Drone Delivery"</code> en <code class="inline">'Orders'[Ship Mode]</code>, ¿qué valor devolvería exactamente esta fórmula?</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 7 -->
+      <div class="slide-unit" data-slide-title="07 · Parte A · SWITCH(TRUE()) (A2 y A3)">
+        <div class="slide-context-bar">
+          <span>Sección 3 · Parte A — Función SWITCH</span>
+          <span class="slide-context-badge">SWITCH(TRUE()) · Rangos Ordenados</span>
+        </div>
+
+        <article class="exercise-card type-col">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-col">Columna Calculada · A2 · SWITCH(TRUE(), ...) por Rangos</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Categoría de Descuento (<code class="inline">DiscountCategory</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="a2" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> En <code class="inline">'Orders'[Discount]</code> los descuentos reales van de <code class="inline">0.00</code> a <code class="inline">0.21</code> (0% a 21%). Clasifica cada línea en 4 niveles ordenados de mayor a menor descuento usando <code class="inline">SWITCH(TRUE(), ...)</code>.</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna en 'Orders': DiscountCategory</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">DiscountCategory =
+<span class="fn">SWITCH</span>(
+    <span class="fn">TRUE</span>()<span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Discount] &gt;= <span class="num">0.08</span><span class="sep">,</span> <span class="str">"1. High Discount (&gt;=8%)"</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Discount] &gt;= <span class="num">0.04</span><span class="sep">,</span> <span class="str">"2. Medium Discount (4%-7%)"</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Discount] &gt; <span class="num">0</span><span class="sep">,</span> <span class="str">"3. Low Discount (1%-3%)"</span><span class="sep">,</span>
+    <span class="str">"4. No Discount (0%)"</span>
+)</pre>
+          </div>
+          <span class="verify-pill">✓ Verificación esperada: High = 489 · Medium = 728 · Low = 569 · No Discount = 166</span>
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas de verificación (A2)</div>
+            <ol>
+              <li>Si una fila tiene <code class="inline">'Orders'[Discount] = 0.09</code> (9%), ¿en qué línea exacta del código se detiene DAX? ¿Evalúa alguna vez la línea de <code class="inline">&gt;= 0.04</code>?</li>
+              <li>Si accidentalmente invirtieras el orden y escribieras <code class="inline">'Orders'[Discount] &gt; 0</code> como <strong>primera condición</strong>, ¿qué categoría recibirían las 489 líneas con descuento &ge; 8%?</li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="exercise-card type-col">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-col">Columna Calculada · A3 · SWITCH(TRUE(), ...) sobre Utilidad</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Nivel de Rentabilidad (<code class="inline">ProfitCategory</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="a3" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> En el dataset <code class="inline">'Orders'</code> casi la mitad de las líneas generan pérdida (<code class="inline">'Orders'[Profit] &lt;= 0</code>). Crea una clasificación clara para identificar pedidos altamente rentables, rentables estándar y con pérdida.</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-col"></span>DAX · Nueva Columna en 'Orders': ProfitCategory</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">ProfitCategory =
+<span class="fn">SWITCH</span>(
+    <span class="fn">TRUE</span>()<span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Profit] &gt;= <span class="num">500</span><span class="sep">,</span> <span class="str">"1. High Profit (&gt;=$500)"</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Profit] &gt; <span class="num">0</span><span class="sep">,</span> <span class="str">"2. Positive Profit ($0-$499)"</span><span class="sep">,</span>
+    <span class="str">"3. Loss or Break-even (&lt;=$0)"</span>
+)</pre>
+          </div>
+          <span class="verify-pill">✓ Verificación esperada: High Profit = 257 · Positive Profit = 739 · Loss/Break-even = 956</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: PARTE B - FUNCIONES ITERADORAS NUMERICAS -->
+    <section id="iteradores" class="section">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title-group">
+          <h2>Parte B · Funciones Iteradoras Numéricas (<code class="inline">SUMX</code>, <code class="inline">AVERAGEX</code>, <code class="inline">MINX</code>, <code class="inline">MAXX</code>)</h2>
+          <p>En Power BI Desktop: selecciona <code class="inline">'Orders'</code> y haz clic en <strong>Nueva medida</strong> para cada recuadro individual (¡sin crear columnas físicas extra!).</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 8: SUMX -->
+      <div class="slide-unit" data-slide-title="08 · Parte B · SUMX Progresivo (B1)">
+        <div class="slide-context-bar">
+          <span>Sección 4 · Parte B — Iteradores Numéricos</span>
+          <span class="slide-context-badge">SUMX · 3 Niveles</span>
+        </div>
+        <div class="callout callout-success">
+          <div class="callout-title">✅ Progresión Pedagógica de Iteradores</div>
+          Comenzaremos con <strong><code class="inline">SUMX</code></strong> para resolver multiplicaciones fila por fila, avanzaremos a <strong><code class="inline">AVERAGEX</code></strong> (incluyendo cálculos de fechas al vuelo con <code class="inline">DATEDIFF</code>), continuaremos con extremos usando <strong><code class="inline">MINX</code> / <code class="inline">MAXX</code></strong>, y cerraremos integrando <strong><code class="inline">SUMX</code> + <code class="inline">SWITCH</code></strong> en una sola medida dinámica.
+        </div>
+
+        <article class="exercise-card type-meas">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-meas">Medidas · B1 · SUMX (Progresión de 3 niveles)</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Ingresos Brutos, Descuento Total e Ingresos Netos (<code class="inline">SUMX</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="b1" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> La tabla <code class="inline">'Orders'</code> tiene <code class="inline">Unit Price</code>, <code class="inline">Quantity ordered new</code> y <code class="inline">Discount</code> en columnas separadas. Crea las 3 medidas siguientes para calcular en memoria el ingreso bruto antes de descuentos, el monto monetario descontado y el ingreso neto después de descuentos.</p>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B1.1: Gross Revenue (Multiplicación simple)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Gross Revenue =
+<span class="fn">SUMX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new]
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B1.2: Total Discount Amount (3 columnas)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Total Discount Amount =
+<span class="fn">SUMX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new] * <span class="tbl">'Orders'</span>[Discount]
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B1.3: Net Revenue (Expresión compuesta)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Net Revenue =
+<span class="fn">SUMX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new] * (<span class="num">1</span> - <span class="tbl">'Orders'</span>[Discount])
+)</pre>
+          </div>
+
+          <span class="verify-pill">✓ Verificación global: Gross Revenue = $1,984,464.43 · Total Discount = $94,306.06 · Net Revenue = $1,890,158.37</span>
+
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas de verificación (B1)</div>
+            <ol>
+              <li>Comprueba aritméticamente en tu reporte: ¿se cumple exactamente que <code class="inline">[Gross Revenue] - [Total Discount Amount] = [Net Revenue]</code>?</li>
+              <li>Si creas una tabla por <code class="inline">'Orders'[Product Category]</code>, ¿qué categoría genera el mayor <code class="inline">[Net Revenue]</code> y cuál presenta el mayor monto de descuentos (<code class="inline">[Total Discount Amount]</code>)?</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 9: AVERAGEX -->
+      <div class="slide-unit" data-slide-title="09 · Parte B · AVERAGEX y DATEDIFF al vuelo (B2)">
+        <div class="slide-context-bar">
+          <span>Sección 4 · Parte B — Iteradores Numéricos</span>
+          <span class="slide-context-badge">AVERAGEX</span>
+        </div>
+        <article class="exercise-card type-meas">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-meas">Medidas · B2 · AVERAGEX (Promedios de Expresiones al Vuelo)</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Ingreso Promedio por Línea y Tiempo Promedio de Envío (<code class="inline">AVERAGEX</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="b2" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> <code class="inline">AVERAGE()</code> solo acepta una columna existente. Con <code class="inline">AVERAGEX()</code> puedes calcular el promedio de cualquier expresión fila por fila —incluso diferencias de fechas con <code class="inline">DATEDIFF</code>— <strong>sin necesidad de almacenar una columna calculada en el modelo</strong>.</p>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B2.1: Avg Gross Revenue per Line</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Avg Gross Revenue per Line =
+<span class="fn">AVERAGEX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new]
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B2.2: Avg Net Revenue per Line</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Avg Net Revenue per Line =
+<span class="fn">AVERAGEX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new] * (<span class="num">1</span> - <span class="tbl">'Orders'</span>[Discount])
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B2.3: Avg Shipping Days (DATEDIFF al vuelo)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Avg Shipping Days =
+<span class="fn">AVERAGEX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">DATEDIFF</span>(<span class="tbl">'Orders'</span>[Order Date]<span class="sep">,</span> <span class="tbl">'Orders'</span>[Ship Date]<span class="sep">,</span> <span class="kw">DAY</span>)
+)</pre>
+          </div>
+
+          <span class="verify-pill">✓ Verificación global: Avg Gross = $1,016.63 · Avg Net = $968.32 · Avg Shipping Days = 1.94 días</span>
+
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas de verificación (B2)</div>
+            <ol>
+              <li>Muestra <code class="inline">[Avg Shipping Days]</code> desglosado por <code class="inline">'Orders'[Ship Mode]</code>: ¿qué modo de envío tiene el tiempo promedio más rápido y cuál es el más lento? ¿Es significativa la diferencia en días?</li>
+              <li>¿Qué ventaja de almacenamiento y rendimiento tiene calcular <code class="inline">[Avg Shipping Days]</code> con <code class="inline">AVERAGEX(..., DATEDIFF(...))</code> frente a crear primero una columna calculada de días de envío y luego aplicar <code class="inline">AVERAGE()</code>?</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 10: MINX y MAXX -->
+      <div class="slide-unit" data-slide-title="10 · Parte B · MINX y MAXX (B3)">
+        <div class="slide-context-bar">
+          <span>Sección 4 · Parte B — Iteradores Numéricos</span>
+          <span class="slide-context-badge">MINX &amp; MAXX</span>
+        </div>
+        <article class="exercise-card type-meas">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-meas">Medidas · B3 · MINX y MAXX (Extremos de Expresiones)</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Línea Más Pequeña, Línea Más Grande y Demora Máxima (<code class="inline">MINX</code> / <code class="inline">MAXX</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="b3" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> Identificar los valores extremos (mínimo y máximo) de un cálculo que no existe como columna física en la tabla <code class="inline">'Orders'</code>.</p>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.1: Min Line Gross Revenue</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Min Line Gross Revenue =
+<span class="fn">MINX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new]
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.2: Max Line Gross Revenue</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Max Line Gross Revenue =
+<span class="fn">MAXX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new]
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B3.3: Max Shipping Days</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Max Shipping Days =
+<span class="fn">MAXX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">DATEDIFF</span>(<span class="tbl">'Orders'</span>[Order Date]<span class="sep">,</span> <span class="tbl">'Orders'</span>[Ship Date]<span class="sep">,</span> <span class="kw">DAY</span>)
+)</pre>
+          </div>
+
+          <span class="verify-pill">✓ Verificación global: Min Line Gross = $1.68 · Max Line Gross = $50,912.00 · Max Shipping Days = 10 días</span>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 11: SUMX + SWITCH -->
+      <div class="slide-unit" data-slide-title="11 · Parte B · Integración SUMX + SWITCH (B4)">
+        <div class="slide-context-bar">
+          <span>Sección 4 · Parte B — Iteradores Numéricos</span>
+          <span class="slide-context-badge">Integración SUMX + SWITCH</span>
+        </div>
+        <article class="exercise-card type-meas">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-meas">Medida Integradora · B4 · SUMX + SWITCH</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Tarifa Logística Variable por Modo de Envío (<code class="inline">Estimated Handling Fee</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="b4" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> La gerencia de operaciones desea simular una cuota de manejo por unidad según el tipo de envío: <strong>$5</strong> por unidad en <code class="inline">"Express Air"</code>, <strong>$2</strong> por unidad en <code class="inline">"Regular Air"</code> y <strong>$8</strong> por unidad en <code class="inline">"Delivery Truck"</code>. Observa cómo puedes anidar <code class="inline">SWITCH</code> directamente dentro de <code class="inline">SUMX</code> para evaluar esa regla fila por fila <strong>sin crear ninguna columna auxiliar</strong>.</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-meas"></span>DAX · Medida B4: Estimated Handling Fee (SUMX + SWITCH)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Estimated Handling Fee =
+<span class="fn">SUMX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="tbl">'Orders'</span>[Quantity ordered new] *
+        <span class="fn">SWITCH</span>(
+            <span class="tbl">'Orders'</span>[Ship Mode]<span class="sep">,</span>
+            <span class="str">"Express Air"</span><span class="sep">,</span> <span class="num">5</span><span class="sep">,</span>
+            <span class="str">"Regular Air"</span><span class="sep">,</span> <span class="num">2</span><span class="sep">,</span>
+            <span class="str">"Delivery Truck"</span><span class="sep">,</span> <span class="num">8</span><span class="sep">,</span>
+            <span class="num">0</span>
+        )
+)</pre>
+          </div>
+          <span class="verify-pill">✓ Verificación global: $78,196.00 (Regular Air = $38,504 · Delivery Truck = $25,632 · Express Air = $14,060)</span>
+          <div class="question-box">
+            <div class="question-box-title">🔎 Pregunta explícita de análisis (B4)</div>
+            <p>Aunque <code class="inline">"Delivery Truck"</code> tiene casi 5 veces menos líneas que <code class="inline">"Regular Air"</code> (275 vs. 1,437), genera más de $25,600 en cuota estimada. Explica con base en la fórmula qué dos factores combinados explican este resultado.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: PARTE C - COUNT Y COUNTX -->
+    <section id="countx" class="section">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-title-group">
+          <h2>Parte C · Conteo con <code class="inline">COUNT</code> y el Iterador <code class="inline">COUNTX</code></h2>
+          <p>Domina la diferencia entre contar celdas no vacías con <code class="inline">COUNT</code> y evaluar condiciones fila por fila con <code class="inline">COUNTX</code>.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 12: Regla de COUNTX + C1 -->
+      <div class="slide-unit" data-slide-title="12 · Parte C · Regla del BLANK() y COUNT vs COUNTROWS (C1)">
+        <div class="slide-context-bar">
+          <span>Sección 5 · Parte C — COUNT y COUNTX</span>
+          <span class="slide-context-badge">Regla de BLANK() y Auditoría C1</span>
+        </div>
+        <div class="callout callout-teal">
+          <div class="callout-title">🔑 Detalle Clave de <code class="inline">COUNTX</code> (Regla de Oro del <code class="inline">BLANK()</code>)</div>
+          <code class="inline">COUNTX(&lt;tabla&gt;, &lt;expresión&gt;)</code> recorre cada fila, evalúa la expresión y cuenta <strong>todo lo que NO sea <code class="inline">BLANK()</code></strong>:
+          <ul class="step-list" style="margin-bottom:0; margin-top:0.4rem;">
+            <li><strong>Lo que SÍ cuenta:</strong> números (incluyendo <code class="inline">0</code>), textos (incluyendo <code class="inline">""</code>), fechas y valores booleanos (<code class="inline">TRUE</code> y <code class="inline">FALSE</code>).</li>
+            <li><strong>Lo que NO cuenta:</strong> estrictamente <code class="inline">BLANK()</code>. Por eso, para contar filas que cumplen una condición, siempre usa el patrón <code class="inline">IF(&lt;condición&gt;, 1, BLANK())</code>.</li>
+          </ul>
+        </div>
+
+        <article class="exercise-card type-teal">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-teal">Medidas · C1 · COUNT vs. COUNTROWS</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Detección de Valores en Blanco con <code class="inline">COUNT</code></h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="c1" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> En <code class="inline">'Orders'</code> existen 1,952 filas, pero no todos los productos tienen capturado su <code class="inline">Product Base Margin</code>. Compara <code class="inline">COUNTROWS('Orders')</code> con <code class="inline">COUNT('Orders'[Product Base Margin])</code> para auditar la completitud del dato.</p>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-teal"></span>DAX · Medida C1.1: Total Order Lines (COUNTROWS)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Total Order Lines =
+<span class="fn">COUNTROWS</span>(<span class="tbl">'Orders'</span>)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-teal"></span>DAX · Medida C1.2: Non-Blank Margin Lines (COUNT)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Non-Blank Margin Lines =
+<span class="fn">COUNT</span>(<span class="tbl">'Orders'</span>[Product Base Margin])</pre>
+          </div>
+
+          <span class="verify-pill">✓ Verificación global: Total Order Lines = 1,952 · Non-Blank Margin Lines = 1,936 (16 registros vacíos)</span>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 13: C2 COUNTX Condicional -->
+      <div class="slide-unit" data-slide-title="13 · Parte C · COUNTX Condicional al Vuelo (C2)">
+        <div class="slide-context-bar">
+          <span>Sección 5 · Parte C — COUNT y COUNTX</span>
+          <span class="slide-context-badge">COUNTX Condicional · C2</span>
+        </div>
+        <article class="exercise-card type-teal">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-teal">Medidas · C2 · COUNTX Condicional al Vuelo</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Conteo de Líneas Rentables, Alto Valor y Alto Costo de Envío (<code class="inline">COUNTX</code>)</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="c2" /> Completado</label>
+          </div>
+          <p><strong>Problema de negocio:</strong> Cuenta cuántas transacciones cumplen reglas de negocio que combinan varias columnas en cada fila, sin crear columnas calculadas adicionales en <code class="inline">'Orders'</code>.</p>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-teal"></span>DAX · Medida C2.1: Profitable Lines (Condición simple)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Profitable Lines =
+<span class="fn">COUNTX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">IF</span>(<span class="tbl">'Orders'</span>[Profit] &gt; <span class="num">0</span><span class="sep">,</span> <span class="num">1</span><span class="sep">,</span> <span class="fn">BLANK</span>())
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-teal"></span>DAX · Medida C2.2: High Value Net Lines (Cálculo aritmético + condición)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">High Value Net Lines =
+<span class="fn">COUNTX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">IF</span>(
+        <span class="tbl">'Orders'</span>[Unit Price] * <span class="tbl">'Orders'</span>[Quantity ordered new] * (<span class="num">1</span> - <span class="tbl">'Orders'</span>[Discount]) &gt; <span class="num">1000</span><span class="sep">,</span>
+        <span class="num">1</span><span class="sep">,</span>
+        <span class="fn">BLANK</span>()
+    )
+)</pre>
+          </div>
+
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-teal"></span>DAX · Medida C2.3: High Shipping Ratio Lines (Envío &gt; 10% de Sales)</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">High Shipping Ratio Lines =
+<span class="fn">COUNTX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">IF</span>(
+        <span class="tbl">'Orders'</span>[Shipping Cost] &gt; <span class="num">0.10</span> * <span class="tbl">'Orders'</span>[Sales]<span class="sep">,</span>
+        <span class="num">1</span><span class="sep">,</span>
+        <span class="fn">BLANK</span>()
+    )
+)</pre>
+          </div>
+
+          <span class="verify-pill">✓ Verificación global: Profitable Lines = 996 · High Value Net Lines = 421 · High Shipping Ratio Lines = 369</span>
+
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas de verificación (C2)</div>
+            <ol>
+              <li>Crea una medida adicional <code class="inline">Profitable Lines % = DIVIDE([Profitable Lines], [Total Order Lines], 0)</code> con formato de porcentaje: ¿qué porcentaje exacto de líneas son rentables a nivel global? (<em>Esperado: 51.02%</em>).</li>
+              <li>Al cruzar <code class="inline">[Profitable Lines]</code> y <code class="inline">[Profitable Lines %]</code> por <code class="inline">'Orders'[Region]</code>, ¿cuál es la única región donde menos del 50% de las líneas son rentables y qué utilidad total (<code class="inline">SUM('Orders'[Profit])</code>) presenta esa región?</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 14: C3 Trampa de COUNTX -->
+      <div class="slide-unit" data-slide-title="14 · Parte C · La Trampa de COUNTX (C3)">
+        <div class="slide-context-bar">
+          <span>Sección 5 · Parte C — COUNT y COUNTX</span>
+          <span class="slide-context-badge">Comprobación Crítica · C3</span>
+        </div>
+        <article class="exercise-card type-lab">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-danger">Comprobación Crítica · C3 · La Trampa de COUNTX</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">¿Por qué NO debes devolver <code class="inline">TRUE</code>/<code class="inline">FALSE</code> o <code class="inline">0</code> en <code class="inline">COUNTX</code>?</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="c3" /> Completado</label>
+          </div>
+          <p><strong>Experimento controlado:</strong> Crea temporalmente esta medida incorrecta y colócala en una Tarjeta KPI justo al lado de <code class="inline">[Profitable Lines]</code>.</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-warn"></span>DAX · Medida de Prueba (INCORRECTA a propósito): Wrong Profitable Count</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Wrong Profitable Count =
+<span class="fn">COUNTX</span>(
+    <span class="tbl">'Orders'</span><span class="sep">,</span>
+    <span class="fn">IF</span>(<span class="tbl">'Orders'</span>[Profit] &gt; <span class="num">0</span><span class="sep">,</span> <span class="num">1</span><span class="sep">,</span> <span class="num">0</span>)
+)</pre>
+          </div>
+          <div class="callout callout-danger" style="margin-bottom:0.5rem;">
+            <div class="callout-title">🧪 Observa el resultado y responde explícitamente</div>
+            <p><strong>¿Qué número muestra <code class="inline">[Wrong Profitable Count]</code>?</strong> Mostrará <strong>1,952</strong> en lugar de <strong>996</strong>. Explica con tus propias palabras por qué ocurre exactamente lo mismo si escribes <code class="inline">IF('Orders'[Profit] &gt; 0, 1, 0)</code> o <code class="inline">'Orders'[Profit] &gt; 0</code> dentro de <code class="inline">COUNTX</code>, y por qué <code class="inline">BLANK()</code> es obligatorio como tercer argumento (u omitirlo, ya que <code class="inline">IF</code> devuelve <code class="inline">BLANK()</code> por defecto).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: LABORATORIO COMPARATIVO Y DASHBOARD -->
+    <section id="laboratorio" class="section">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-title-group">
+          <h2>Parte D · Laboratorio Comparativo, Dashboard y Preguntas de Negocio</h2>
+          <p>Demuestra visualmente el valor de los iteradores y responde el cuestionario gerencial explícito.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 15: Experimento 1 -->
+      <div class="slide-unit" data-slide-title="15 · Laboratorio · El Error Clásico SUM * SUM vs SUMX">
+        <div class="slide-context-bar">
+          <span>Sección 6 · Parte D — Laboratorio Comparativo</span>
+          <span class="slide-context-badge">Experimento 1 · SUM * SUM vs. SUMX</span>
+        </div>
+        <article class="exercise-card type-lab">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-danger">Experimento 1 · El Error Clásico: SUM * SUM vs. SUMX</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">¿Por qué multiplicar dos <code class="inline">SUM()</code> destruye el cálculo?</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="lab1" /> Completado</label>
+          </div>
+          <p>Crea la siguiente medida errónea y compárala lado a lado con <code class="inline">[Gross Revenue]</code> en una tabla desglosada por <code class="inline">'Orders'[Product Category]</code>:</p>
+          <div class="dax-block">
+            <div class="dax-header">
+              <span class="dax-lang"><span class="dax-dot dot-warn"></span>DAX · Medida de Prueba (INCORRECTA): Wrong Gross Revenue</span>
+              <button type="button" class="copy-btn" onclick="copyCode(this)">Copiar DAX</button>
+            </div>
+            <pre class="dax-code">Wrong Gross Revenue =
+<span class="fn">SUM</span>(<span class="tbl">'Orders'</span>[Unit Price]) * <span class="fn">SUM</span>(<span class="tbl">'Orders'</span>[Quantity ordered new])</pre>
+          </div>
+          <div class="question-box">
+            <div class="question-box-title">🔎 Preguntas explícitas del Experimento 1</div>
+            <ol>
+              <li>Registra ambos totales globales: <code class="inline">[Wrong Gross Revenue]</code> devuelve <strong>$5,380,129,267.52</strong> mientras que <code class="inline">[Gross Revenue]</code> con <code class="inline">SUMX</code> devuelve <strong>$1,984,464.43</strong>. ¿Por qué la versión con <code class="inline">SUM * SUM</code> es más de <strong>2,700 veces mayor</strong> que la real?</li>
+              <li>Matemáticamente, explica la diferencia entre <code class="inline">(&Sigma; Precio<sub>i</sub>) &times; (&Sigma; Cantidad<sub>i</sub>)</code> y <code class="inline">&Sigma; (Precio<sub>i</sub> &times; Cantidad<sub>i</sub>)</code>. ¿Cuál corresponde a <code class="inline">SUMX</code>?</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+
+      <!-- DIAPOSITIVA 16: Dashboard + Cuestionario -->
+      <div class="slide-unit" data-slide-title="16 · Laboratorio · Dashboard y 5 Preguntas de Negocio">
+        <div class="slide-context-bar">
+          <span>Sección 6 · Parte D — Laboratorio y Reporte</span>
+          <span class="slide-context-badge">Dashboard &amp; Análisis Gerencial</span>
+        </div>
+
+        <article class="exercise-card type-lab">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-num">Experimento 2 · Dashboard Ejecutivo</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">Construcción de la Página "Análisis DAX Iteradores"</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="lab2" /> Completado</label>
+          </div>
+          <p>Construye una página ejecutiva limpia, interactiva y con formato de moneda/porcentaje adecuado siguiendo esta estructura:</p>
+
+          <div class="wireframe">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-500); margin-bottom:0.6rem;">
+              📐 Estructura Visual Recomendada del Reporte (Página 1)
+            </div>
+            <div class="wf-kpis">
+              <div class="wf-box"><strong>Tarjeta KPI 1</strong><span>[Gross Revenue]</span></div>
+              <div class="wf-box"><strong>Tarjeta KPI 2</strong><span>[Net Revenue]</span></div>
+              <div class="wf-box"><strong>Tarjeta KPI 3</strong><span>[Total Discount Amount]</span></div>
+              <div class="wf-box"><strong>Tarjeta KPI 4</strong><span>[Avg Shipping Days]</span></div>
+              <div class="wf-box"><strong>Tarjeta KPI 5</strong><span>[Profitable Lines]</span></div>
+            </div>
+            <div class="wf-charts">
+              <div class="wf-box" style="text-align:left;">
+                <strong>📊 Barras Agrupadas</strong>
+                <span><strong>Eje Y:</strong> <code class="inline">DiscountCategory</code> (Columna SWITCH)<br /><strong>Eje X:</strong> <code class="inline">[Net Revenue]</code> y <code class="inline">[Total Discount Amount]</code></span>
+              </div>
+              <div class="wf-box" style="text-align:left;">
+                <strong>🍩 Gráfico de Anillos</strong>
+                <span><strong>Leyenda:</strong> <code class="inline">ProfitCategory</code> (Columna SWITCH)<br /><strong>Valores:</strong> <code class="inline">[Total Order Lines]</code></span>
+              </div>
+              <div class="wf-box" style="text-align:left;">
+                <strong>📋 Matriz Regional y por Categoría</strong>
+                <span><strong>Filas:</strong> <code class="inline">'Orders'[Region]</code> &rarr; <code class="inline">'Orders'[Product Category]</code><br /><strong>Valores:</strong> <code class="inline">[Net Revenue]</code>, <code class="inline">[Profitable Lines]</code>, <code class="inline">[High Shipping Ratio Lines]</code>, <code class="inline">[Avg Shipping Days]</code></span>
+              </div>
+              <div class="wf-box" style="text-align:left;">
+                <strong>🎛️ Segmentadores (Slicers)</strong>
+                <span><strong>Slicer 1:</strong> <code class="inline">ShipModeTier</code> (SWITCH clásico)<br /><strong>Slicer 2:</strong> <code class="inline">'Orders'[Customer Segment]</code></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="exercise-card type-lab">
+          <div class="exercise-top">
+            <div>
+              <span class="tag tag-num">Experimento 3 · Cuestionario Gerencial Explícito</span>
+              <h3 class="exercise-title" style="margin-top:0.3rem;">5 Preguntas de Negocio para Responder en la Página "Conclusiones"</h3>
+            </div>
+            <label class="check-label"><input type="checkbox" data-task="lab3" /> Completado</label>
+          </div>
+          <p style="margin-bottom:0.6rem;">Utiliza los filtros y visuales de tu dashboard para responder de forma <strong>numérica y argumentada</strong> las siguientes 5 preguntas en una segunda página del reporte llamada <strong>"Conclusiones"</strong>:</p>
+          <ol class="step-list">
+            <li><strong>Desempeño por Categoría:</strong> De las tres categorías en <code class="inline">'Orders'[Product Category]</code> (<code class="inline">Furniture</code>, <code class="inline">Office Supplies</code> y <code class="inline">Technology</code>), ¿cuál aporta el mayor <code class="inline">[Net Revenue]</code> y cuál tiene la mayor cantidad de <code class="inline">[Profitable Lines]</code>? ¿Coincide la categoría con más transacciones rentables con la de mayor ingreso neto? Explica por qué.</li>
+            <li><strong>Diagnóstico Regional:</strong> Comparando las 4 regiones (<code class="inline">Central</code>, <code class="inline">East</code>, <code class="inline">South</code>, <code class="inline">West</code>), ¿qué región lidera en <code class="inline">[Net Revenue]</code> y qué región presenta la situación más crítica en rentabilidad (cantidad y porcentaje de <code class="inline">[Profitable Lines]</code>)?</li>
+            <li><strong>Impacto de Descuentos (<code class="inline">SWITCH</code>):</strong> Filtra el reporte seleccionando únicamente <code class="inline">"1. High Discount (&gt;=8%)"</code> en <code class="inline">DiscountCategory</code>: ¿qué proporción de esas 489 líneas resultó ser rentable (<code class="inline">[Profitable Lines]</code>) y cuánto dinero se cedió en <code class="inline">[Total Discount Amount]</code>?</li>
+            <li><strong>Eficiencia Logística (<code class="inline">AVERAGEX</code> y <code class="inline">MAXX</code>):</strong> Al filtrar por cada valor de <code class="inline">ShipModeTier</code>, reporta el <code class="inline">[Avg Shipping Days]</code>, el <code class="inline">[Max Shipping Days]</code> y el <code class="inline">[Estimated Handling Fee]</code>. ¿Cumple <code class="inline">"1. Priority Air"</code> con ser el servicio más rápido en promedio?</li>
+            <li><strong>Calidad de Datos (<code class="inline">COUNT</code> vs. <code class="inline">COUNTROWS</code>):</strong> Identifica en qué <code class="inline">'Orders'[Product Category]</code> o <code class="inline">'Orders'[Product Sub-Category]</code> se concentran las 16 filas que tienen <code class="inline">'Orders'[Product Base Margin]</code> en blanco (diferencia entre <code class="inline">[Total Order Lines]</code> y <code class="inline">[Non-Blank Margin Lines]</code>).</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: RETOS INDEPENDIENTES -->
+    <section id="retos" class="section">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-title-group">
+          <h2>Retos Independientes (Sin Código Guiado)</h2>
+          <p>Resuelve estos 4 retos eligiendo tú mismo si crear una <strong>Columna Calculada</strong> o una <strong>Medida</strong> y valida tu resultado contra el valor de control indicado.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 17 -->
+      <div class="slide-unit" data-slide-title="17 · Retos Independientes (4 Retos)">
+        <div class="slide-context-bar">
+          <span>Sección 7 · Retos Independientes</span>
+          <span class="slide-context-badge">4 Retos con Control Numérico</span>
+        </div>
+        <div class="grid-2">
+          <!-- Reto 1 -->
+          <div class="card">
+            <div class="exercise-top">
+              <span class="tag tag-col">Reto 1 · MarginTier (SWITCH)</span>
+              <label class="check-label"><input type="checkbox" data-task="reto1" /> Listo</label>
+            </div>
+            <h3 style="font-size:1.03rem; margin-bottom:0.45rem;">Clasificación de Margen Base con Manejo de Blancos</h3>
+            <p style="font-size:0.9rem; color:var(--slate-600);">
+              <strong>Instrucción explícita:</strong> Crea una clasificación sobre <code class="inline">'Orders'[Product Base Margin]</code> para usarla como segmentador:
+              <code class="inline">"1. High Margin (&gt;=70%)"</code> si es <code class="inline">&gt;= 0.70</code>,
+              <code class="inline">"2. Medium Margin (50%-69%)"</code> si es <code class="inline">&gt;= 0.50</code>,
+              <code class="inline">"3. Standard Margin (&lt;50%)"</code> si es <code class="inline">&gt; 0</code>, y
+              <code class="inline">"4. No Margin Data"</code> cuando esté vacío (<code class="inline">BLANK</code>).
+            </p>
+            <span class="verify-pill">✓ Control: High=233 · Medium=800 · Standard=903 · No Data=16</span>
+            <details class="hint">
+              <summary>Ver pista</summary>
+              <div class="hint-body">
+                Es una <strong>Columna Calculada</strong> con <code class="inline">SWITCH(TRUE(), ...)</code>. Recuerda ordenar de mayor a menor (<code class="inline">&gt;= 0.70</code>, <code class="inline">&gt;= 0.50</code>, <code class="inline">&gt; 0</code>) o colocar <code class="inline">ISBLANK('Orders'[Product Base Margin])</code> primero para capturar los 16 vacíos.
+              </div>
+            </details>
+          </div>
+
+          <!-- Reto 2 -->
+          <div class="card">
+            <div class="exercise-top">
+              <span class="tag tag-meas">Reto 2 · Total Commercial &amp; Shipping Cost (SUMX)</span>
+              <label class="check-label"><input type="checkbox" data-task="reto2" /> Listo</label>
+            </div>
+            <h3 style="font-size:1.03rem; margin-bottom:0.45rem;">Costo Combinado de Descuento + Envío</h3>
+            <p style="font-size:0.9rem; color:var(--slate-600);">
+              <strong>Instrucción explícita:</strong> Calcula en una sola expresión iteradora la suma total del esfuerzo comercial y logístico de cada línea: <code class="inline">'Orders'[Shipping Cost]</code> más el monto de descuento (<code class="inline">'Orders'[Unit Price] * 'Orders'[Quantity ordered new] * 'Orders'[Discount]</code>), sin crear columnas físicas.
+            </p>
+            <span class="verify-pill">✓ Control global esperado: $119,619.89</span>
+            <details class="hint">
+              <summary>Ver pista</summary>
+              <div class="hint-body">
+                Es una <strong>Medida</strong> con <code class="inline">SUMX('Orders', 'Orders'[Shipping Cost] + ('Orders'[Unit Price] * 'Orders'[Quantity ordered new] * 'Orders'[Discount]))</code>.
+              </div>
+            </details>
+          </div>
+
+          <!-- Reto 3 -->
+          <div class="card">
+            <div class="exercise-top">
+              <span class="tag tag-meas">Reto 3 · Avg Discount Amount per Line (AVERAGEX)</span>
+              <label class="check-label"><input type="checkbox" data-task="reto3" /> Listo</label>
+            </div>
+            <h3 style="font-size:1.03rem; margin-bottom:0.45rem;">Descuento Monetario Promedio por Línea</h3>
+            <p style="font-size:0.9rem; color:var(--slate-600);">
+              <strong>Instrucción explícita:</strong> Calcula cuánto dinero en promedio (en dólares, no en porcentaje) se otorga de descuento por cada línea de pedido en <code class="inline">'Orders'</code>, evaluando fila por fila <code class="inline">'Orders'[Unit Price] * 'Orders'[Quantity ordered new] * 'Orders'[Discount]</code>.
+            </p>
+            <span class="verify-pill">✓ Control global esperado: $48.31 por línea</span>
+            <details class="hint">
+              <summary>Ver pista</summary>
+              <div class="hint-body">
+                Es una <strong>Medida</strong> usando <code class="inline">AVERAGEX('Orders', 'Orders'[Unit Price] * 'Orders'[Quantity ordered new] * 'Orders'[Discount])</code>.
+              </div>
+            </details>
+          </div>
+
+          <!-- Reto 4 -->
+          <div class="card">
+            <div class="exercise-top">
+              <span class="tag tag-teal">Reto 4 · Slow &amp; Unprofitable Lines (COUNTX)</span>
+              <label class="check-label"><input type="checkbox" data-task="reto4" /> Listo</label>
+            </div>
+            <h3 style="font-size:1.03rem; margin-bottom:0.45rem;">Conteo de Líneas Lentas y Sin Utilidad</h3>
+            <p style="font-size:0.9rem; color:var(--slate-600);">
+              <strong>Instrucción explícita:</strong> Cuenta cuántas líneas de <code class="inline">'Orders'</code> tardaron <strong>más de 3 días</strong> en enviarse (<code class="inline">DATEDIFF('Orders'[Order Date], 'Orders'[Ship Date], DAY) &gt; 3</code>) <strong>Y además</strong> tuvieron pérdida o utilidad cero (<code class="inline">'Orders'[Profit] &lt;= 0</code>), usando únicamente <code class="inline">COUNTX</code>.
+            </p>
+            <span class="verify-pill">✓ Control global esperado: 124 líneas</span>
+            <details class="hint">
+              <summary>Ver pista</summary>
+              <div class="hint-body">
+                Es una <strong>Medida</strong> con <code class="inline">COUNTX('Orders', IF(DATEDIFF('Orders'[Order Date], 'Orders'[Ship Date], DAY) &gt; 3 &amp;&amp; 'Orders'[Profit] &lt;= 0, 1, BLANK()))</code>.
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8: AUTOEVALUACIÓN INTERACTIVA -->
+    <section id="quiz" class="section">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <div class="section-title-group">
+          <h2>Autoevaluación Interactiva (8 Preguntas Explícitas)</h2>
+          <p>Comprueba tu comprensión detallada de <code class="inline">SWITCH</code>, los iteradores <code class="inline">X</code> y el manejo de <code class="inline">BLANK()</code> en <code class="inline">COUNTX</code>.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 18 -->
+      <div class="slide-unit" data-slide-title="18 · Autoevaluación Interactiva (Quiz de 8 Preguntas)">
+        <div class="slide-context-bar">
+          <span>Sección 8 · Autoevaluación</span>
+          <span class="slide-context-badge">Quiz Interactivo (8 Preguntas)</span>
+        </div>
+
+        <div id="quiz-container">
+          <div class="quiz-item" data-correct="b" data-exp-ok="¡Correcto! SUM('Orders'[Unit Price]) * SUM('Orders'[Quantity ordered new]) suma todos los precios y los multiplica por la suma de todas las cantidades, generando un producto cruzado erróneo de $5,380 millones. SUMX multiplica primero cada fila y suma al final." data-exp-bad="Incorrecto. Multiplicar dos SUM() suma cada columna por separado antes de multiplicar, produciendo un error masivo ($5,380 millones). Siempre se requiere SUMX para multiplicar fila por fila antes de sumar.">
+            <div class="quiz-q">1. En la tabla <code class="inline">'Orders'</code>, quieres calcular el ingreso bruto multiplicando <code class="inline">[Unit Price]</code> por <code class="inline">[Quantity ordered new]</code>. ¿Por qué <code class="inline">SUM('Orders'[Unit Price]) * SUM('Orders'[Quantity ordered new])</code> arroja un resultado incorrecto ($5,380 millones en vez de $1.98 millones)?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q1" value="a" /> Porque <code class="inline">SUM()</code> no acepta columnas de tipo número decimal como <code class="inline">Unit Price</code>.</label>
+              <label class="quiz-opt"><input type="radio" name="q1" value="b" /> Porque primero suma toda la columna de precios y toda la columna de cantidades por separado y luego multiplica ambos totales, en lugar de multiplicar fila por fila y sumar después como hace <code class="inline">SUMX</code>.</label>
+              <label class="quiz-opt"><input type="radio" name="q1" value="c" /> Porque <code class="inline">SUM()</code> ignora los filtros del reporte y siempre suma las 1,952 filas completas.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="c" data-exp-ok="¡Exacto! SWITCH(TRUE(), ...) evalúa de arriba hacia abajo y se detiene en la primera condición verdadera. Como 0.09 > 0 es verdadero, devolvería '3. Low Discount' y nunca llegaría a evaluar >= 0.08." data-exp-bad="Cuidado: SWITCH(TRUE(), ...) se detiene en la PRIMERA condición que resulta verdadera. Si 'Orders'[Discount] > 0 está primero, cualquier descuento positivo (incluyendo 0.09) se clasifica inmediatamente ahí y no evalúa las siguientes líneas.">
+            <div class="quiz-q">2. En la columna calculada <code class="inline">DiscountCategory</code> usando <code class="inline">SWITCH(TRUE(), ...)</code>, ¿qué sucedería con una fila cuyo <code class="inline">'Orders'[Discount] = 0.09</code> si por error colocaras la condición <code class="inline">'Orders'[Discount] &gt; 0</code> en primer lugar antes de <code class="inline">&gt;= 0.08</code>?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q2" value="a" /> Power BI mostraría un error de sintaxis al presionar Enter.</label>
+              <label class="quiz-opt"><input type="radio" name="q2" value="b" /> DAX evaluaría todas las condiciones y elegiría automáticamente la más específica (<code class="inline">&gt;= 0.08</code>).</label>
+              <label class="quiz-opt"><input type="radio" name="q2" value="c" /> DAX se detendría en la primera regla verdadera (<code class="inline">&gt; 0</code>) y clasificaría erróneamente el 9% como descuento bajo.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="a" data-exp-ok="¡Correcto! COUNTX cuenta cualquier valor distinto de BLANK(), lo cual incluye 0, cadenas vacías y FALSE. Como todas las 1,952 filas devuelven 1 o 0 (nunca BLANK), el conteo final es 1,952." data-exp-bad="Recuerda la regla clave de COUNTX: cuenta números (incluyendo 0), textos y booleanos (TRUE/FALSE); ÚNICAMENTE ignora BLANK(). Por eso IF(condición, 1, 0) hace que COUNTX cuente todas las 1,952 filas.">
+            <div class="quiz-q">3. Si escribes la medida <code class="inline">COUNTX('Orders', IF('Orders'[Profit] &gt; 0, 1, 0))</code> sobre las 1,952 filas de <code class="inline">'Orders'</code> (donde 996 son rentables y 956 tienen pérdida), ¿qué resultado devolverá Power BI y por qué?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q3" value="a" /> Devolverá <strong>1,952</strong>, porque <code class="inline">COUNTX</code> cuenta cualquier valor que no sea <code class="inline">BLANK()</code>, y el número <code class="inline">0</code> sí es contado como un valor válido.</label>
+              <label class="quiz-opt"><input type="radio" name="q3" value="b" /> Devolverá <strong>996</strong>, porque <code class="inline">COUNTX</code> suma automáticamente los unos y descarta los ceros.</label>
+              <label class="quiz-opt"><input type="radio" name="q3" value="c" /> Devolverá <strong>0</strong>, porque <code class="inline">COUNTX</code> no permite utilizar <code class="inline">IF()</code> en el segundo argumento.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="b" data-exp-ok="¡Muy bien! El modo clásico SWITCH('Orders'[Ship Mode], ...) compara directamente la columna contra valores exactos sin repetir el nombre de la columna en cada condición." data-exp-bad="Revisa los dos modos de SWITCH: para comparar una misma columna contra valores exactos ('Express Air', 'Regular Air', 'Delivery Truck'), el modo clásico SWITCH('Orders'[Ship Mode], ...) es la opción directa y más limpia.">
+            <div class="quiz-q">4. ¿Cuándo conviene utilizar el <strong>modo clásico</strong> de <code class="inline">SWITCH(&lt;expresión&gt;, valor1, res1, ...)</code> en lugar de <code class="inline">SWITCH(TRUE(), ...)</code>?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q4" value="a" /> Cuando necesitas evaluar rangos numéricos continuos con operadores <code class="inline">&gt;=</code>, <code class="inline">&lt;=</code> o <code class="inline">&amp;&amp;</code>.</label>
+              <label class="quiz-opt"><input type="radio" name="q4" value="b" /> Cuando buscas coincidencias exactas de una misma columna o medida contra una lista fija de valores (como los tres valores de <code class="inline">'Orders'[Ship Mode]</code>).</label>
+              <label class="quiz-opt"><input type="radio" name="q4" value="c" /> Cuando quieres sumar el total de unidades de una tabla completa.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="c" data-exp-ok="¡Excelente! AVERAGEX evalúa DATEDIFF fila por fila en memoria y luego promedia el resultado sin aumentar el tamaño del archivo .pbix con una columna calculada física." data-exp-bad="Incorrecto. AVERAGE() solo acepta una referencia de columna, no una expresión como DATEDIFF(). Para promediar una expresión fila por fila sin crear una columna física, debes usar AVERAGEX().">
+            <div class="quiz-q">5. Para calcular el tiempo promedio de envío en días entre <code class="inline">'Orders'[Order Date]</code> y <code class="inline">'Orders'[Ship Date]</code> <strong>sin agregar una nueva columna física</strong> a la tabla <code class="inline">'Orders'</code>, ¿qué fórmula DAX es la correcta?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q5" value="a" /> <code class="inline">AVERAGE(DATEDIFF('Orders'[Order Date], 'Orders'[Ship Date], DAY))</code></label>
+              <label class="quiz-opt"><input type="radio" name="q5" value="b" /> <code class="inline">SUMX('Orders', DATEDIFF('Orders'[Order Date], 'Orders'[Ship Date], DAY))</code></label>
+              <label class="quiz-opt"><input type="radio" name="q5" value="c" /> <code class="inline">AVERAGEX('Orders', DATEDIFF('Orders'[Order Date], 'Orders'[Ship Date], DAY))</code></label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="a" data-exp-ok="¡Exacto! COUNT('Orders'[Product Base Margin]) ignora los 16 valores BLANK y devuelve 1,936, mientras que COUNTROWS('Orders') cuenta todas las filas existentes (1,952)." data-exp-bad="Incorrecto. COUNT() sobre una columna cuenta únicamente las celdas que tienen valor (excluyendo BLANK). Por eso devuelve 1,936 frente a las 1,952 filas de COUNTROWS('Orders').">
+            <div class="quiz-q">6. En la tabla <code class="inline">'Orders'</code>, <code class="inline">COUNTROWS('Orders')</code> devuelve <strong>1,952</strong>, pero <code class="inline">COUNT('Orders'[Product Base Margin])</code> devuelve <strong>1,936</strong>. ¿Qué explica exactamente la diferencia de 16 unidades?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q6" value="a" /> Existen 16 filas en <code class="inline">'Orders'</code> donde <code class="inline">[Product Base Margin]</code> está en blanco (<code class="inline">BLANK</code>), y <code class="inline">COUNT()</code> omite automáticamente los blancos.</label>
+              <label class="quiz-opt"><input type="radio" name="q6" value="b" /> Existen 16 filas con valores duplicados en <code class="inline">[Product Base Margin]</code> y <code class="inline">COUNT()</code> elimina duplicados.</label>
+              <label class="quiz-opt"><input type="radio" name="q6" value="c" /> Existen 16 filas con <code class="inline">[Profit]</code> negativo y <code class="inline">COUNT()</code> solo cuenta filas con utilidad positiva.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="b" data-exp-ok="¡Correcto! MAXX recorre 'Orders' fila por fila, evalúa el ingreso bruto de cada línea (Unit Price * Quantity ordered new) y devuelve el valor más alto ($50,912.00)." data-exp-bad="Incorrecto. MAX() solo acepta una columna única, no una multiplicación entre dos columnas. Para hallar el valor máximo de una expresión evaluada fila por fila se utiliza MAXX().">
+            <div class="quiz-q">7. Si el gerente comercial pregunta cuál fue el <strong>ingreso bruto más alto registrado en una sola línea de pedido</strong> (<code class="inline">Unit Price * Quantity ordered new</code>) dentro del filtro actual, ¿qué iterador debes emplear?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q7" value="a" /> <code class="inline">MAX('Orders'[Unit Price]) * MAX('Orders'[Quantity ordered new])</code></label>
+              <label class="quiz-opt"><input type="radio" name="q7" value="b" /> <code class="inline">MAXX('Orders', 'Orders'[Unit Price] * 'Orders'[Quantity ordered new])</code></label>
+              <label class="quiz-opt"><input type="radio" name="q7" value="c" /> <code class="inline">COUNTX('Orders', 'Orders'[Unit Price] * 'Orders'[Quantity ordered new])</code></label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-item" data-correct="c" data-exp-ok="¡Muy bien! En la medida Estimated Handling Fee, SUMX abre un Contexto de Fila sobre 'Orders', lo que permite a SWITCH leer el valor de 'Orders'[Ship Mode] en cada fila individual, multiplicarlo por la cantidad y sumar todo al final." data-exp-bad="Incorrecto. Sí es completamente válido anidar SWITCH dentro de un iterador como SUMX, porque el iterador crea el Contexto de Fila necesario para leer 'Orders'[Ship Mode] en cada registro.">
+            <div class="quiz-q">8. En la medida <code class="inline">Estimated Handling Fee</code> (Ejercicio B4) anidamos <code class="inline">SWITCH('Orders'[Ship Mode], ...)</code> dentro de <code class="inline">SUMX('Orders', ...)</code>. ¿Por qué funciona <code class="inline">SWITCH</code> leyendo una columna dentro de una <strong>Medida</strong>?</div>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q8" value="a" /> Porque cualquier medida en DAX siempre tiene un contexto de fila automático sin necesidad de iteradores.</label>
+              <label class="quiz-opt"><input type="radio" name="q8" value="b" /> Porque <code class="inline">SWITCH</code> convierte automáticamente cualquier medida en una columna calculada.</label>
+              <label class="quiz-opt"><input type="radio" name="q8" value="c" /> Porque <code class="inline">SUMX</code> crea un <em>Contexto de Fila</em> al recorrer <code class="inline">'Orders'</code> fila por fila, permitiendo a <code class="inline">SWITCH</code> evaluar <code class="inline">'Orders'[Ship Mode]</code> en cada registro antes de sumar.</label>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+          <button type="button" class="btn-primary" onclick="gradeQuiz()">Calificar Autoevaluación</button>
+          <button type="button" class="btn-secondary" onclick="resetQuiz()">Reiniciar Respuestas</button>
+        </div>
+        <div id="quiz-score" class="quiz-score"></div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 9: RÚBRICA Y ENTREGABLES -->
+    <section id="rubrica" class="section">
+      <div class="section-header">
+        <div class="section-num">9</div>
+        <div class="section-title-group">
+          <h2>Rúbrica de Evaluación y Entregables</h2>
+          <p>Criterios de calificación sobre 100 puntos y formato de entrega en plataforma.</p>
+        </div>
+      </div>
+
+      <!-- DIAPOSITIVA 19 -->
+      <div class="slide-unit" data-slide-title="19 · Rúbrica de Evaluación (100 pts) y Entregables">
+        <div class="slide-context-bar">
+          <span>Sección 9 · Evaluación</span>
+          <span class="slide-context-badge">Rúbrica y Entregables</span>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Criterio de Evaluación</th>
+                  <th>Descripción de Logro Esperado</th>
+                  <th style="width:110px; text-align:center;">Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Carga y Preservación del Modelo</strong></td>
+                  <td>Importación limpia de <code class="inline">Store Data-CASE-1 .xlsx</code> conservando <code class="inline">'Orders'</code> y sus nombres originales de columnas con tipos de datos verificados.</td>
+                  <td style="text-align:center;"><strong>10 pts</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>2. Clasificación con SWITCH (Parte A)</strong></td>
+                  <td>Implementación correcta de <code class="inline">ShipModeTier</code> (<code class="inline">SWITCH</code> clásico), <code class="inline">DiscountCategory</code> y <code class="inline">ProfitCategory</code> (<code class="inline">SWITCH(TRUE())</code> respetando el orden descendente).</td>
+                  <td style="text-align:center;"><strong>20 pts</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>3. Iteradores Numéricos (Parte B)</strong></td>
+                  <td>Creación correcta y verificada de todas las medidas con <code class="inline">SUMX</code>, <code class="inline">AVERAGEX</code>, <code class="inline">MINX</code>, <code class="inline">MAXX</code> y la medida integradora <code class="inline">SUMX + SWITCH</code> con formato numérico adecuado.</td>
+                  <td style="text-align:center;"><strong>25 pts</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>4. COUNT y COUNTX (Parte C)</strong></td>
+                  <td>Uso correcto de <code class="inline">COUNT</code> vs. <code class="inline">COUNTROWS</code> y aplicación del patrón <code class="inline">IF(..., 1, BLANK())</code> en <code class="inline">COUNTX</code>, incluyendo la explicación de la trampa del <code class="inline">0</code>/<code class="inline">FALSE</code>.</td>
+                  <td style="text-align:center;"><strong>15 pts</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>5. Retos Independientes (4 retos)</strong></td>
+                  <td>Resolución correcta de <code class="inline">MarginTier</code>, <code class="inline">Total Commercial &amp; Shipping Cost</code>, <code class="inline">Avg Discount Amount per Line</code> y <code class="inline">Slow &amp; Unprofitable Lines</code> coincidiendo con los valores de control.</td>
+                  <td style="text-align:center;"><strong>15 pts</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>6. Dashboard y Cuestionario Gerencial</strong></td>
+                  <td>Página "Análisis DAX Iteradores" limpia e interactiva + página "Conclusiones" respondiendo de forma explícita y numérica las 5 preguntas de negocio y el Experimento 1 (<code class="inline">SUM * SUM</code> vs. <code class="inline">SUMX</code>).</td>
+                  <td style="text-align:center;"><strong>15 pts</strong></td>
+                </tr>
+                <tr style="background:#eff6ff; font-weight:700;">
+                  <td colspan="2">Total de la Práctica 1</td>
+                  <td style="text-align:center; color:var(--navy-900);">100 pts</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-info" style="margin-top:1rem;">
+            <div class="callout-title">📤 Instrucciones de Entrega</div>
+            Sube a la plataforma del curso tu archivo <code class="inline">Practica1_DAX_Iteradores_ApellidoNombre.pbix</code> con dos páginas:
+            <strong>(1) "Análisis DAX Iteradores"</strong> con el dashboard completo y
+            <strong>(2) "Conclusiones"</strong> con las respuestas explícitas a las 5 preguntas del Experimento 3 y la explicación técnica de las trampas de <code class="inline">SUM * SUM</code> y <code class="inline">COUNTX</code>.
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+            <button type="button" class="btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar Guía en PDF</button>
+            <button type="button" class="btn-secondary" onclick="resetProgress()">↺ Reiniciar Barra de Progreso</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Práctica 1 · Funciones Iteradoras (X), SWITCH y COUNTX en DAX</strong><br />
+        Dataset: <code style="color:#facc15;">Store Data-CASE-1 .xlsx</code> · Tabla principal: <code style="color:#facc15;">'Orders'</code>
+      </div>
+      <div style="text-align:right;">
+        Dr. Víctor Cruz · Escuela de Ingeniería<br />
+        <a href="mailto:victor.cruz@anahuac.mx">victor.cruz@anahuac.mx</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Barra de progreso y controles del MODO PRESENTACIÓN -->
+  <div class="pres-progress-track">
+    <div class="pres-progress-fill" id="pres-progress-fill"></div>
+  </div>
+  <div class="pres-controls" id="pres-controls" role="region" aria-label="Controles de presentación">
+    <div class="pres-left">
+      <button type="button" class="pres-btn" id="pres-prev" onclick="changeSlide(-1)">◀ Anterior</button>
+      <span class="pres-counter" id="pres-counter">1 / 19</span>
+      <button type="button" class="pres-btn" id="pres-next" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+    <div class="pres-center">
+      <select class="pres-select" id="pres-select" onchange="goToSlide(parseInt(this.value, 10))" aria-label="Ir a diapositiva"></select>
+      <div class="sep-toggle pres-hide-sm" title="Separador de argumentos DAX">
+        <span>Sep:</span>
+        <button type="button" class="sep-btn active" id="pres-sep-comma" onclick="setSeparator(',')">,</button>
+        <button type="button" class="sep-btn" id="pres-sep-semi" onclick="setSeparator(';')">;</button>
+      </div>
+    </div>
+    <div class="pres-right">
+      <button type="button" class="pres-btn pres-hide-sm" id="pres-fs-btn" onclick="toggleFullscreen()" title="Alternar pantalla completa (F)">⛶ Pantalla Completa</button>
+      <button type="button" class="pres-btn pres-btn-exit" onclick="exitPresentation()" title="Salir del modo presentación (Esc)">✕ Salir</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Selector de separador DAX (coma o punto y coma) sincronizado en barra normal y presentación
+    function setSeparator(sep) {
+      document.querySelectorAll('.dax-code .sep').forEach(el => {
+        el.textContent = sep;
+      });
+      ['sep-comma', 'pres-sep-comma'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', sep === ',');
+      });
+      ['sep-semi', 'pres-sep-semi'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', sep === ';');
+      });
+      try { localStorage.setItem('dax_practica1_iter_sep', sep); } catch (e) {}
+    }
+
+    (function loadSeparator() {
+      try {
+        const savedSep = localStorage.getItem('dax_practica1_iter_sep');
+        if (savedSep === ';' || savedSep === ',') setSeparator(savedSep);
+      } catch (e) {}
+    })();
+
+    // 2. Copiar código DAX al portapapeles
+    function copyCode(button) {
+      const block = button.closest('.dax-block').querySelector('.dax-code');
+      const text = block.textContent.trim();
+      const markCopied = () => {
+        const original = button.textContent;
+        button.textContent = '¡Copiado!';
+        button.classList.add('copied');
+        setTimeout(() => {
+          button.textContent = original;
+          button.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // 3. Asistente interactivo de decisión
+    const decisions = {
+      d1: {
+        type: '🟣 Columna Calculada con SWITCH(TRUE(), ...)',
+        color: '#7c3aed',
+        bg: '#f5f3ff',
+        text: 'Porque necesitas etiquetas categóricas fijas por fila para usarlas en el eje de un gráfico o en un segmentador. Usa <code class="inline">SWITCH(TRUE(), \'Orders\'[Discount] &gt;= 0.08, ...)</code> ordenando siempre del límite más alto al más bajo.'
+      },
+      d2: {
+        type: '🟢 Medida Iteradora con SUMX',
+        color: '#059669',
+        bg: '#ecfdf5',
+        text: 'Debes multiplicar tres columnas en cada fila y sumar el total sin crear columnas físicas. Usa <code class="inline">SUMX(\'Orders\', \'Orders\'[Unit Price] * \'Orders\'[Quantity ordered new] * (1 - \'Orders\'[Discount]))</code>.'
+      },
+      d3: {
+        type: '🟢 Medida Iteradora con AVERAGEX + DATEDIFF',
+        color: '#059669',
+        bg: '#ecfdf5',
+        text: '<code class="inline">AVERAGE()</code> no admite expresiones ni funciones de fecha. Usa <code class="inline">AVERAGEX(\'Orders\', DATEDIFF(\'Orders\'[Order Date], \'Orders\'[Ship Date], DAY))</code> para promediar al vuelo según la región filtrada.'
+      },
+      d4: {
+        type: '🔷 Medida Iteradora con COUNTX + IF(..., 1, BLANK())',
+        color: '#0d9488',
+        bg: '#f0fdfa',
+        text: 'Para evaluar una condición fila por fila y contar únicamente las filas que la cumplen, usa <code class="inline">COUNTX(\'Orders\', IF(\'Orders\'[Shipping Cost] &gt; 0.10 * \'Orders\'[Sales], 1, BLANK()))</code>. Nunca devuelvas <code class="inline">0</code> o <code class="inline">FALSE</code> porque <code class="inline">COUNTX</code> sí los cuenta.'
+      }
+    };
+
+    function showDecision(key, btn) {
+      document.querySelectorAll('.decision-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d = decisions[key];
+      const out = document.getElementById('decision-output');
+      out.style.borderLeftColor = d.color;
+      out.style.background = d.bg;
+      out.innerHTML = `<div style="font-weight:800; color:${d.color}; margin-bottom:0.3rem;">Recomendación: ${d.type}</div><div style="font-size:0.93rem;">${d.text}</div>`;
+      out.classList.add('show');
+    }
+
+    // 4. Progreso interactivo con localStorage
+    const STORAGE_KEY = 'dax_practica1_iteradores_progress_v1';
+    const checkboxes = document.querySelectorAll('input[type="checkbox"][data-task]');
+
+    function loadProgress() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) { saved = {}; }
+      checkboxes.forEach(cb => {
+        if (saved[cb.dataset.task]) {
+          cb.checked = true;
+          cb.closest('.check-label').classList.add('done');
+        }
+      });
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const total = checkboxes.length;
+      const done = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.check-label').classList.toggle('done', cb.checked);
+        const state = {};
+        checkboxes.forEach(c => { state[c.dataset.task] = c.checked; });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        updateProgressBar();
+      });
+    });
+
+    function resetProgress() {
+      checkboxes.forEach(cb => {
+        cb.checked = false;
+        cb.closest('.check-label').classList.remove('done');
+      });
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      updateProgressBar();
+    }
+
+    // 5. Autoevaluación interactiva
+    function gradeQuiz() {
+      const items = document.querySelectorAll('.quiz-item');
+      let correct = 0;
+
+      items.forEach(item => {
+        const selected = item.querySelector('input[type="radio"]:checked');
+        const fb = item.querySelector('.quiz-feedback');
+        fb.classList.remove('ok', 'bad');
+
+        if (!selected) {
+          fb.textContent = 'Selecciona una opción para evaluar esta pregunta.';
+          fb.classList.add('bad');
+          return;
+        }
+        if (selected.value === item.dataset.correct) {
+          correct++;
+          fb.innerHTML = '✅ ' + item.dataset.expOk;
+          fb.classList.add('ok');
+        } else {
+          fb.innerHTML = '❌ ' + item.dataset.expBad;
+          fb.classList.add('bad');
+        }
+      });
+
+      const scoreBox = document.getElementById('quiz-score');
+      const pct = Math.round((correct / items.length) * 100);
+      let msg = pct === 100
+        ? '¡Dominio sobresaliente de SWITCH, COUNTX y las funciones iteradoras! Estás listo para entregar tu reporte.'
+        : pct >= 75
+          ? 'Muy buen resultado. Revisa la retroalimentación de las preguntas falladas antes de entregar.'
+          : 'Repasa las Secciones 2, 3 y 5 (orden en SWITCH(TRUE()) y manejo de BLANK() en COUNTX) y vuelve a intentarlo.';
+      scoreBox.innerHTML = `Resultado: ${correct} / ${items.length} aciertos (${pct}%) — ${msg}`;
+      scoreBox.style.display = 'block';
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('.quiz-item input[type="radio"]').forEach(r => r.checked = false);
+      document.querySelectorAll('.quiz-feedback').forEach(fb => {
+        fb.textContent = '';
+        fb.classList.remove('ok', 'bad');
+      });
+      const scoreBox = document.getElementById('quiz-score');
+      scoreBox.style.display = 'none';
+    }
+
+    // 6. MODO PRESENTACIÓN (Diapositivas)
+    const slides = Array.from(document.querySelectorAll('.slide-unit'));
+    const presSelect = document.getElementById('pres-select');
+    const presCounter = document.getElementById('pres-counter');
+    const presPrev = document.getElementById('pres-prev');
+    const presNext = document.getElementById('pres-next');
+    const presProgressFill = document.getElementById('pres-progress-fill');
+    let currentSlideIndex = 0;
+    let isPresentationMode = false;
+
+    // Llenar selector de diapositivas
+    slides.forEach((slide, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = slide.dataset.slideTitle || `Diapositiva ${idx + 1}`;
+      presSelect.appendChild(opt);
+    });
+
+    function renderSlide() {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('has-active-slide'));
+      slides.forEach((slide, idx) => {
+        const active = idx === currentSlideIndex;
+        slide.classList.toggle('active-slide', active);
+        if (active) {
+          const parentSec = slide.closest('.section');
+          if (parentSec) parentSec.classList.add('has-active-slide');
+          slide.scrollTop = 0;
+        }
+      });
+
+      presCounter.textContent = `${currentSlideIndex + 1} / ${slides.length}`;
+      presSelect.value = currentSlideIndex;
+      presPrev.disabled = currentSlideIndex === 0;
+      presNext.disabled = currentSlideIndex === slides.length - 1;
+      const pct = slides.length > 1 ? ((currentSlideIndex + 1) / slides.length) * 100 : 100;
+      presProgressFill.style.width = `${pct}%`;
+    }
+
+    function enterPresentation(startIndex = 0) {
+      isPresentationMode = true;
+      currentSlideIndex = Math.max(0, Math.min(startIndex, slides.length - 1));
+      document.body.classList.add('presentation-mode');
+      renderSlide();
+    }
+
+    function exitPresentation() {
+      isPresentationMode = false;
+      document.body.classList.remove('presentation-mode');
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('has-active-slide'));
+      slides.forEach(slide => slide.classList.remove('active-slide'));
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function changeSlide(delta) {
+      if (!isPresentationMode) return;
+      const next = currentSlideIndex + delta;
+      if (next >= 0 && next < slides.length) {
+        currentSlideIndex = next;
+        renderSlide();
+      }
+    }
+
+    function goToSlide(idx) {
+      if (idx >= 0 && idx < slides.length) {
+        currentSlideIndex = idx;
+        renderSlide();
+      }
+    }
+
+    function toggleFullscreen() {
+      const btn = document.getElementById('pres-fs-btn');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          if (btn) btn.textContent = '🗗 Salir Pantalla Completa';
+        }).catch(() => {});
+      } else {
+        document.exitFullscreen().then(() => {
+          if (btn) btn.textContent = '⛶ Pantalla Completa';
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const btn = document.getElementById('pres-fs-btn');
+      if (btn) {
+        btn.textContent = document.fullscreenElement ? '🗗 Salir Pantalla Completa' : '⛶ Pantalla Completa';
+      }
+    });
+
+    // Atajos de teclado
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (!isPresentationMode) {
+        if (e.key === 'p' || e.key === 'P') {
+          enterPresentation(0);
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slides.length - 1);
+      } else if (e.key === 'Escape') {
+        exitPresentation();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    // Inicializar
+    loadProgress();
+  </script>
+</body>
+</html>
