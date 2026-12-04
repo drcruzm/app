@@ -17,6 +17,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:
 #toc a:hover{color:var(--text)}
 #toc a.on{color:var(--amber);border-left-color:var(--amber);background:rgba(245,158,11,.08)}
 #btnPres{margin-top:12px;background:var(--amber);color:#1a1200;border:0;border-radius:8px;padding:9px 10px;font-family:var(--head);font-weight:700;font-size:12px;cursor:pointer}
+.fab{position:fixed;top:14px;right:16px;z-index:70;background:var(--amber);color:#1a1200;border:0;border-radius:99px;padding:10px 18px;font-family:var(--head);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.fab:hover{filter:brightness(1.1)}
+body.pres .fab{display:none}
+.heroBtn{margin-top:6px;background:var(--amber);color:#1a1200;border:0;border-radius:10px;padding:11px 20px;font-family:var(--head);font-weight:700;font-size:14px;cursor:pointer}
+@media(max-width:900px){.fab{top:auto;bottom:14px;right:12px}}
 h1,h2,h3{font-family:var(--head)}
 .hero{padding:34px 0 20px}
 .eyebrow{color:var(--teal2);font-family:var(--head);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
@@ -99,6 +104,7 @@ body.pres #presBar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-c
 </style>
 </head>
 <body>
+<button id="fabPres" class="fab">▶ Presentación</button>
 <div class="layout">
 <nav id="toc">
  <div class="t">Contenido</div>
@@ -110,25 +116,26 @@ body.pres #presBar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-c
 <section id="hero" class="hero">
  <div class="eyebrow">Diplomado Power BI · DAX</div>
  <h1>La función <em>SWITCH</em>: decidir sin anidar</h1>
- <p class="lead">SWITCH evalúa una expresión y devuelve el resultado de la primera coincidencia. Esta guía la explica con simuladores que puedes mover, ejemplos sobre el modelo AdventureWorks y los errores que más se repiten en clase. Los datos de los simuladores son ilustrativos.</p>
+ <p class="lead">SWITCH evalúa una expresión y devuelve el resultado de la primera coincidencia. Esta guía la explica con simuladores que puedes mover, ejemplos sobre el modelo AdventureWorks y los errores que más se repiten en clase. Los datos de los simuladores son ilustrativos. Los nombres de tablas, columnas y medidas en las fórmulas están en inglés, como en el modelo.</p>
+ <button id="heroPres" class="heroBtn">▶ Iniciar presentación</button>
 </section>
 
 <section class="slide" id="que">
  <h2><span class="num">01</span>¿Qué es SWITCH y cómo se lee?</h2>
  <p class="lead">Es una función lógica de DAX: compara una expresión contra una lista de pares «valor → resultado» y se detiene en el primero que coincide. Si ninguno coincide, devuelve el resultado final opcional (<i>else</i>); si tampoco lo hay, devuelve BLANK.</p>
 <pre class="code"><code>SWITCH(
-    &lt;expresión&gt;,
-    &lt;valor1&gt;, &lt;resultado1&gt;,
-    &lt;valor2&gt;, &lt;resultado2&gt;,
+    &lt;expression&gt;,
+    &lt;value1&gt;, &lt;result1&gt;,
+    &lt;value2&gt;, &lt;result2&gt;,
     ...
     &lt;else&gt;
 )</code></pre>
  <div class="anat">
-  <div><b>expresión</b>Lo que se evalúa una vez: una columna, una medida, <code>SELECTEDVALUE(...)</code> o <code>TRUE()</code>.</div>
-  <div><b>valor → resultado</b>Se pueden repetir tantos pares como necesites. Se revisan en orden, de arriba hacia abajo.</div>
+  <div><b>expression</b>Lo que se evalúa una vez: una columna, una medida, <code>SELECTEDVALUE(...)</code> o <code>TRUE()</code>.</div>
+  <div><b>value → result</b>Se pueden repetir tantos pares como necesites. Se revisan en orden, de arriba hacia abajo.</div>
   <div><b>else</b>Opcional. Va al final, sin valor delante. Atrapa todo lo que no coincidió.</div>
  </div>
- <div class="note">Hay dos formas de usarla: <b>coincidencia exacta</b> (la expresión es un valor y los «valor» son candidatos iguales) y <b>SWITCH(TRUE())</b> (la expresión es <code>TRUE()</code> y cada «valor» es una condición con operadores como &lt; o &gt;=). Las siguientes secciones las practican.</div>
+ <div class="note">Hay dos formas de usarla: <b>coincidencia exacta</b> (la expresión es un valor y los «value» son candidatos iguales) y <b>SWITCH(TRUE())</b> (la expresión es <code>TRUE()</code> y cada «value» es una condición con operadores como &lt; o &gt;=). Las siguientes secciones las practican.</div>
 </section>
 
 <section class="slide" id="exacto">
@@ -137,7 +144,7 @@ body.pres #presBar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-c
  <div class="ctrls"><label>País evaluado<select id="w2sel"></select></label></div>
  <div id="w2tr"></div>
  <div class="result" id="w2res"></div>
-<pre class="code"><code>Región Comercial =
+<pre class="code"><code>Sales Region =
 SWITCH(
     SELECTEDVALUE(DimTerritory[Country]),
     "United States",  "Norteamérica",
@@ -149,14 +156,14 @@ SWITCH(
     "Otra región"
 )</code></pre>
  <p class="sm">Cuando varios valores comparten resultado, puedes agrupar con <code>IN</code> usando el modo TRUE():</p>
-<pre class="code"><code>Región Comercial 2 =
-VAR Pais = SELECTEDVALUE(DimTerritory[Country])
+<pre class="code"><code>Sales Region 2 =
+VAR Country = SELECTEDVALUE(DimTerritory[Country])
 RETURN
 SWITCH(
     TRUE(),
-    Pais IN {"United States", "Canada"},               "Norteamérica",
-    Pais IN {"France", "Germany", "United Kingdom"},   "Europa",
-    Pais = "Australia",                                "Pacífico",
+    Country IN {"United States", "Canada"},               "Norteamérica",
+    Country IN {"France", "Germany", "United Kingdom"},   "Europa",
+    Country = "Australia",                                "Pacífico",
     "Otra región"
 )</code></pre>
 </section>
@@ -165,7 +172,7 @@ SWITCH(
  <h2><span class="num">03</span>Modo 2: SWITCH(TRUE()) con operadores</h2>
  <p class="lead">La coincidencia exacta no sabe de «mayor que» o «menor que». El truco es poner <code>TRUE()</code> como expresión: SWITCH recorre las condiciones y se queda con la primera que sea verdadera.</p>
  <div class="ctrls">
-  <label>Total Ventas: <b id="w3val"></b><input type="range" id="w3v" min="0" max="100000" step="500" value="32000"></label>
+  <label>Total Sales: <b id="w3val"></b><input type="range" id="w3v" min="0" max="100000" step="500" value="32000"></label>
   <label>Corte «baja»<input type="number" id="w3t1" value="10000" step="1000"></label>
   <label>Corte «media»<input type="number" id="w3t2" value="50000" step="1000"></label>
   <label class="ck"><input type="checkbox" id="w3ord"> Escribir las dos primeras condiciones al revés</label>
@@ -192,24 +199,24 @@ SWITCH(
  <h2><span class="num">05</span>SWITCH dentro de VAR: descuento por precio</h2>
  <p class="lead">Guardar el resultado de SWITCH en una variable permite usarlo en el cálculo siguiente sin repetir la lógica. Como el precio está en cada fila de <code>FactSales</code>, la medida necesita un iterador (<code>SUMX</code>).</p>
  <div class="ctrls">
-  <label>Precio unitario: <b id="w5pv"></b><input type="range" id="w5p" min="5" max="3600" step="5" value="450"></label>
-  <label>Cantidad: <b id="w5qv"></b><input type="range" id="w5q" min="1" max="5" value="2"></label>
+  <label>UnitPrice: <b id="w5pv"></b><input type="range" id="w5p" min="5" max="3600" step="5" value="450"></label>
+  <label>OrderQuantity: <b id="w5qv"></b><input type="range" id="w5q" min="1" max="5" value="2"></label>
  </div>
  <div class="kgrid" id="w5k"></div>
-<pre class="code"><code>Ventas con Descuento =
+<pre class="code"><code>Discounted Sales =
 SUMX(
     FactSales,
-    VAR Precio = FactSales[UnitPrice]
-    VAR PctDesc =
+    VAR Price = FactSales[UnitPrice]
+    VAR DiscountPct =
         SWITCH(
             TRUE(),
-            Precio &lt;= 50,   0,
-            Precio &lt;= 500,  0.10,
-            Precio &lt;= 2000, 0.15,
+            Price &lt;= 50,   0,
+            Price &lt;= 500,  0.10,
+            Price &lt;= 2000, 0.15,
             0.20
         )
     RETURN
-        FactSales[SalesAmount] * (1 - PctDesc)
+        FactSales[SalesAmount] * (1 - DiscountPct)
 )</code></pre>
  <div class="note">Escala de descuento <b>inventada para el ejemplo</b>. Si quieres mostrar el descuento en una tabla, esa misma lógica puede ir en una columna calculada de <code>FactSales</code> (donde sí hay contexto de fila).</div>
 </section>
@@ -217,17 +224,17 @@ SUMX(
 <section class="slide" id="dinamica">
  <h2><span class="num">06</span>Medida dinámica con segmentación</h2>
  <p class="lead">Otro uso muy práctico: que el usuario elija desde una segmentación qué métrica mostrar. <code>SELECTEDVALUE</code> lee la elección y SWITCH decide la medida.</p>
- <div class="ctrls"><label>Elección en la segmentación<select id="w6m"><option>Ventas</option><option>Utilidad</option><option>Margen %</option></select></label></div>
+ <div class="ctrls"><label>Elección en la segmentación<select id="w6m"><option>Sales</option><option>Profit</option><option>Margin %</option></select></label></div>
  <div class="cw"><canvas id="c6"></canvas></div>
-<pre class="code"><code>Medida Dinámica =
+<pre class="code"><code>Dynamic Measure =
 SWITCH(
-    SELECTEDVALUE(ParamMedida[Medida], "Ventas"),
-    "Ventas",    [Total Ventas],
-    "Utilidad",  [Utilidad],
-    "Margen %",  [Margen %],
-    [Total Ventas]
+    SELECTEDVALUE(MeasureParam[Measure], "Sales"),
+    "Sales",     [Total Sales],
+    "Profit",    [Profit],
+    "Margin %",  [Margin %],
+    [Total Sales]
 )</code></pre>
- <p class="sm">Pasos: Inicio → Especificar datos → tabla <b>ParamMedida</b> con una columna «Medida» (Ventas, Utilidad, Margen %) → úsala en una segmentación → coloca <code>[Medida Dinámica]</code> en el visual. La tabla no se relaciona con el modelo. Datos del gráfico: ilustrativos.</p>
+ <p class="sm">Pasos: Inicio → Especificar datos → tabla <b>MeasureParam</b> con una columna «Measure» (Sales, Profit, Margin %) → úsala en una segmentación → coloca <code>[Dynamic Measure]</code> en el visual. La tabla no se relaciona con el modelo. Datos del gráfico: ilustrativos.</p>
 </section>
 
 <section class="slide" id="errores">
@@ -235,52 +242,52 @@ SWITCH(
  <p class="lead">Seis tropiezos frecuentes. Abre cada uno para ver la versión incorrecta y la corregida.</p>
  <details open><summary>1 · Usar SWITCH para una condición simple <small>complica sin necesidad</small></summary>
   <span class="tagl bad">Complicado</span>
-<pre class="code bad"><code>Estado = SWITCH(TRUE(), [Margen %] &gt;= 0.3, "Sano", "Revisar")</code></pre>
+<pre class="code bad"><code>Status = SWITCH(TRUE(), [Margin %] &gt;= 0.3, "Sano", "Revisar")</code></pre>
   <span class="tagl good">Más directo</span>
-<pre class="code good"><code>Estado = IF([Margen %] &gt;= 0.3, "Sano", "Revisar")</code></pre></details>
+<pre class="code good"><code>Status = IF([Margin %] &gt;= 0.3, "Sano", "Revisar")</code></pre></details>
  <details><summary>2 · Repetir cálculos costosos en cada condición <small>rendimiento</small></summary>
   <span class="tagl bad">Se calcula en cada línea</span>
-<pre class="code bad"><code>Nivel Margen =
+<pre class="code bad"><code>Margin Level =
 SWITCH(
     TRUE(),
-    DIVIDE([Utilidad], [Total Ventas]) &lt; 0.2, "Bajo",
-    DIVIDE([Utilidad], [Total Ventas]) &lt; 0.4, "Medio",
+    DIVIDE([Profit], [Total Sales]) &lt; 0.2, "Bajo",
+    DIVIDE([Profit], [Total Sales]) &lt; 0.4, "Medio",
     "Alto"
 )</code></pre>
   <span class="tagl good">Una sola vez, en una variable</span>
-<pre class="code good"><code>Nivel Margen =
-VAR Margen = DIVIDE([Utilidad], [Total Ventas])
+<pre class="code good"><code>Margin Level =
+VAR Margin = DIVIDE([Profit], [Total Sales])
 RETURN
 SWITCH(
     TRUE(),
-    Margen &lt; 0.2, "Bajo",
-    Margen &lt; 0.4, "Medio",
+    Margin &lt; 0.2, "Bajo",
+    Margin &lt; 0.4, "Medio",
     "Alto"
 )</code></pre></details>
  <details><summary>3 · Ignorar los vacíos <small>BLANK se compara como cero</small></summary>
   <p class="sm">En DAX, <code>BLANK() &lt; 0.2</code> es verdadero. Un valor vacío cae en la primera condición «menor que».</p>
   <span class="tagl bad">Un vacío se clasifica como «Bajo»</span>
-<pre class="code bad"><code>Nivel Margen =
-VAR Margen = DIVIDE([Utilidad], [Total Ventas])
-RETURN SWITCH(TRUE(), Margen &lt; 0.2, "Bajo", Margen &lt; 0.4, "Medio", "Alto")</code></pre>
+<pre class="code bad"><code>Margin Level =
+VAR Margin = DIVIDE([Profit], [Total Sales])
+RETURN SWITCH(TRUE(), Margin &lt; 0.2, "Bajo", Margin &lt; 0.4, "Medio", "Alto")</code></pre>
   <span class="tagl good">Se atrapa primero con ISBLANK</span>
-<pre class="code good"><code>Nivel Margen =
-VAR Margen = DIVIDE([Utilidad], [Total Ventas])
+<pre class="code good"><code>Margin Level =
+VAR Margin = DIVIDE([Profit], [Total Sales])
 RETURN
 SWITCH(
     TRUE(),
-    ISBLANK(Margen), "Sin datos",
-    Margen &lt; 0.2,    "Bajo",
-    Margen &lt; 0.4,    "Medio",
+    ISBLANK(Margin), "Sin datos",
+    Margin &lt; 0.2,    "Bajo",
+    Margin &lt; 0.4,    "Medio",
     "Alto"
 )</code></pre></details>
  <details><summary>4 · Mal contexto: una columna dentro de una medida <small>error de «valor único»</small></summary>
   <p class="sm">En una medida no hay fila actual. Si pones una columna sin agregarla, DAX no sabe de qué fila hablas.</p>
   <span class="tagl bad">Falla como medida</span>
-<pre class="code bad"><code>Etiqueta Cat =
+<pre class="code bad"><code>Category Label =
 SWITCH(DimProduct[ProductCategory], "Bikes", "Bicicletas", "Accessories", "Accesorios", "Otra")</code></pre>
   <span class="tagl good">Lee el valor seleccionado</span>
-<pre class="code good"><code>Etiqueta Cat =
+<pre class="code good"><code>Category Label =
 SWITCH(
     SELECTEDVALUE(DimProduct[ProductCategory]),
     "Bikes",       "Bicicletas",
@@ -291,31 +298,31 @@ SWITCH(
   <p class="sm">Como <b>columna calculada</b> en DimProduct, la primera versión sí funciona: ahí cada fila tiene su propio valor.</p></details>
  <details><summary>5 · El orden de las condiciones <small>gana la primera verdadera</small></summary>
   <span class="tagl bad">«Baja» nunca se alcanza</span>
-<pre class="code bad"><code>Nivel =
+<pre class="code bad"><code>Level =
 SWITCH(
     TRUE(),
-    [Total Ventas] &lt; 50000, "Media",
-    [Total Ventas] &lt; 10000, "Baja",
+    [Total Sales] &lt; 50000, "Media",
+    [Total Sales] &lt; 10000, "Baja",
     "Alta"
 )</code></pre>
   <span class="tagl good">De lo más específico a lo más general</span>
-<pre class="code good"><code>Nivel =
+<pre class="code good"><code>Level =
 SWITCH(
     TRUE(),
-    [Total Ventas] &lt; 10000, "Baja",
-    [Total Ventas] &lt; 50000, "Media",
+    [Total Sales] &lt; 10000, "Baja",
+    [Total Sales] &lt; 50000, "Media",
     "Alta"
 )</code></pre>
   <p class="sm">Pruébalo en la sección 03 con la casilla «al revés».</p></details>
  <details><summary>6 · Mezclar tipos en los resultados <small>texto con número</small></summary>
   <span class="tagl bad">Resultados de tipos distintos</span>
-<pre class="code bad"><code>Nivel =
-SWITCH(TRUE(), [Margen %] &lt; 0.2, "Bajo", [Margen %] &lt; 0.4, 0.5, 1)</code></pre>
+<pre class="code bad"><code>Level =
+SWITCH(TRUE(), [Margin %] &lt; 0.2, "Bajo", [Margin %] &lt; 0.4, 0.5, 1)</code></pre>
   <span class="tagl good">Todos del mismo tipo</span>
-<pre class="code good"><code>Nivel =
-SWITCH(TRUE(), [Margen %] &lt; 0.2, "Bajo", [Margen %] &lt; 0.4, "Medio", "Alto")</code></pre></details>
+<pre class="code good"><code>Level =
+SWITCH(TRUE(), [Margin %] &lt; 0.2, "Bajo", [Margin %] &lt; 0.4, "Medio", "Alto")</code></pre></details>
  <div class="card"><h3 style="margin-top:0">Mini guía de decisión</h3>
-  <p class="sm">1–2 condiciones → <b>IF</b> · Un valor con muchos casos → <b>SWITCH(expresión, …)</b> · Rangos o varias condiciones → <b>SWITCH(TRUE(), …)</b> · Elegir entre medidas → <b>SELECTEDVALUE + SWITCH</b> · Siempre: variable para lo repetido, <b>else</b> final y pruebas con valores límite.</p></div>
+  <p class="sm">1–2 condiciones → <b>IF</b> · Un valor con muchos casos → <b>SWITCH(expression, …)</b> · Rangos o varias condiciones → <b>SWITCH(TRUE(), …)</b> · Elegir entre medidas → <b>SELECTEDVALUE + SWITCH</b> · Siempre: variable para lo repetido, <b>else</b> final y pruebas con valores límite.</p></div>
 </section>
 
 <section class="slide" id="quiz">
@@ -323,7 +330,7 @@ SWITCH(TRUE(), [Margen %] &lt; 0.2, "Bajo", [Margen %] &lt; 0.4, "Medio", "Alto"
  <p class="lead">Cinco preguntas. Elige una opción y verás la explicación.</p>
  <div id="quizBox"></div>
  <div class="card"><b id="quizScore">Puntaje: 0 / 5</b></div>
- <div class="note"><b>Reto para el aula:</b> escribe una medida <code>Segmento Cliente</code> que clasifique a cada cliente en «Ocasional», «Frecuente» o «VIP» según su número de pedidos (<code>DISTINCTCOUNT(FactSales[OrderNumber])</code>), con una variable y un caso para clientes sin pedidos.</div>
+ <div class="note"><b>Reto para el aula:</b> escribe una medida <code>Customer Segment</code> que clasifique a cada cliente en «Ocasional», «Frecuente» o «VIP» según su número de pedidos (<code>DISTINCTCOUNT(FactSales[OrderNumber])</code>), con una variable y un caso para clientes sin pedidos.</div>
  <div class="src">Contenido original elaborado a partir de los conceptos del tutorial «Dominar SWITCH en DAX para Power BI: Guía completa» de Joleen Bothma en DataCamp (<a href="https://www.datacamp.com/es/tutorial/switch-in-dax-for-power-bi" target="_blank" rel="noopener">enlace al tutorial</a>). Los ejemplos, escalas y simuladores de esta página son propios.</div>
 </section>
 
@@ -389,14 +396,14 @@ $('#w2sel').onchange=w2;w2();
 function w3(){
  const v=+$('#w3v').value,t1=+$('#w3t1').value,t2=+$('#w3t2').value,rev=$('#w3ord').checked;
  $('#w3val').textContent=money(v);
- let c1={t:'[Total Ventas] < '+t1,ok:v<t1,r:'"Baja"',d:'[Total Ventas] < '+t1+', "Baja"'};
- let c2={t:'[Total Ventas] < '+t2,ok:v<t2,r:'"Media"',d:'[Total Ventas] < '+t2+', "Media"'};
+ let c1={t:'[Total Sales] < '+t1,ok:v<t1,r:'"Baja"',d:'[Total Sales] < '+t1+', "Baja"'};
+ let c2={t:'[Total Sales] < '+t2,ok:v<t2,r:'"Media"',d:'[Total Sales] < '+t2+', "Media"'};
  const list=rev?[c2,c1]:[c1,c2];
  const t=trace(list,'"Alta"');
  $('#w3tr').innerHTML='<p class="sm">Expresión: <code>TRUE()</code>. Se revisa cada condición en orden hasta que una sea VERDADERO.</p>'+t.html;
  const hit=list.find(c=>c.ok);
  $('#w3res').textContent='Resultado: '+(hit?hit.r.replace(/"/g,''):'Alta');
- setCode('w3dax','Nivel Ventas =\nSWITCH(\n    TRUE(),\n    '+list[0].d+',\n    '+list[1].d+',\n    "Alta"\n)');
+ setCode('w3dax','Sales Level =\nSWITCH(\n    TRUE(),\n    '+list[0].d+',\n    '+list[1].d+',\n    "Alta"\n)');
  const correct=v<t1?'Baja':v<t2?'Media':'Alta',got=hit?hit.r.replace(/"/g,''):'Alta';
  $('#w3note').innerHTML=rev&&got!==correct?'<b>Orden incorrecto:</b> con '+money(v)+' lo correcto sería «'+correct+'», pero la condición más amplia va primero y gana. Ajusta el valor por debajo de '+money(t1)+' para ver cómo «Baja» nunca se alcanza.':rev?'Con este valor el resultado coincide, pero el orden sigue siendo frágil: prueba con un valor menor a '+money(t1)+'.':'Orden correcto: de la condición más restrictiva a la más amplia, con «Alta» como else.';
  decorateCode();
@@ -408,11 +415,11 @@ const LAB=['Muy baja','Baja','Media','Alta','Muy alta','Premium'],CUT=[5000,1000
 function w4(){
  const n=+$('#w4n').value;$('#w4nv').textContent=n;
  const labs=LAB.slice(0,n),cuts=CUT.slice(0,n-1);
- let nif='Nivel =\n';
- cuts.forEach((c,i)=>{nif+='    '.repeat(i)+'IF([Total Ventas] < '+c+', "'+labs[i]+'",\n'});
+ let nif='Level =\n';
+ cuts.forEach((c,i)=>{nif+='    '.repeat(i)+'IF([Total Sales] < '+c+', "'+labs[i]+'",\n'});
  nif+='    '.repeat(n-1)+'"'+labs[n-1]+'"'+')'.repeat(n-1);
- let sw='Nivel =\nSWITCH(\n    TRUE(),\n';
- cuts.forEach((c,i)=>{sw+='    [Total Ventas] < '+c+', "'+labs[i]+'",\n'});
+ let sw='Level =\nSWITCH(\n    TRUE(),\n';
+ cuts.forEach((c,i)=>{sw+='    [Total Sales] < '+c+', "'+labs[i]+'",\n'});
  sw+='    "'+labs[n-1]+'"\n)';
  setCode('w4a',nif);setCode('w4b',sw);
  const ln=s=>s.split('\n').length,ind=Math.max(...nif.split('\n').map(l=>l.match(/^ */)[0].length));
@@ -425,7 +432,7 @@ $('#w4n').oninput=w4;w4();
 function w5(){
  const p=+$('#w5p').value,q=+$('#w5q').value;$('#w5pv').textContent=money2(p);$('#w5qv').textContent=q;
  const pct=p<=50?0:p<=500?0.10:p<=2000?0.15:0.20,bruto=p*q,neto=bruto*(1-pct);
- $('#w5k').innerHTML=[['Descuento (SWITCH)',(pct*100).toFixed(0)+'%'],['Venta bruta',money2(bruto)],['Venta con descuento',money2(neto)],['Ahorro',money2(bruto-neto)]].map(([a,b],i)=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv'+(i===0?' amb':'')+'">'+b+'</div></div>').join('');
+ $('#w5k').innerHTML=[['DiscountPct (SWITCH)',(pct*100).toFixed(0)+'%'],['Venta bruta',money2(bruto)],['Discounted Sales',money2(neto)],['Ahorro',money2(bruto-neto)]].map(([a,b],i)=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv'+(i===0?' amb':'')+'">'+b+'</div></div>').join('');
 }
 ['w5p','w5q'].forEach(i=>$('#'+i).oninput=w5);w5();
 
@@ -435,22 +442,22 @@ const VEN=[120,135,150,160,155,170,185,180,190,205,230,260].map(x=>x*1000);
 const CST=[0.60,0.58,0.59,0.57,0.58,0.56,0.55,0.57,0.56,0.55,0.54,0.53].map((r,i)=>VEN[i]*r);
 function w6(){
  const m=$('#w6m').value;
- let data,fmt,label;
- if(m==='Ventas'){data=VEN;label='Ventas'}
- else if(m==='Utilidad'){data=VEN.map((v,i)=>v-CST[i]);label='Utilidad'}
- else{data=VEN.map((v,i)=>(v-CST[i])/v*100);label='Margen %'}
- mk('c6',{type:'bar',data:{labels:MES,datasets:[{label:'[Medida Dinámica] = '+label,data,backgroundColor:'#14b8a6'}]},
-  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>m==='Margen %'?v.toFixed(0)+'%':'$'+(v/1000).toFixed(0)+'k'}}}}});
+ let data;
+ if(m==='Sales')data=VEN;
+ else if(m==='Profit')data=VEN.map((v,i)=>v-CST[i]);
+ else data=VEN.map((v,i)=>(v-CST[i])/v*100);
+ mk('c6',{type:'bar',data:{labels:MES,datasets:[{label:'[Dynamic Measure] = '+m,data,backgroundColor:'#14b8a6'}]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>m==='Margin %'?v.toFixed(0)+'%':'$'+(v/1000).toFixed(0)+'k'}}}}});
 }
 $('#w6m').onchange=w6;w6();
 
 /* ---------- 08 quiz ---------- */
 const QZ=[
- {q:'Quieres clasificar ventas con rangos («menos de 10,000», «menos de 50,000»…). ¿Qué pones como primera expresión de SWITCH?',o:['El nombre de la columna de ventas','TRUE()','BLANK()','SELECTEDVALUE de la fecha'],a:1,e:'Con TRUE() cada «valor» es una condición con operadores, y SWITCH devuelve el resultado de la primera que resulta verdadera.'},
+ {q:'Quieres clasificar ventas con rangos («menos de 10,000», «menos de 50,000»…). ¿Qué pones como primera expresión de SWITCH?',o:['El nombre de la columna de ventas','TRUE()','BLANK()','SELECTEDVALUE de la fecha'],a:1,e:'Con TRUE() cada «value» es una condición con operadores, y SWITCH devuelve el resultado de la primera que resulta verdadera.'},
  {q:'Un SWITCH no tiene else y ninguna condición se cumple. ¿Qué devuelve?',o:['Un error','Cero','BLANK','El primer resultado'],a:2,e:'Sin else, SWITCH devuelve BLANK. Por eso conviene definir siempre un caso final.'},
  {q:'Escribes primero «< 50000 → Media» y después «< 10000 → Baja». ¿Qué obtiene un valor de 5,000?',o:['«Baja»','«Media»','BLANK','Un error de sintaxis'],a:1,e:'Gana la primera condición verdadera, y 5,000 ya cumple «< 50000». «Baja» nunca se alcanza: hay que ordenar de lo más restrictivo a lo más amplio.'},
  {q:'Solo necesitas distinguir entre dos resultados. ¿Cuál es la opción más sencilla?',o:['SWITCH(TRUE(), …)','IF','SWITCH con tres pares','Una columna calculada con CALCULATE'],a:1,e:'Para una o dos condiciones, IF es más corto y claro. SWITCH luce cuando hay varios casos.'},
- {q:'Quieres que una segmentación decida si el visual muestra ventas, utilidad o margen. ¿Qué combinación usas?',o:['SUMX + FILTER','SELECTEDVALUE + SWITCH','DATEADD + SWITCH','RANKX + IF'],a:1,e:'SELECTEDVALUE lee la opción elegida y SWITCH devuelve la medida correspondiente.'}
+ {q:'Quieres que una segmentación decida si el visual muestra Sales, Profit o Margin %. ¿Qué combinación usas?',o:['SUMX + FILTER','SELECTEDVALUE + SWITCH','DATEADD + SWITCH','RANKX + IF'],a:1,e:'SELECTEDVALUE lee la opción elegida y SWITCH devuelve la medida correspondiente.'}
 ];
 let score=0;
 function buildQuiz(){
@@ -476,7 +483,8 @@ $$('#hero,section.slide').forEach(s=>io.observe(s));
 let pi=0;const slides=()=>$$('section.slide');
 function showSlide(i){const s=slides();pi=Math.max(0,Math.min(s.length-1,i));s.forEach((x,j)=>x.classList.toggle('active',j===pi));$('#pCount').textContent=(pi+1)+' / '+s.length;window.scrollTo(0,0);setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}
 function setPres(on){document.body.classList.toggle('pres',on);if(on)showSlide(0);else{slides().forEach(s=>s.classList.remove('active'));setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}}
-$('#btnPres').onclick=()=>setPres(true);$('#pExit').onclick=()=>setPres(false);$('#pPrev').onclick=()=>showSlide(pi-1);$('#pNext').onclick=()=>showSlide(pi+1);
+['btnPres','fabPres','heroPres'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=()=>setPres(true)});
+$('#pExit').onclick=()=>setPres(false);$('#pPrev').onclick=()=>showSlide(pi-1);$('#pNext').onclick=()=>showSlide(pi+1);
 document.addEventListener('keydown',e=>{
  if(!document.body.classList.contains('pres'))return;
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
