@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWITCH en DAX · Guía interactiva</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#08162b;--panel:#0f2748;--panel2:#12315c;--line:#1f4170;--teal:#14b8a6;--teal2:#5eead4;--amber:#f59e0b;--text:#e6eef8;--muted:#9fb3c8;--red:#f87171;--green:#34d399;--sky:#7dd3fc;
+--head:'Space Grotesk','Segoe UI',system-ui,sans-serif;--body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55;font-size:15px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;max-width:1300px;margin:0 auto;padding:22px}
+#toc{position:sticky;top:22px;align-self:start;display:flex;flex-direction:column;gap:2px;font-family:var(--head);font-size:13px}
+#toc .t{color:var(--teal2);font-weight:700;letter-spacing:.08em;font-size:11px;text-transform:uppercase;margin-bottom:8px}
+#toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line);transition:.15s;cursor:pointer}
+#toc a:hover{color:var(--text)}
+#toc a.on{color:var(--amber);border-left-color:var(--amber);background:rgba(245,158,11,.08)}
+#btnPres{margin-top:12px;background:var(--amber);color:#1a1200;border:0;border-radius:8px;padding:9px 10px;font-family:var(--head);font-weight:700;font-size:12px;cursor:pointer}
+h1,h2,h3{font-family:var(--head)}
+.hero{padding:34px 0 20px}
+.eyebrow{color:var(--teal2);font-family:var(--head);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:8px 0 12px}
+.hero h1 em{color:var(--amber);font-style:normal}
+.lead{color:var(--muted);max-width:790px;margin-bottom:14px}
+section.slide{margin-bottom:60px;scroll-margin-top:70px}
+section.slide>h2{font-size:26px;margin-bottom:6px;display:flex;align-items:baseline;gap:12px}
+.num{color:var(--amber);font-size:14px;border:1px solid var(--amber);border-radius:6px;padding:1px 7px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--teal2)}
+code{font-family:var(--mono);font-size:12.5px;color:var(--amber)}
+.sm{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kv{font-family:var(--head);font-size:21px;font-weight:700;color:var(--teal2);margin-top:2px}
+.kv.amb{color:var(--amber)}
+pre.code{position:relative;background:#06101f;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#d7e3f2;white-space:pre}
+pre.code.bad{border-left-color:var(--red)}
+pre.code.good{border-left-color:var(--green)}
+pre.code code{color:inherit;font-size:inherit}
+pre.code .cp{position:absolute;top:6px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer}
+.c{color:#6b839c;font-style:italic}.s{color:#86efac}.k{color:var(--teal2);font-weight:700}.f{color:var(--amber)}.m{color:var(--sky)}.n{color:#fda4af}
+.tagl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 8px;margin-top:6px}
+.tagl.bad{background:rgba(248,113,113,.15);color:var(--red)}.tagl.good{background:rgba(52,211,153,.15);color:var(--green)}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:14px 0}
+.ctrls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.ctrls label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--text);font-size:13px;padding-bottom:6px}
+select,input[type=number]{background:#06101f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:var(--body);font-size:13px;min-width:130px}
+input[type=range]{accent-color:var(--amber);min-width:200px}
+.cw{position:relative;height:290px;margin-top:10px}
+.tw{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:8px 10px;font-family:var(--head);font-size:12px;color:var(--teal2)}
+td{padding:7px 10px;border-top:1px solid var(--line)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--amber);padding:6px 12px;margin:10px 0;background:rgba(245,158,11,.06);border-radius:0 8px 8px 0}
+.tr{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:8px;margin:5px 0;font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);background:#06101f}
+.tr .tg{font-family:var(--body);font-size:12px;font-weight:600;white-space:nowrap}
+.tr.hit{border-color:var(--green);background:rgba(52,211,153,.1)}.tr.hit .tg{color:var(--green)}
+.tr.miss{border-color:#3a2a2a}.tr.miss .tg{color:var(--red)}
+.tr.skip{opacity:.4}
+.tr.skip .tg{color:var(--muted)}
+.result{font-family:var(--head);font-size:22px;color:var(--amber);margin:8px 0}
+.anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0}
+.anat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.anat b{display:block;font-family:var(--mono);color:var(--teal2);margin-bottom:2px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-family:var(--head);font-weight:600}
+summary small{color:var(--muted);font-weight:400;margin-left:8px}
+.q{margin:14px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.q p{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:#06101f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:5px 0;cursor:pointer;font-family:var(--body);font-size:13px}
+.opt:hover{border-color:var(--teal)}
+.opt.right{border-color:var(--green);background:rgba(52,211,153,.12)}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.12)}
+.exp{font-size:13px;color:var(--muted);margin-top:6px;display:none}
+.q.done .exp{display:block}
+.src{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
+.src a{color:var(--teal2)}
+#presBar{display:none}
+body.pres{font-size:17px}
+body.pres #toc,body.pres #hero{display:none}
+body.pres .layout{display:block;max-width:1100px}
+body.pres section.slide{display:none;margin-bottom:0}
+body.pres section.slide.active{display:block;min-height:80vh;padding-bottom:70px}
+body.pres #presBar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:center;align-items:center;gap:14px;background:rgba(6,16,31,.95);border-top:1px solid var(--line);padding:10px;z-index:60}
+#presBar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:var(--head)}
+#presBar button.x{background:var(--amber);color:#1a1200;border:0;font-weight:700}
+@media(max-width:900px){
+ .layout{display:block;padding:12px}
+ #toc{position:sticky;top:0;z-index:40;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:12px;gap:6px;align-items:center}
+ #toc .t{display:none}
+ #toc a{white-space:nowrap;border-left:0;border-bottom:2px solid var(--line);padding:6px 9px}
+ #toc a.on{border-bottom-color:var(--amber)}
+ #btnPres{margin:0 0 0 6px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="toc">
+ <div class="t">Contenido</div>
+ <a href="#hero">Inicio</a><a href="#que">01 ¿Qué es?</a><a href="#exacto">02 Valores exactos</a><a href="#true">03 SWITCH(TRUE())</a><a href="#vsif">04 SWITCH vs IF</a><a href="#var">05 Con VAR</a><a href="#dinamica">06 Medida dinámica</a><a href="#errores">07 Errores comunes</a><a href="#quiz">08 Autoevaluación</a>
+ <button id="btnPres">▶ Modo presentación</button>
+</nav>
+<main>
+
+<section id="hero" class="hero">
+ <div class="eyebrow">Diplomado Power BI · DAX</div>
+ <h1>La función <em>SWITCH</em>: decidir sin anidar</h1>
+ <p class="lead">SWITCH evalúa una expresión y devuelve el resultado de la primera coincidencia. Esta guía la explica con simuladores que puedes mover, ejemplos sobre el modelo AdventureWorks y los errores que más se repiten en clase. Los datos de los simuladores son ilustrativos.</p>
+</section>
+
+<section class="slide" id="que">
+ <h2><span class="num">01</span>¿Qué es SWITCH y cómo se lee?</h2>
+ <p class="lead">Es una función lógica de DAX: compara una expresión contra una lista de pares «valor → resultado» y se detiene en el primero que coincide. Si ninguno coincide, devuelve el resultado final opcional (<i>else</i>); si tampoco lo hay, devuelve BLANK.</p>
+<pre class="code"><code>SWITCH(
+    &lt;expresión&gt;,
+    &lt;valor1&gt;, &lt;resultado1&gt;,
+    &lt;valor2&gt;, &lt;resultado2&gt;,
+    ...
+    &lt;else&gt;
+)</code></pre>
+ <div class="anat">
+  <div><b>expresión</b>Lo que se evalúa una vez: una columna, una medida, <code>SELECTEDVALUE(...)</code> o <code>TRUE()</code>.</div>
+  <div><b>valor → resultado</b>Se pueden repetir tantos pares como necesites. Se revisan en orden, de arriba hacia abajo.</div>
+  <div><b>else</b>Opcional. Va al final, sin valor delante. Atrapa todo lo que no coincidió.</div>
+ </div>
+ <div class="note">Hay dos formas de usarla: <b>coincidencia exacta</b> (la expresión es un valor y los «valor» son candidatos iguales) y <b>SWITCH(TRUE())</b> (la expresión es <code>TRUE()</code> y cada «valor» es una condición con operadores como &lt; o &gt;=). Las siguientes secciones las practican.</div>
+</section>
+
+<section class="slide" id="exacto">
+ <h2><span class="num">02</span>Modo 1: coincidencia exacta</h2>
+ <p class="lead">Úsala cuando cada valor posible tiene su propio resultado. Aquí agrupamos países de <code>DimTerritory</code> en regiones comerciales.</p>
+ <div class="ctrls"><label>País evaluado<select id="w2sel"></select></label></div>
+ <div id="w2tr"></div>
+ <div class="result" id="w2res"></div>
+<pre class="code"><code>Región Comercial =
+SWITCH(
+    SELECTEDVALUE(DimTerritory[Country]),
+    "United States",  "Norteamérica",
+    "Canada",         "Norteamérica",
+    "France",         "Europa",
+    "Germany",        "Europa",
+    "United Kingdom", "Europa",
+    "Australia",      "Pacífico",
+    "Otra región"
+)</code></pre>
+ <p class="sm">Cuando varios valores comparten resultado, puedes agrupar con <code>IN</code> usando el modo TRUE():</p>
+<pre class="code"><code>Región Comercial 2 =
+VAR Pais = SELECTEDVALUE(DimTerritory[Country])
+RETURN
+SWITCH(
+    TRUE(),
+    Pais IN {"United States", "Canada"},               "Norteamérica",
+    Pais IN {"France", "Germany", "United Kingdom"},   "Europa",
+    Pais = "Australia",                                "Pacífico",
+    "Otra región"
+)</code></pre>
+</section>
+
+<section class="slide" id="true">
+ <h2><span class="num">03</span>Modo 2: SWITCH(TRUE()) con operadores</h2>
+ <p class="lead">La coincidencia exacta no sabe de «mayor que» o «menor que». El truco es poner <code>TRUE()</code> como expresión: SWITCH recorre las condiciones y se queda con la primera que sea verdadera.</p>
+ <div class="ctrls">
+  <label>Total Ventas: <b id="w3val"></b><input type="range" id="w3v" min="0" max="100000" step="500" value="32000"></label>
+  <label>Corte «baja»<input type="number" id="w3t1" value="10000" step="1000"></label>
+  <label>Corte «media»<input type="number" id="w3t2" value="50000" step="1000"></label>
+  <label class="ck"><input type="checkbox" id="w3ord"> Escribir las dos primeras condiciones al revés</label>
+ </div>
+ <div id="w3tr"></div>
+ <div class="result" id="w3res"></div>
+ <pre class="code"><code id="w3dax"></code></pre>
+ <div class="note" id="w3note"></div>
+</section>
+
+<section class="slide" id="vsif">
+ <h2><span class="num">04</span>SWITCH frente a IF anidado</h2>
+ <p class="lead">Ambos logran lo mismo; la diferencia es cuánto cuesta leer, mantener y ampliar la fórmula. Cambia el número de niveles y compara.</p>
+ <div class="ctrls"><label>Niveles de clasificación: <b id="w4nv"></b><input type="range" id="w4n" min="2" max="6" value="4"></label></div>
+ <div class="kgrid" id="w4k"></div>
+ <div class="g2">
+  <div><span class="tagl bad">IF anidado</span><pre class="code bad"><code id="w4a"></code></pre></div>
+  <div><span class="tagl good">SWITCH(TRUE())</span><pre class="code good"><code id="w4b"></code></pre></div>
+ </div>
+ <div class="note">Con IF, cada nivel nuevo agrega un paréntesis de cierre y una sangría más. Con SWITCH, agregar un nivel es insertar una línea. Para una o dos condiciones, <code>IF</code> sigue siendo la opción más simple.</div>
+</section>
+
+<section class="slide" id="var">
+ <h2><span class="num">05</span>SWITCH dentro de VAR: descuento por precio</h2>
+ <p class="lead">Guardar el resultado de SWITCH en una variable permite usarlo en el cálculo siguiente sin repetir la lógica. Como el precio está en cada fila de <code>FactSales</code>, la medida necesita un iterador (<code>SUMX</code>).</p>
+ <div class="ctrls">
+  <label>Precio unitario: <b id="w5pv"></b><input type="range" id="w5p" min="5" max="3600" step="5" value="450"></label>
+  <label>Cantidad: <b id="w5qv"></b><input type="range" id="w5q" min="1" max="5" value="2"></label>
+ </div>
+ <div class="kgrid" id="w5k"></div>
+<pre class="code"><code>Ventas con Descuento =
+SUMX(
+    FactSales,
+    VAR Precio = FactSales[UnitPrice]
+    VAR PctDesc =
+        SWITCH(
+            TRUE(),
+            Precio &lt;= 50,   0,
+            Precio &lt;= 500,  0.10,
+            Precio &lt;= 2000, 0.15,
+            0.20
+        )
+    RETURN
+        FactSales[SalesAmount] * (1 - PctDesc)
+)</code></pre>
+ <div class="note">Escala de descuento <b>inventada para el ejemplo</b>. Si quieres mostrar el descuento en una tabla, esa misma lógica puede ir en una columna calculada de <code>FactSales</code> (donde sí hay contexto de fila).</div>
+</section>
+
+<section class="slide" id="dinamica">
+ <h2><span class="num">06</span>Medida dinámica con segmentación</h2>
+ <p class="lead">Otro uso muy práctico: que el usuario elija desde una segmentación qué métrica mostrar. <code>SELECTEDVALUE</code> lee la elección y SWITCH decide la medida.</p>
+ <div class="ctrls"><label>Elección en la segmentación<select id="w6m"><option>Ventas</option><option>Utilidad</option><option>Margen %</option></select></label></div>
+ <div class="cw"><canvas id="c6"></canvas></div>
+<pre class="code"><code>Medida Dinámica =
+SWITCH(
+    SELECTEDVALUE(ParamMedida[Medida], "Ventas"),
+    "Ventas",    [Total Ventas],
+    "Utilidad",  [Utilidad],
+    "Margen %",  [Margen %],
+    [Total Ventas]
+)</code></pre>
+ <p class="sm">Pasos: Inicio → Especificar datos → tabla <b>ParamMedida</b> con una columna «Medida» (Ventas, Utilidad, Margen %) → úsala en una segmentación → coloca <code>[Medida Dinámica]</code> en el visual. La tabla no se relaciona con el modelo. Datos del gráfico: ilustrativos.</p>
+</section>
+
+<section class="slide" id="errores">
+ <h2><span class="num">07</span>Errores comunes y cómo evitarlos</h2>
+ <p class="lead">Seis tropiezos frecuentes. Abre cada uno para ver la versión incorrecta y la corregida.</p>
+ <details open><summary>1 · Usar SWITCH para una condición simple <small>complica sin necesidad</small></summary>
+  <span class="tagl bad">Complicado</span>
+<pre class="code bad"><code>Estado = SWITCH(TRUE(), [Margen %] &gt;= 0.3, "Sano", "Revisar")</code></pre>
+  <span class="tagl good">Más directo</span>
+<pre class="code good"><code>Estado = IF([Margen %] &gt;= 0.3, "Sano", "Revisar")</code></pre></details>
+ <details><summary>2 · Repetir cálculos costosos en cada condición <small>rendimiento</small></summary>
+  <span class="tagl bad">Se calcula en cada línea</span>
+<pre class="code bad"><code>Nivel Margen =
+SWITCH(
+    TRUE(),
+    DIVIDE([Utilidad], [Total Ventas]) &lt; 0.2, "Bajo",
+    DIVIDE([Utilidad], [Total Ventas]) &lt; 0.4, "Medio",
+    "Alto"
+)</code></pre>
+  <span class="tagl good">Una sola vez, en una variable</span>
+<pre class="code good"><code>Nivel Margen =
+VAR Margen = DIVIDE([Utilidad], [Total Ventas])
+RETURN
+SWITCH(
+    TRUE(),
+    Margen &lt; 0.2, "Bajo",
+    Margen &lt; 0.4, "Medio",
+    "Alto"
+)</code></pre></details>
+ <details><summary>3 · Ignorar los vacíos <small>BLANK se compara como cero</small></summary>
+  <p class="sm">En DAX, <code>BLANK() &lt; 0.2</code> es verdadero. Un valor vacío cae en la primera condición «menor que».</p>
+  <span class="tagl bad">Un vacío se clasifica como «Bajo»</span>
+<pre class="code bad"><code>Nivel Margen =
+VAR Margen = DIVIDE([Utilidad], [Total Ventas])
+RETURN SWITCH(TRUE(), Margen &lt; 0.2, "Bajo", Margen &lt; 0.4, "Medio", "Alto")</code></pre>
+  <span class="tagl good">Se atrapa primero con ISBLANK</span>
+<pre class="code good"><code>Nivel Margen =
+VAR Margen = DIVIDE([Utilidad], [Total Ventas])
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Margen), "Sin datos",
+    Margen &lt; 0.2,    "Bajo",
+    Margen &lt; 0.4,    "Medio",
+    "Alto"
+)</code></pre></details>
+ <details><summary>4 · Mal contexto: una columna dentro de una medida <small>error de «valor único»</small></summary>
+  <p class="sm">En una medida no hay fila actual. Si pones una columna sin agregarla, DAX no sabe de qué fila hablas.</p>
+  <span class="tagl bad">Falla como medida</span>
+<pre class="code bad"><code>Etiqueta Cat =
+SWITCH(DimProduct[ProductCategory], "Bikes", "Bicicletas", "Accessories", "Accesorios", "Otra")</code></pre>
+  <span class="tagl good">Lee el valor seleccionado</span>
+<pre class="code good"><code>Etiqueta Cat =
+SWITCH(
+    SELECTEDVALUE(DimProduct[ProductCategory]),
+    "Bikes",       "Bicicletas",
+    "Accessories", "Accesorios",
+    "Clothing",    "Ropa",
+    "Varias o ninguna"
+)</code></pre>
+  <p class="sm">Como <b>columna calculada</b> en DimProduct, la primera versión sí funciona: ahí cada fila tiene su propio valor.</p></details>
+ <details><summary>5 · El orden de las condiciones <small>gana la primera verdadera</small></summary>
+  <span class="tagl bad">«Baja» nunca se alcanza</span>
+<pre class="code bad"><code>Nivel =
+SWITCH(
+    TRUE(),
+    [Total Ventas] &lt; 50000, "Media",
+    [Total Ventas] &lt; 10000, "Baja",
+    "Alta"
+)</code></pre>
+  <span class="tagl good">De lo más específico a lo más general</span>
+<pre class="code good"><code>Nivel =
+SWITCH(
+    TRUE(),
+    [Total Ventas] &lt; 10000, "Baja",
+    [Total Ventas] &lt; 50000, "Media",
+    "Alta"
+)</code></pre>
+  <p class="sm">Pruébalo en la sección 03 con la casilla «al revés».</p></details>
+ <details><summary>6 · Mezclar tipos en los resultados <small>texto con número</small></summary>
+  <span class="tagl bad">Resultados de tipos distintos</span>
+<pre class="code bad"><code>Nivel =
+SWITCH(TRUE(), [Margen %] &lt; 0.2, "Bajo", [Margen %] &lt; 0.4, 0.5, 1)</code></pre>
+  <span class="tagl good">Todos del mismo tipo</span>
+<pre class="code good"><code>Nivel =
+SWITCH(TRUE(), [Margen %] &lt; 0.2, "Bajo", [Margen %] &lt; 0.4, "Medio", "Alto")</code></pre></details>
+ <div class="card"><h3 style="margin-top:0">Mini guía de decisión</h3>
+  <p class="sm">1–2 condiciones → <b>IF</b> · Un valor con muchos casos → <b>SWITCH(expresión, …)</b> · Rangos o varias condiciones → <b>SWITCH(TRUE(), …)</b> · Elegir entre medidas → <b>SELECTEDVALUE + SWITCH</b> · Siempre: variable para lo repetido, <b>else</b> final y pruebas con valores límite.</p></div>
+</section>
+
+<section class="slide" id="quiz">
+ <h2><span class="num">08</span>Autoevaluación</h2>
+ <p class="lead">Cinco preguntas. Elige una opción y verás la explicación.</p>
+ <div id="quizBox"></div>
+ <div class="card"><b id="quizScore">Puntaje: 0 / 5</b></div>
+ <div class="note"><b>Reto para el aula:</b> escribe una medida <code>Segmento Cliente</code> que clasifique a cada cliente en «Ocasional», «Frecuente» o «VIP» según su número de pedidos (<code>DISTINCTCOUNT(FactSales[OrderNumber])</code>), con una variable y un caso para clientes sin pedidos.</div>
+ <div class="src">Contenido original elaborado a partir de los conceptos del tutorial «Dominar SWITCH en DAX para Power BI: Guía completa» de Joleen Bothma en DataCamp (<a href="https://www.datacamp.com/es/tutorial/switch-in-dax-for-power-bi" target="_blank" rel="noopener">enlace al tutorial</a>). Los ejemplos, escalas y simuladores de esta página son propios.</div>
+</section>
+
+</main>
+</div>
+
+<div id="presBar"><button id="pPrev">◀</button><span id="pCount" class="sm"></span><button id="pNext">▶</button><button class="x" id="pExit">Salir</button></div>
+
+<script>
+Chart.defaults.color='#9fb3c8';Chart.defaults.borderColor='rgba(159,179,200,.15)';
+Chart.defaults.font.family="'IBM Plex Sans','Segoe UI',sans-serif";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const money2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function mk(id,cfg){const old=Chart.getChart(id);if(old)old.destroy();return new Chart(document.getElementById(id),cfg)}
+
+/* ---------- resaltado DAX ---------- */
+function hl(src){
+ const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const re=/(\/\/[^\n]*)|("[^"]*")|(\b(?:VAR|RETURN)\b)|(\b[A-Z][A-Z0-9\.]+(?=\())|(\[[^\]]+\])|(\b\d+(?:\.\d+)?\b)/g;
+ let out='',last=0,m;
+ while((m=re.exec(src))){out+=e(src.slice(last,m.index));const c=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'f':m[5]?'m':'n';out+='<span class="'+c+'">'+e(m[0])+'</span>';last=m.index+m[0].length}
+ return out+e(src.slice(last));
+}
+function setCode(id,txt){const el=document.getElementById(id);el.dataset.raw=txt;el.innerHTML=hl(txt)}
+async function copyTxt(t,btn){try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove()}btn.textContent='✓ Copiado';setTimeout(()=>btn.textContent='Copiar',1200)}
+function decorateCode(){
+ $$('pre.code').forEach(p=>{
+  const c=p.querySelector('code');
+  if(!c.dataset.raw&&c.textContent){c.dataset.raw=c.textContent;c.innerHTML=hl(c.dataset.raw)}
+  if(!p.querySelector('.cp')){const b=document.createElement('button');b.className='cp';b.textContent='Copiar';b.onclick=()=>copyTxt(c.dataset.raw||c.textContent,b);p.appendChild(b)}
+ });
+}
+
+/* ---------- traza de evaluación ---------- */
+function trace(conds,elseTxt){
+ let found=false,html='';
+ conds.forEach(c=>{
+  let cls,tag;
+  if(found){cls='skip';tag='no se evalúa'}
+  else if(c.ok){cls='hit';tag='VERDADERO → '+c.r;found=true}
+  else{cls='miss';tag='falso'}
+  html+='<div class="tr '+cls+'"><span>'+c.t+'</span><span class="tg">'+tag+'</span></div>';
+ });
+ html+='<div class="tr '+(found?'skip':'hit')+'"><span>else</span><span class="tg">'+(found?'no se usa':'→ '+elseTxt)+'</span></div>';
+ return {html,matched:found};
+}
+
+/* ---------- 02 exacto ---------- */
+const MAP=[['United States','Norteamérica'],['Canada','Norteamérica'],['France','Europa'],['Germany','Europa'],['United Kingdom','Europa'],['Australia','Pacífico']];
+function w2(){
+ const v=$('#w2sel').value;
+ const conds=MAP.map(([k,r])=>({t:'= "'+k+'"',ok:v===k,r:'"'+r+'"'}));
+ const t=trace(conds,'"Otra región"');
+ $('#w2tr').innerHTML='<p class="sm">Expresión evaluada: <code>SELECTEDVALUE(DimTerritory[Country])</code> = <b>"'+v+'"</b></p>'+t.html;
+ const hit=MAP.find(([k])=>k===v);
+ $('#w2res').textContent='Resultado: '+(hit?hit[1]:'Otra región');
+}
+$('#w2sel').innerHTML=[...MAP.map(m=>m[0]),'Japan'].map(x=>'<option>'+x+'</option>').join('');
+$('#w2sel').onchange=w2;w2();
+
+/* ---------- 03 TRUE() ---------- */
+function w3(){
+ const v=+$('#w3v').value,t1=+$('#w3t1').value,t2=+$('#w3t2').value,rev=$('#w3ord').checked;
+ $('#w3val').textContent=money(v);
+ let c1={t:'[Total Ventas] < '+t1,ok:v<t1,r:'"Baja"',d:'[Total Ventas] < '+t1+', "Baja"'};
+ let c2={t:'[Total Ventas] < '+t2,ok:v<t2,r:'"Media"',d:'[Total Ventas] < '+t2+', "Media"'};
+ const list=rev?[c2,c1]:[c1,c2];
+ const t=trace(list,'"Alta"');
+ $('#w3tr').innerHTML='<p class="sm">Expresión: <code>TRUE()</code>. Se revisa cada condición en orden hasta que una sea VERDADERO.</p>'+t.html;
+ const hit=list.find(c=>c.ok);
+ $('#w3res').textContent='Resultado: '+(hit?hit.r.replace(/"/g,''):'Alta');
+ setCode('w3dax','Nivel Ventas =\nSWITCH(\n    TRUE(),\n    '+list[0].d+',\n    '+list[1].d+',\n    "Alta"\n)');
+ const correct=v<t1?'Baja':v<t2?'Media':'Alta',got=hit?hit.r.replace(/"/g,''):'Alta';
+ $('#w3note').innerHTML=rev&&got!==correct?'<b>Orden incorrecto:</b> con '+money(v)+' lo correcto sería «'+correct+'», pero la condición más amplia va primero y gana. Ajusta el valor por debajo de '+money(t1)+' para ver cómo «Baja» nunca se alcanza.':rev?'Con este valor el resultado coincide, pero el orden sigue siendo frágil: prueba con un valor menor a '+money(t1)+'.':'Orden correcto: de la condición más restrictiva a la más amplia, con «Alta» como else.';
+ decorateCode();
+}
+['w3v','w3t1','w3t2','w3ord'].forEach(i=>$('#'+i).oninput=w3);w3();
+
+/* ---------- 04 SWITCH vs IF ---------- */
+const LAB=['Muy baja','Baja','Media','Alta','Muy alta','Premium'],CUT=[5000,10000,25000,50000,100000];
+function w4(){
+ const n=+$('#w4n').value;$('#w4nv').textContent=n;
+ const labs=LAB.slice(0,n),cuts=CUT.slice(0,n-1);
+ let nif='Nivel =\n';
+ cuts.forEach((c,i)=>{nif+='    '.repeat(i)+'IF([Total Ventas] < '+c+', "'+labs[i]+'",\n'});
+ nif+='    '.repeat(n-1)+'"'+labs[n-1]+'"'+')'.repeat(n-1);
+ let sw='Nivel =\nSWITCH(\n    TRUE(),\n';
+ cuts.forEach((c,i)=>{sw+='    [Total Ventas] < '+c+', "'+labs[i]+'",\n'});
+ sw+='    "'+labs[n-1]+'"\n)';
+ setCode('w4a',nif);setCode('w4b',sw);
+ const ln=s=>s.split('\n').length,ind=Math.max(...nif.split('\n').map(l=>l.match(/^ */)[0].length));
+ $('#w4k').innerHTML=[['Líneas IF',ln(nif)],['Líneas SWITCH',ln(sw)],['Paréntesis a cerrar (IF)',n-1],['Sangría máxima (IF)',ind+' espacios']].map(([a,b])=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv amb">'+b+'</div></div>').join('');
+ decorateCode();
+}
+$('#w4n').oninput=w4;w4();
+
+/* ---------- 05 VAR ---------- */
+function w5(){
+ const p=+$('#w5p').value,q=+$('#w5q').value;$('#w5pv').textContent=money2(p);$('#w5qv').textContent=q;
+ const pct=p<=50?0:p<=500?0.10:p<=2000?0.15:0.20,bruto=p*q,neto=bruto*(1-pct);
+ $('#w5k').innerHTML=[['Descuento (SWITCH)',(pct*100).toFixed(0)+'%'],['Venta bruta',money2(bruto)],['Venta con descuento',money2(neto)],['Ahorro',money2(bruto-neto)]].map(([a,b],i)=>'<div class="kpi"><div class="kl">'+a+'</div><div class="kv'+(i===0?' amb':'')+'">'+b+'</div></div>').join('');
+}
+['w5p','w5q'].forEach(i=>$('#'+i).oninput=w5);w5();
+
+/* ---------- 06 dinámica ---------- */
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const VEN=[120,135,150,160,155,170,185,180,190,205,230,260].map(x=>x*1000);
+const CST=[0.60,0.58,0.59,0.57,0.58,0.56,0.55,0.57,0.56,0.55,0.54,0.53].map((r,i)=>VEN[i]*r);
+function w6(){
+ const m=$('#w6m').value;
+ let data,fmt,label;
+ if(m==='Ventas'){data=VEN;label='Ventas'}
+ else if(m==='Utilidad'){data=VEN.map((v,i)=>v-CST[i]);label='Utilidad'}
+ else{data=VEN.map((v,i)=>(v-CST[i])/v*100);label='Margen %'}
+ mk('c6',{type:'bar',data:{labels:MES,datasets:[{label:'[Medida Dinámica] = '+label,data,backgroundColor:'#14b8a6'}]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>m==='Margen %'?v.toFixed(0)+'%':'$'+(v/1000).toFixed(0)+'k'}}}}});
+}
+$('#w6m').onchange=w6;w6();
+
+/* ---------- 08 quiz ---------- */
+const QZ=[
+ {q:'Quieres clasificar ventas con rangos («menos de 10,000», «menos de 50,000»…). ¿Qué pones como primera expresión de SWITCH?',o:['El nombre de la columna de ventas','TRUE()','BLANK()','SELECTEDVALUE de la fecha'],a:1,e:'Con TRUE() cada «valor» es una condición con operadores, y SWITCH devuelve el resultado de la primera que resulta verdadera.'},
+ {q:'Un SWITCH no tiene else y ninguna condición se cumple. ¿Qué devuelve?',o:['Un error','Cero','BLANK','El primer resultado'],a:2,e:'Sin else, SWITCH devuelve BLANK. Por eso conviene definir siempre un caso final.'},
+ {q:'Escribes primero «< 50000 → Media» y después «< 10000 → Baja». ¿Qué obtiene un valor de 5,000?',o:['«Baja»','«Media»','BLANK','Un error de sintaxis'],a:1,e:'Gana la primera condición verdadera, y 5,000 ya cumple «< 50000». «Baja» nunca se alcanza: hay que ordenar de lo más restrictivo a lo más amplio.'},
+ {q:'Solo necesitas distinguir entre dos resultados. ¿Cuál es la opción más sencilla?',o:['SWITCH(TRUE(), …)','IF','SWITCH con tres pares','Una columna calculada con CALCULATE'],a:1,e:'Para una o dos condiciones, IF es más corto y claro. SWITCH luce cuando hay varios casos.'},
+ {q:'Quieres que una segmentación decida si el visual muestra ventas, utilidad o margen. ¿Qué combinación usas?',o:['SUMX + FILTER','SELECTEDVALUE + SWITCH','DATEADD + SWITCH','RANKX + IF'],a:1,e:'SELECTEDVALUE lee la opción elegida y SWITCH devuelve la medida correspondiente.'}
+];
+let score=0;
+function buildQuiz(){
+ $('#quizBox').innerHTML=QZ.map((x,i)=>'<div class="q" data-i="'+i+'"><p>'+(i+1)+'. '+x.q+'</p>'+x.o.map((t,j)=>'<button class="opt" data-j="'+j+'">'+t+'</button>').join('')+'<div class="exp"></div></div>').join('');
+}
+$('#quizBox').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b)return;
+ const q=b.closest('.q');if(q.classList.contains('done'))return;
+ const i=+q.dataset.i,j=+b.dataset.j,ok=j===QZ[i].a;
+ q.classList.add('done');
+ b.classList.add(ok?'right':'wrong');
+ if(!ok)q.querySelectorAll('.opt')[QZ[i].a].classList.add('right');
+ q.querySelector('.exp').textContent=(ok?'✓ Correcto. ':'✗ No exactamente. ')+QZ[i].e;
+ if(ok)score++;
+ $('#quizScore').textContent='Puntaje: '+score+' / '+QZ.length;
+});
+buildQuiz();
+
+/* ---------- navegación, spy y presentación ---------- */
+$$('#toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#toc a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+$$('#hero,section.slide').forEach(s=>io.observe(s));
+let pi=0;const slides=()=>$$('section.slide');
+function showSlide(i){const s=slides();pi=Math.max(0,Math.min(s.length-1,i));s.forEach((x,j)=>x.classList.toggle('active',j===pi));$('#pCount').textContent=(pi+1)+' / '+s.length;window.scrollTo(0,0);setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}
+function setPres(on){document.body.classList.toggle('pres',on);if(on)showSlide(0);else{slides().forEach(s=>s.classList.remove('active'));setTimeout(()=>window.dispatchEvent(new Event('resize')),60)}}
+$('#btnPres').onclick=()=>setPres(true);$('#pExit').onclick=()=>setPres(false);$('#pPrev').onclick=()=>showSlide(pi-1);$('#pNext').onclick=()=>showSlide(pi+1);
+document.addEventListener('keydown',e=>{
+ if(!document.body.classList.contains('pres'))return;
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();showSlide(pi+1)}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();showSlide(pi-1)}
+ else if(e.key==='Escape')setPres(false);
+});
+decorateCode();
+</script>
+</body>
+</html>
