@@ -148,12 +148,12 @@
   <div class="hero">
     <div class="chips"><span>Anáhuac Mayab University</span><span>Engineering Division</span><span>Laboratory</span><span class="hot">Integrated Manufacturing Systems</span></div>
     <h1>Practice 3 — <em>Face Milling</em></h1>
-    <p class="lead">Program and execute a face milling operation on a CNC milling machine: set the reference points, load the program, simulate it, and run the cut on a stainless steel plate with a 12 mm tool.</p>
+    <p class="lead">Program and execute a face milling operation on a CNC milling machine: set the reference points, load the program, simulate it, and run the cut on a machining wax block with a 12 mm tool.</p>
     <div class="meta">
       <div class="m"><b>Machine</b><span>CNC milling machine</span></div>
       <div class="m"><b>Tool</b><span>12 mm tool</span></div>
-      <div class="m"><b>Workpiece</b><span>Stainless steel plate</span></div>
-      <div class="m"><b>Delivery</b><span>Individual report</span></div>
+      <div class="m"><b>Workpiece</b><span>Machining wax</span></div>
+      <div class="m"><b>Delivery</b><span>Team presentation</span></div>
     </div>
   </div>
 
@@ -176,7 +176,7 @@
       </ul>
       <p><b>Objectives of the operation.</b></p>
       <ul>
-        <li>Obtain a flat, uniform surface on the stainless steel plate, free of the original surface layer.</li>
+        <li>Obtain a flat, uniform surface on the machining wax block, free of the original surface layer.</li>
         <li>Leave a reliable reference face for measurement and for the operations that follow.</li>
         <li>Practice the full CNC cycle on this operation: locate the center, set the reference points and coordinates, simulate, and then cut.</li>
       </ul>
@@ -185,7 +185,7 @@
         <li><b>Clamping:</b> the plate must be firmly secured before starting. A loose workpiece can be pulled out by the cutter.</li>
         <li><b>Tool condition:</b> check the 12 mm tool before the session. A worn or chipped edge leaves a poor finish and overloads the machine.</li>
         <li><b>Zero points:</b> verify the workpiece zero and the tool height before running. A wrong Z coordinate is the most common cause of a gouged surface or a crash.</li>
-        <li><b>Speed and feed:</b> stainless steel work-hardens. If the tool rubs instead of cutting, the surface hardens and the edge wears out quickly — keep the tool cutting and do not let it dwell in one spot.</li>
+        <li><b>Speed and feed:</b> machining wax is soft and melts with friction heat. Excessive spindle speed, or letting the tool dwell in one spot, melts the surface instead of cutting it — keep the tool moving and the parameters moderate.</li>
         <li><b>First pass:</b> watch the first pass closely, with your hand near the feed hold. Confirm the tool covers the whole face and does not touch clamps or fixtures.</li>
         <li><b>Chips:</b> chips are hot and sharp. Never clear them by hand while the spindle is turning.</li>
         <li><b>Measuring:</b> stop the spindle completely before touching or measuring the machined surface.</li>
@@ -205,7 +205,7 @@
   <section id="workpiece">
     <div class="sec-head"><div class="n">4</div><div><h2>Workpiece</h2><p>Description of the part and its state before and after the operation.</p></div></div>
     <div class="card"><ul>
-      <li><b>Material:</b> stainless steel plate</li>
+      <li><b>Material:</b> machining wax</li>
       <li><b>Dimensions:</b> <span class="todo">to be completed</span></li>
       <li><b>Initial state:</b> <span class="todo">to be completed — surface condition as received</span></li>
       <li><b>Final state:</b> <span class="todo">to be completed — flat face-milled surface, expected finish</span></li>
@@ -221,7 +221,7 @@
   <section id="procedure">
     <div class="sec-head"><div class="n">5</div><div><h2>Procedure</h2><p>Follow the steps in order; do not run the machine before simulating.</p></div></div>
     <ol class="steps">
-      <li><b>Locate the center</b><span>Follow the instructions for locating the center of the stainless steel plate.</span></li>
+      <li><b>Locate the center</b><span>Follow the instructions for locating the center of the machining wax block.</span></li>
       <li><b>Change the tool</b><span>Change the tool to the 12 mm one.</span></li>
       <li><b>Load the program</b><span>Paste the code and establish the proper coordinates.</span></li>
       <li><b>Simulate</b><span>Simulate the code and verify the tool path before cutting.</span></li>
@@ -231,14 +231,19 @@
   </section>
 
   <section id="report">
-    <div class="sec-head"><div class="n">6</div><div><h2>Report</h2><p>Individual delivery.</p></div></div>
-    <div class="card">Every report must be written and delivered individually and contain:
+    <div class="sec-head"><div class="n">6</div><div><h2>Report</h2><p>Team delivery, as a presentation.</p></div></div>
+    <div class="card">The report is delivered <b>by team</b>, as a <b>PowerPoint presentation</b> made with PowerPoint, Canva or Gamma, and must contain:
       <ul>
         <li>Front page</li>
         <li>Results</li>
         <li>Photographic evidence</li>
         <li>Conclusions</li>
         <li>References</li>
+      </ul>
+      In addition, the team must attach:
+      <ul>
+        <li>The <b>Fusion 360 CAM file</b> of the operation</li>
+        <li>The <b>edited NC code</b>, exactly as it ran on the machine</li>
       </ul>
     </div>
   </section>
