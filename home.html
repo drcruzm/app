@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Home | Integrated Manufacturing Systems — Laboratory Practices</title>
+<style>
+  /* Design adapted from Primer Spec (GitHub Pages / GitHub Primer design language):
+     sidebar table of contents, markdown-style tables, callout boxes. */
+  :root{
+    --fg:#1f2328; --muted:#59636e; --bg:#ffffff; --canvas:#f6f8fa;
+    --border:#d1d9e0; --border-strong:#b6bfc9;
+    --accent:#0969da; --accent-soft:#ddf4ff;
+    --success:#1a7f37; --success-soft:#dafbe1;
+    --warn-fg:#9a6700; --warn-bg:#fff8c5; --warn-border:#d4a72c;
+    --danger:#d1242f; --danger-soft:#ffebe9;
+    --orange:#e85d04;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:20;background:#24292f;color:#fff;
+    display:flex;align-items:center;gap:12px;padding:10px 20px}
+  .topbar .mark{width:28px;height:28px;border-radius:8px;background:var(--orange);
+    display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#fff;flex:0 0 auto}
+  .topbar .t1{font-weight:600;font-size:.95rem;line-height:1.2}
+  .topbar .t2{font-size:.78rem;color:#b6bfc9;line-height:1.2}
+  .topbar .sp{flex:1}
+  .topbar .badge{font-size:.72rem;border:1px solid #57606a;border-radius:999px;padding:4px 10px;color:#e6edf3;white-space:nowrap}
+
+  .layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding:0 20px 72px}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}.toc{display:none}}
+
+  /* Sidebar TOC */
+  .toc{position:sticky;top:64px;align-self:start;padding-top:28px;font-size:.9rem}
+  .toc h3{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+  .toc li{margin:2px 0}
+  .toc a{display:flex;gap:9px;align-items:baseline;color:var(--fg);padding:6px 10px;border-radius:8px;border-left:3px solid transparent}
+  .toc a:hover{background:var(--canvas);text-decoration:none}
+  .toc a .no{color:var(--accent);font-weight:700;font-size:.8rem;min-width:14px}
+  .toc .note{margin-top:16px;background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;color:var(--muted);font-size:.83rem}
+
+  /* Hero */
+  .hero{padding:34px 0 8px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chips span{font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--canvas);border:1px solid var(--border);border-radius:999px;padding:5px 11px;color:var(--muted)}
+  .chips span.hot{background:var(--accent-soft);border-color:#54aeff;color:#0550ae}
+  h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:var(--orange)}
+  .lead{color:var(--muted);font-size:1.13rem;max-width:44rem;margin:0 0 22px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 26px}
+  .meta .m{background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+  .meta .m b{display:block;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .meta .m span{font-weight:600}
+
+  /* Sections */
+  section{padding:26px 0 4px;scroll-margin-top:70px}
+  .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+  .sec-head .n{flex:0 0 38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:1.02rem}
+  .sec-head h2{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{margin:3px 0 0;color:var(--muted)}
+  .card{border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-top:12px;background:#fff}
+  .card p{margin:0 0 10px}
+  .card p:last-child{margin-bottom:0}
+  ul{margin:8px 0 10px;padding-left:22px}
+  li{margin-bottom:5px}
+
+  /* Callouts (Primer Spec style) */
+  .callout{border:1px solid;border-radius:var(--radius);padding:14px 16px;margin-top:14px;font-size:.96rem}
+  .callout .ct{font-weight:700;display:block;margin-bottom:4px}
+  .callout.warn{background:var(--warn-bg);border-color:var(--warn-border);color:#3d2e00}
+  .callout.warn .ct{color:var(--warn-fg)}
+  .callout.tip{background:var(--success-soft);border-color:#4ac26b;color:#063d1e}
+  .callout.tip .ct{color:var(--success)}
+
+  /* Table (GitHub markdown style) */
+  .tablewrap{border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+  th{text-align:left;background:var(--canvas);padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border)}
+  td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+  tbody tr:nth-child(even){background:#fbfcfd}
+  td.empty{color:var(--muted);text-align:center;font-style:italic}
+
+  footer{margin-top:40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);padding-top:16px}
+
+  @media print{
+    .topbar,.toc{display:none}
+    .layout{grid-template-columns:1fr}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mark">⌂</div>
+  <div><div class="t1">Integrated Manufacturing Systems — Laboratory</div>
+  <div class="t2">Anáhuac Mayab University · Engineering Division</div></div>
+  <div class="sp"></div>
+  <div class="badge">Home · Laboratory Practices</div>
+</div>
+
+<div class="layout">
+
+<nav class="toc">
+  <h3>On this page</h3>
+  <ol>
+    <li><a href="#practices"><span class="no">1</span>Practices</a></li>
+    <li><a href="#safety"><span class="no">2</span>Safety and Laboratory Regulations</a></li>
+    <li><a href="#manuals"><span class="no">3</span>Manuals</a></li>
+    <li><a href="#base-files"><span class="no">4</span>Base Files</a></li>
+    <li><a href="#cutting-parameters"><span class="no">5</span>Cutting Parameters</a></li>
+    <li><a href="#tool-library"><span class="no">6</span>Tool Library</a></li>
+  </ol>
+  <div class="note"><b>Start here:</b> read the safety rules and laboratory regulations before your first session in the laboratory.</div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="chips"><span>Anáhuac Mayab University</span><span>Engineering Division</span><span>Laboratory</span><span class="hot">Integrated Manufacturing Systems</span></div>
+    <h1>Laboratory Practices — <em>Home</em></h1>
+    <p class="lead">Home page for the laboratory practices of Integrated Manufacturing Systems and Computer Aided Manufacturing: the practice guides, the laboratory safety rules and regulations, manuals, base files, cutting parameters and the tool library, all in one place.</p>
+    <div class="meta">
+      <div class="m"><b>Practices</b><span>Practice guides</span></div>
+      <div class="m"><b>Safety</b><span>Rules and regulations</span></div>
+      <div class="m"><b>Resources</b><span>Manuals and base files</span></div>
+      <div class="m"><b>Reference</b><span>Parameters and tools</span></div>
+    </div>
+  </div>
+
+  <section id="practices">
+    <div class="sec-head"><div class="n">1</div><div><h2>Practices</h2><p>List of laboratory practices for this course.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th style="width:60px">No.</th><th>Practice</th><th>Operation</th><th>Workpiece</th><th style="width:120px">Guide</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td><b>Face Milling</b></td><td>Face milling on a CNC milling machine</td><td>Machining wax, 50mm x 50mm x 5mm</td><td><a href="practice-3-face-milling-v2.html">Open guide →</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="safety">
+    <div class="sec-head"><div class="n">2</div><div><h2>Safety and Laboratory Regulations</h2><p>Mandatory rules for every session in the laboratory.</p></div></div>
+    <div class="card">
+      <p><b>Personal protection.</b></p>
+      <ul>
+        <li>Wear safety glasses and closed shoes at all times inside the laboratory.</li>
+        <li>Keep long hair tied back; do not wear loose clothing, jewelry or gloves near rotating machinery.</li>
+      </ul>
+      <p><b>Working with the machines.</b></p>
+      <ul>
+        <li>Simulate the program before running the machine. Never run a program that has not been simulated and verified.</li>
+        <li>Keep your hands away from the cutting zone while the spindle is turning.</li>
+        <li>Chips are hot and sharp: never clear them by hand while the spindle is turning.</li>
+        <li>Stop the spindle completely before touching or measuring the workpiece.</li>
+        <li>Make sure the workpiece is firmly clamped before starting any operation.</li>
+      </ul>
+      <p><b>In case of a problem.</b></p>
+      <ul>
+        <li>If anything looks wrong, stop the machine with the emergency stop and call the instructor.</li>
+        <li>Do not remove the workpiece until it has been checked by the instructor.</li>
+        <li>Report every incident, damage or tool breakage to the instructor, even if it seems minor.</li>
+      </ul>
+    </div>
+    <div class="callout warn"><span class="ct">⚠ Safety first</span>Safety rules are not optional: a safety violation affects the evaluation of the practice and may end the session for the team.</div>
+  </section>
+
+  <section id="manuals">
+    <div class="sec-head"><div class="n">3</div><div><h2>Manuals</h2><p>Machine and software manuals for this laboratory.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Manual</th><th>Description</th><th style="width:140px">File</th></tr></thead>
+      <tbody>
+        <tr><td>Manual Tormach PCNC 440.pdf</td><td>Operator manual for the Tormach PCNC 440 CNC milling machine</td><td><a href="https://drive.google.com/file/d/17pHanM5Jkz4cG0VG90XnsTnWcb1Dm23z/view?usp=sharing" target="_blank" rel="noopener">Open file →</a></td></tr>
+        <tr><td>Capítulo 4</td><td>Chapter 4 — eLibro reader, Anáhuac Mayab library</td><td><a href="https://elibro.net/es/ereader/mayab/45046" target="_blank" rel="noopener">Open file →</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="base-files">
+    <div class="sec-head"><div class="n">4</div><div><h2>Base Files</h2><p>Starting files provided for the practices: models, templates and program bases.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Practice</th><th>File</th><th>Description</th><th style="width:140px">Download</th></tr></thead>
+      <tbody>
+        <tr><td class="empty" colspan="4">No base files published yet.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="cutting-parameters">
+    <div class="sec-head"><div class="n">5</div><div><h2>Cutting Parameters</h2><p>Reference parameters by material, operation and tool.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Material</th><th>Operation</th><th>Tool</th><th>Spindle speed</th><th>Feed rate</th><th>Depth of cut</th></tr></thead>
+      <tbody>
+        <tr><td>Machining wax</td><td>Roughing mill</td><td>12 mm tool</td><td>1200 rpm</td><td>220 mm/min</td><td>0.7 mm</td></tr>
+        <tr><td>Machining wax</td><td>Finishing mill</td><td>12 mm tool</td><td>1300 rpm</td><td>260 mm/min</td><td>0.3 mm</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout tip"><span class="ct">Note</span>Reference parameters for machining wax with the 12 mm tool: the roughing pass (0.7 mm) and the finishing pass (0.3 mm) together remove the 1 mm face milling depth of Practice 3.</div>
+  </section>
+
+  <section id="tool-library">
+    <div class="sec-head"><div class="n">6</div><div><h2>Tool Library</h2><p>Tools available in the laboratory and the practices that use them.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tool</th><th>Size</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td>Milling tool</td><td>12 mm</td><td>Practice 3 — Face Milling</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>Integrated Manufacturing Systems — Laboratory. Home page for the laboratory practices. Prepared for review before the CAM and Theory Practices Review Meeting, Wednesday, December 9, 2026.</footer>
+</main>
+</div>
+</body>
+</html>
