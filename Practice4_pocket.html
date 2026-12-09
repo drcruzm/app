@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Practice 4 — Pocket | Integrated Manufacturing Systems</title>
+<style>
+  /* Design adapted from Primer Spec (GitHub Pages / GitHub Primer design language):
+     sidebar table of contents, markdown-style tables, callout boxes. */
+  :root{
+    --fg:#1f2328; --muted:#59636e; --bg:#ffffff; --canvas:#f6f8fa;
+    --border:#d1d9e0; --border-strong:#b6bfc9;
+    --accent:#0969da; --accent-soft:#ddf4ff;
+    --success:#1a7f37; --success-soft:#dafbe1;
+    --warn-fg:#9a6700; --warn-bg:#fff8c5; --warn-border:#d4a72c;
+    --danger:#d1242f; --danger-soft:#ffebe9;
+    --orange:#e85d04;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;z-index:20;background:#24292f;color:#fff;
+    display:flex;align-items:center;gap:12px;padding:10px 20px}
+  .topbar .mark{width:28px;height:28px;border-radius:8px;background:var(--orange);
+    display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#fff;flex:0 0 auto}
+  .topbar .t1{font-weight:600;font-size:.95rem;line-height:1.2}
+  .topbar .t2{font-size:.78rem;color:#b6bfc9;line-height:1.2}
+  .topbar .sp{flex:1}
+  .topbar .badge{font-size:.72rem;border:1px solid #57606a;border-radius:999px;padding:4px 10px;color:#e6edf3;white-space:nowrap}
+
+  .layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;padding:0 20px 72px}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}.toc{display:none}}
+
+  /* Sidebar TOC */
+  .toc{position:sticky;top:64px;align-self:start;padding-top:28px;font-size:.9rem}
+  .toc h3{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+  .toc li{margin:2px 0}
+  .toc a{display:flex;gap:9px;align-items:baseline;color:var(--fg);padding:6px 10px;border-radius:8px;border-left:3px solid transparent}
+  .toc a:hover{background:var(--canvas);text-decoration:none}
+  .toc a .no{color:var(--accent);font-weight:700;font-size:.8rem;min-width:14px}
+  .toc .note{margin-top:16px;background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;color:var(--muted);font-size:.83rem}
+
+  /* Hero */
+  .hero{padding:34px 0 8px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chips span{font-size:.74rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--canvas);border:1px solid var(--border);border-radius:999px;padding:5px 11px;color:var(--muted)}
+  .chips span.hot{background:var(--accent-soft);border-color:#54aeff;color:#0550ae}
+  h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:var(--orange)}
+  .lead{color:var(--muted);font-size:1.13rem;max-width:44rem;margin:0 0 22px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 26px}
+  .meta .m{background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+  .meta .m b{display:block;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .meta .m span{font-weight:600}
+
+  /* Sections */
+  section{padding:26px 0 4px;scroll-margin-top:70px}
+  .sec-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+  .sec-head .n{flex:0 0 38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:1.02rem}
+  .sec-head h2{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{margin:3px 0 0;color:var(--muted)}
+  .card{border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-top:12px;background:#fff}
+  .card p{margin:0 0 10px}
+  .card p:last-child{margin-bottom:0}
+  ul{margin:8px 0 10px;padding-left:22px}
+  li{margin-bottom:5px}
+
+  /* Callouts (Primer Spec style) */
+  .callout{border:1px solid;border-radius:var(--radius);padding:14px 16px;margin-top:14px;font-size:.96rem}
+  .callout .ct{font-weight:700;display:block;margin-bottom:4px}
+  .callout.warn{background:var(--warn-bg);border-color:var(--warn-border);color:#3d2e00}
+  .callout.warn .ct{color:var(--warn-fg)}
+  .callout.tip{background:var(--success-soft);border-color:#4ac26b;color:#063d1e}
+  .callout.tip .ct{color:var(--success)}
+
+  /* Steps */
+  ol.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;counter-reset:s}
+  ol.steps li{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 14px 52px;position:relative;background:#fff}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:26px;height:26px;
+    border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.82rem;font-weight:700}
+  ol.steps li b{display:block}
+  ol.steps li span{color:var(--muted)}
+
+  /* Workpiece placeholders */
+  .imggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:640px){.imggrid{grid-template-columns:1fr}}
+  .imgph{border:2px dashed var(--border-strong);background:var(--canvas);border-radius:var(--radius);
+    padding:36px 16px;text-align:center;color:var(--muted)}
+  .imgph b{display:block;color:var(--fg);margin-bottom:4px;font-size:1rem}
+  .todo{display:inline-block;background:var(--warn-bg);border:1px solid var(--warn-border);color:#3d2e00;
+    border-radius:6px;padding:0 7px;font-size:.86em;font-weight:600}
+
+  /* Table (GitHub markdown style) */
+  .tablewrap{border:1px solid var(--border);border-radius:var(--radius);overflow:auto;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+  th{text-align:left;background:var(--canvas);padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border)}
+  td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:top}
+  tbody tr:nth-child(even){background:#fbfcfd}
+
+  footer{margin-top:40px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);padding-top:16px}
+
+  @media print{
+    .topbar,.toc{display:none}
+    .layout{grid-template-columns:1fr}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="mark">P4</div>
+  <div><div class="t1">Integrated Manufacturing Systems — Laboratory</div>
+  <div class="t2">Anáhuac Mayab University · Engineering Division</div></div>
+  <div class="sp"></div>
+  <div class="badge">Practice 4 · Pocket</div>
+</div>
+
+<div class="layout">
+
+<nav class="toc">
+  <h3>On this page</h3>
+  <ol>
+    <li><a href="#objective"><span class="no">1</span>Objective</a></li>
+    <li><a href="#theory"><span class="no">2</span>Theoretical framework</a></li>
+    <li><a href="#equipment"><span class="no">3</span>Equipment</a></li>
+    <li><a href="#workpiece"><span class="no">4</span>Workpiece</a></li>
+    <li><a href="#procedure"><span class="no">5</span>Procedure</a></li>
+    <li><a href="#report"><span class="no">6</span>Report</a></li>
+    <li><a href="#questionnaire"><span class="no">7</span>Questionnaire</a></li>
+    <li><a href="#evaluation"><span class="no">8</span>Evaluation checklist</a></li>
+    <li><a href="#references"><span class="no">9</span>References</a></li>
+  </ol>
+  <div class="note"><b>Before you start:</b> simulate the program before running the machine, and read the safety callout in the Procedure section.</div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="chips"><span>Anáhuac Mayab University</span><span>Engineering Division</span><span>Laboratory</span><span class="hot">Integrated Manufacturing Systems</span></div>
+    <h1>Practice 4 — <em>Pocket</em></h1>
+    <p class="lead">Develop and execute a pocket milling process on a CNC milling machine: from the CAD/CAM programming and tool selection to the practical execution of the traditional top-down and adaptive milling methods.</p>
+    <div class="meta">
+      <div class="m"><b>Machine</b><span>CNC milling machine</span></div>
+      <div class="m"><b>Tool</b><span>4, 6 or 8 mm tool</span></div>
+      <div class="m"><b>Workpiece</b><span>Plastic block</span></div>
+      <div class="m"><b>Delivery</b><span>Individual report</span></div>
+    </div>
+  </div>
+
+  <section id="objective">
+    <div class="sec-head"><div class="n">1</div><div><h2>Objective</h2><p>What you will be able to do at the end of this practice.</p></div></div>
+    <div class="card">Students will learn to develop and execute a comprehensive machining process that includes CAD/CAM programming, tool selection, and the practical execution of both traditional top-down and adaptive milling methods.</div>
+  </section>
+
+  <section id="theory">
+    <div class="sec-head"><div class="n">2</div><div><h2>Theoretical framework</h2><p>Pocket milling: the operation, its two methods and its critical considerations.</p></div></div>
+    <div class="card">
+      <p><b>The operation.</b> Pocket milling is a fundamental CNC machining operation that creates cavities or recesses in workpieces through material removal using rotating cutting tools. The process begins with a Computer-Aided Design (CAD) model that defines pocket dimensions and geometry, which is then converted into machine-readable instructions via Computer-Aided Manufacturing (CAM) software. This integration ensures precise control over the cutting tool's movement along the X, Y, and Z axes.</p>
+      <p><b>The two methods.</b></p>
+      <ul>
+        <li><b>Traditional top-down:</b> removes material layer by layer, with smaller step-downs and higher step-overs.</li>
+        <li><b>Adaptive milling:</b> spirals to maximum depth and peels away material with finer step-overs. It maintains constant tool engagement and utilizes the entire flute length, potentially extending tool life.</li>
+      </ul>
+      <p><b>Critical considerations.</b></p>
+      <ul>
+        <li><b>Chip evacuation and coolant:</b> proper chip evacuation and coolant application are critical, particularly when working with materials like aluminum, to prevent melting in the tool flutes.</li>
+        <li><b>Morphed spiral pocketing:</b> modern techniques like morphed spiral pocketing optimize machining efficiency by creating smoother motion patterns compared to traditional toolpaths, resulting in faster production times while maintaining precision.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="equipment">
+    <div class="sec-head"><div class="n">3</div><div><h2>Equipment</h2><p>Everything you need before starting.</p></div></div>
+    <div class="card"><ul>
+      <li><b>Machine:</b> CNC milling machine</li>
+      <li><b>Tool:</b> 4, 6 or 8 mm tool</li>
+    </ul></div>
+  </section>
+
+  <section id="workpiece">
+    <div class="sec-head"><div class="n">4</div><div><h2>Workpiece</h2><p>Description of the part and its state before and after the operation.</p></div></div>
+    <div class="card"><ul>
+      <li><b>Material:</b> plastic block</li>
+    </ul>
+    <div class="imggrid">
+      <div class="imgph"><b>Starting workpiece</b>Image to be attached</div>
+      <div class="imgph"><b>Final workpiece</b>Image to be attached</div>
+    </div>
+    </div>
+  </section>
+
+  <section id="procedure">
+    <div class="sec-head"><div class="n">5</div><div><h2>Procedure</h2><p>Follow the steps in order; do not run the machine before simulating.</p></div></div>
+    <ol class="steps">
+      <li><b>Locate the center</b><span>Follow the instructions for locating the center of a plastic block.</span></li>
+      <li><b>Change the tool</b><span>Change the tool to a 6 mm one.</span></li>
+      <li><b>Load the program</b><span>Paste the code and establish the proper coordinates.</span></li>
+      <li><b>Simulate</b><span>Simulate the code.</span></li>
+      <li><b>Run the operation</b><span>Run the manufacturing operation.</span></li>
+    </ol>
+    <div class="callout warn"><span class="ct">⚠ Safety first</span>Wear safety glasses and closed shoes, keep long hair tied back and hands away from the cutting zone. If anything looks wrong, stop the machine with the emergency stop and call the instructor — do not remove the workpiece until it has been checked.</div>
+  </section>
+
+  <section id="report">
+    <div class="sec-head"><div class="n">6</div><div><h2>Report</h2><p>Individual delivery.</p></div></div>
+    <div class="card">Every report must be written and delivered <b>individually</b> and contain:
+      <ul>
+        <li>Front page</li>
+        <li>Results</li>
+        <li>Photographic evidence</li>
+        <li>Conclusions</li>
+        <li>References</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="questionnaire">
+    <div class="sec-head"><div class="n">7</div><div><h2>Questionnaire</h2><p>Answer correctly the following questions in your report.</p></div></div>
+    <div class="card"><ol style="margin:8px 0 0;padding-left:20px">
+      <li>According to the equipment's manual, which curve codes cannot be processed by the software?</li>
+    </ol></div>
+  </section>
+
+  <section id="evaluation">
+    <div class="sec-head"><div class="n">8</div><div><h2>Evaluation checklist</h2><p>Graded out of 10: 5 criteria × 2 points.</p></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Criterion (2 pts each)</th><th>Excellent (2)</th><th>Satisfactory (1.6)</th><th>Sufficient (1.2)</th><th>Failing (0.8)</th></tr></thead>
+      <tbody>
+        <tr><td>Pocket milling operation</td><td>Pocket machined as programmed</td><td>Minor deviation</td><td>Major deviation</td><td>Operation not completed</td></tr>
+        <tr><td>Program and coordinates</td><td>Code loaded and coordinates set correctly</td><td>Minor error, corrected</td><td>Needed instructor correction</td><td>Program does not run</td></tr>
+        <tr><td>Simulation before cutting</td><td>Simulated and verified</td><td>Simulated with omissions</td><td>Partial simulation</td><td>No simulation</td></tr>
+        <tr><td>Report and questionnaire</td><td>Complete, with photo evidence and correct answers</td><td>One element missing</td><td>Incomplete</td><td>Not delivered</td></tr>
+        <tr><td>Safety</td><td>PPE and rules followed at all times</td><td>One oversight</td><td>Several oversights</td><td>Safety violation</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="references">
+    <div class="sec-head"><div class="n">9</div><div><h2>References</h2><p>Course bibliography for this practice.</p></div></div>
+    <div class="card"><ul>
+      <li>Datron Dynamics. (2024, February 17). What is Pocket/Deep milling? DATRON Dynamics. https://www.datron.com/resources/blog/what-is-pocket-milling-and-deep-milling/</li>
+      <li>Fitzpatrick, Michael. <i>Machining and CNC Technology</i>. International student edition. New York: McGraw-Hill US Higher Ed ISE, 2024.</li>
+      <li>Kief, H. B., &amp; Roschiwal, H. A. (2013). <i>CNC handbook</i> (First edition.). McGraw-Hill Education. Available at: https://anahuac.primo.exlibrisgroup.com/permalink/52ANAHUAC_INST/kv8cge/alma993933589505016</li>
+    </ul></div>
+  </section>
+
+  <footer>Integrated Manufacturing Systems — Laboratory. Practice 4: Pocket.</footer>
+</main>
+</div>
+</body>
+</html>
