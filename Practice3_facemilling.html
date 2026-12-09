@@ -97,6 +97,9 @@
   .imgph{border:2px dashed var(--border-strong);background:var(--canvas);border-radius:var(--radius);
     padding:36px 16px;text-align:center;color:var(--muted)}
   .imgph b{display:block;color:var(--fg);margin-bottom:4px;font-size:1rem}
+  .imgfig{margin:0}
+  .imgfig img{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:var(--radius)}
+  .imgfig figcaption{text-align:center;color:var(--fg);font-weight:600;font-size:.92rem;margin-top:8px}
   .todo{display:inline-block;background:var(--warn-bg);border:1px solid var(--warn-border);color:#3d2e00;
     border-radius:6px;padding:0 7px;font-size:.86em;font-weight:600}
 
@@ -212,8 +215,8 @@
       <li><b>Description:</b> facemilling of 1 mm</li>
     </ul>
     <div class="imggrid">
-      <div class="imgph"><b>Starting workpiece</b>Image to be attached</div>
-      <div class="imgph"><b>Final workpiece</b>Image to be attached</div>
+      <figure class="imgfig"><img src="wax.png" alt="Starting workpiece: machining wax block"><figcaption>Starting workpiece</figcaption></figure>
+      <figure class="imgfig"><img src="facemillingwax.png" alt="Final workpiece: face milling the machining wax block"><figcaption>Final workpiece</figcaption></figure>
     </div>
     </div>
   </section>
